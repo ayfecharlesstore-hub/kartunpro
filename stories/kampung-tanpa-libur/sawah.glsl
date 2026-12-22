@@ -2,7 +2,7 @@ float kering(vec3 p){
     float t=tm-27.7;
     if(p.x>200.)return 1.;
     if(p.x<-200.||tm>45.)return 0.;
-    float batas=mix(30.,-95.,smoothstep(6.3,9.0,t));
+    float batas=mix(30.,-95.,smoothstep(6.3,9.4,t));
     return t>9.0?1.:smoothstep(-3.5,3.5,p.z-batas+9.*(noise(p.xz*.013)-.5));
 }
 void deform(inout vec3 p,inout vec3 n){}
