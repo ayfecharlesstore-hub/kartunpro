@@ -350,7 +350,7 @@ def animate(m, t):
         daun(m, RUMPUN[None], np.array([1.72]), HIJAU, rng, 17, 0.06, ayun)
         bulir(m, RUMPUN[None], np.array([1.5]), rng, 4)
         # Tangkai utama tepat di bawah titik hinggap.
-        puncak = HINGGAP + V(ayun, -0.02, 0)
+        puncak = HINGGAP + V(ayun, 0.045, 0)
         m.rod(RUMPUN, lerp(RUMPUN, puncak, 0.6) + V(0, 0, -0.05), 0.035, HIJAU, 0, 8)
         m.rod(lerp(RUMPUN, puncak, 0.6) + V(0, 0, -0.05), puncak, 0.03, HIJAU, 0, 8)
         if 3.1 < t:
@@ -380,9 +380,9 @@ terbang = Shot(
 gagal = Shot(
     "kering", 9.0,
     [
-        (8.6, (-0.45, 3.0, 9.2), (0.25, 3.02, 0.6), 50),
-        (10.0, (-0.1, 3.05, 7.9), (0.4, 2.9, 0.8), 49),
-        (11.0, (0.0, 3.1, 7.5), (0.45, 2.87, 0.8), 49),
+        (8.6, (-0.25, 3.0, 10.3), (0.3, 3.1, 0.6), 50),
+        (10.0, (0.1, 3.05, 9.2), (0.42, 3.05, 0.8), 49),
+        (11.0, (0.2, 3.1, 8.8), (0.45, 3.02, 0.8), 49),
     ],
     light="noon", shadow=((0, 0, -14), 34), sd=0.34,
 )
