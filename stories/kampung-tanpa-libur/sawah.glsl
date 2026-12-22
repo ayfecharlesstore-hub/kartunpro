@@ -37,15 +37,16 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         }
         if(k==84)c=mix(vec3(.60,.41,.20),vec3(.93,.72,.40),.5+.35*sin(P.y*31.+4.*sin(P.x*7.+P.z*5.))+.4*(a-.5));
         if(k==85)c=vec3(.13,.11,.20);
-        if(k==86){
+        if(k==86||k==92){
             vec2 q=vec2(P.x+.6*P.z,P.y);
             c=vec3(.13,.40,.42);
             if(abs(fract(q.x*2.6)-.5)<.13)c=vec3(.08,.22,.31);
             if(abs(fract(q.y*2.6)-.5)<.13)c*=.62;
             if(abs(fract(q.x*2.6)-.5)<.025||abs(fract(q.y*2.6)-.5)<.025)c=vec3(.98,.86,.55);
         }
+        if(k==92)c=c.grb*vec3(1.35,.62,.9);
         if(k==87)c=vec3(.66,.31,.10);
-        if(k==88)c=vec3(.97,.83,.56);
+        if(k==88)c=vec3(.90,.70,.42);
         if(k==89)c=vec3(1.05);
         if(k==90)c=mix(vec3(.10,.40,.16),vec3(.40,.72,.20),smoothstep(-.3,.8,n.y));
         if(k==91)c=mix(vec3(.80,.62,.33),vec3(.95,.80,.48),.5+.5*sin(P.y*9.));
