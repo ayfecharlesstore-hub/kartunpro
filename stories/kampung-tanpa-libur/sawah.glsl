@@ -32,6 +32,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         vec3 g=mix(vec3(.16,.42,.34),vec3(.27,.42,.60),h);
         col=g*(.62+.55*smoothstep(-.3,.7,nl))+.06*(a-.5);
     }
+    if(k==47||k==44)col*=1.22;
     if(k>=80&&k<=99){
         vec3 L=max((col-.067*grit)/ink,vec3(0.));
         vec3 c=vec3(.5);
@@ -64,6 +65,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         if(k==95)c=mix(vec3(.80,.62,.38),vec3(.95,.80,.55),.5+.5*sin(P.y*40.)*sin(P.x*40.));
         if(k==96)c=vec3(1.,.55,.10);
         if(k==97)c=mix(vec3(.16,.48,.52),vec3(.24,.62,.63),.5+.5*sin(P.y*29.));
+        if(k==95)L=mix(L,vec3(1.,.97,.92),.55);
         if(k==91)c=mix(vec3(.80,.62,.33),vec3(.95,.80,.48),.5+.5*sin(P.y*9.));
         col=c*L+.03*grit;
     }
