@@ -1,4 +1,4 @@
-name: Render cerita
+name: Render cerita 720p
 
 # Hanya jalan jika ditekan manual. Mesin animation-engine asli, cerita dari folder stories/.
 on:
@@ -9,30 +9,33 @@ on:
         type: string
         default: kampung-tanpa-libur
       mode:
-        description: "gambar = gambar diam, video = draf 540p"
+        description: "gambar = gambar diam, video = video utuh 720p"
         type: choice
         options: [gambar, video]
         default: gambar
       detik:
-        description: "Detik adegan untuk mode gambar"
+        description: "Detik untuk mode gambar"
         type: string
-        default: "0.5 2.5 4.2 5.1 5.9 6.8 7.8 8.7 9.4 10.2"
+        default: "0 3 6.2 8.5 10.8 13 14.5 16.8 18.3 20 22 24 25.6 27.7 30.2 32 38.8 40.5 42 43.3 44.7 46.4 47.2 48.6 49.9 51 53 55.5 57.5 59.3"
 
 permissions:
   contents: read
 
+env:
+  CERITA: ${{ inputs.cerita }}
+  DETIK: ${{ inputs.detik }}
+
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    env:
-      CERITA: ${{ inputs.cerita }}
-      DETIK: ${{ inputs.detik }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        potong: ${{ fromJSON(inputs.mode == 'video' && '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]' || '[0]') }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: proyek
-          persist-credentials: false
+        with: { path: proyek, persist-credentials: false }
       - uses: actions/checkout@v4
         with:
           repository: nocodehack/animation-engine
@@ -40,10 +43,9 @@ jobs:
           path: mesin
           persist-credentials: false
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Periksa nama dan pasang kebutuhan
-        timeout-minutes: 8
+        with: { python-version: "3.12" }
+      - name: Pasang kebutuhan
+        timeout-minutes: 9
         run: |
           [[ "$CERITA" =~ ^[a-z0-9-]+$ && "$DETIK" =~ ^[0-9.\ ]+$ ]]
           for n in 1 2 3; do
@@ -53,22 +55,59 @@ jobs:
             sudo dpkg --configure -a
           done
           pip install -q -r mesin/requirements.txt
-      - name: Buat gambar diam
+      - name: Gambar diam
         if: inputs.mode == 'gambar'
         working-directory: mesin
-        run: xvfb-run -a python -m engine still "../proyek/stories/$CERITA" --at $DETIK
-      - name: Render draf
+        run: xvfb-run -a python ../proyek/tools/render720.py gambar "../proyek/stories/$CERITA" $DETIK
+      - name: Potongan video
         if: inputs.mode == 'video'
         working-directory: mesin
-        run: xvfb-run -a python -m engine render "../proyek/stories/$CERITA" --quality draft
-      - name: Pemeriksaan bawaan mesin
-        if: inputs.mode == 'video'
-        continue-on-error: true
-        working-directory: mesin
-        run: xvfb-run -a python -m engine check "../proyek/stories/$CERITA" --video "../proyek/stories/$CERITA/out/draft.mp4"
+        env: { NOMOR: "${{ matrix.potong }}" }
+        run: xvfb-run -a python ../proyek/tools/render720.py potong "../proyek/stories/$CERITA" "$NOMOR" 16
       - uses: actions/upload-artifact@v4
         with:
-          name: hasil-${{ inputs.mode }}
-          path: proyek/stories/*/out/
+          name: ${{ inputs.mode == 'video' && format('potong-{0}', matrix.potong) || 'hasil-gambar' }}
+          path: proyek/stories/*/out/*
           if-no-files-found: error
           retention-days: 14
+
+  gabung:
+    if: inputs.mode == 'video'
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: proyek, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with:
+          repository: nocodehack/animation-engine
+          ref: 6f317821e63c1afcaac873d3973aebe5cab3b87d
+          path: mesin
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Pasang kebutuhan
+        timeout-minutes: 9
+        run: |
+          [[ "$CERITA" =~ ^[a-z0-9-]+$ && "$DETIK" =~ ^[0-9.\ ]+$ ]]
+          for n in 1 2 3; do
+            sudo timeout -k 5 45 apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq || true
+            sudo timeout -k 5 90 apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o DPkg::Lock::Timeout=30 install -y -qq --no-install-recommends ffmpeg xvfb xauth libegl1 libgl1 libgl1-mesa-dri libglx-mesa0 && break
+            [ "$n" = 3 ] && exit 1
+            sudo dpkg --configure -a
+          done
+          pip install -q -r mesin/requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { pattern: "potong-*", path: potongan, merge-multiple: true }
+      - name: Sambung dan beri suara
+        run: |
+          mkdir -p "proyek/stories/$CERITA/out"
+          find potongan -name 'potong-*.mp4' -exec cp {} "proyek/stories/$CERITA/out/" \;
+          cd mesin && python ../proyek/tools/render720.py gabung "../proyek/stories/$CERITA" 16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-720p
+          path: proyek/stories/*/out/video-720p.mp4
+          if-no-files-found: error
+          retention-days: 30

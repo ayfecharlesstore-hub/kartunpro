@@ -1,6 +1,9 @@
 float kering(vec3 p){
-    float batas=mix(9.,-95.,smoothstep(6.5,9.0,tm));
-    return tm>9.05?1.:smoothstep(-3.5,3.5,p.z-batas+9.*(noise(p.xz*.013)-.5));
+    float t=tm-27.7;
+    if(p.x>200.)return 1.;
+    if(p.x<-200.||tm>45.)return 0.;
+    float batas=mix(30.,-95.,smoothstep(6.3,9.0,t));
+    return t>9.0?1.:smoothstep(-3.5,3.5,p.z-batas+9.*(noise(p.xz*.013)-.5));
 }
 void deform(inout vec3 p,inout vec3 n){}
 void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
@@ -15,6 +18,13 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         float d=kering(P);
         air_=mix(air_,mix(vec3(.38,.25,.15),vec3(.50,.34,.20),a),d);
         rumput=mix(rumput,mix(vec3(.55,.42,.20),vec3(.66,.49,.27),a),d*(1.-jalan)*.8);
+        if(P.x>200.){                       // sawah kosong: lumpur basah dan genangan langit
+            float g_=smoothstep(.50,.60,noise(P.xz*.021)+.10*(a-.5));
+            air_=mix(mix(vec3(.45,.29,.18),vec3(.60,.41,.26),a),mix(vec3(.36,.60,.80),vec3(.62,.83,.95),nl),g_*.85);
+            rumput=mix(mix(vec3(.38,.60,.17),vec3(.55,.74,.25),a),rumput,jalan);
+        }
+        if(P.x<-200.){pematang=1.;rumput=mix(vec3(.70,.50,.31),vec3(.84,.64,.41),a);
+            rumput=mix(rumput,vec3(.42,.66,.22),smoothstep(6.,9.,abs(P.z-2.)+4.*(noise(P.xz*.02)-.5)));}
         col=mix(air_,rumput,pematang)*L+.05*grit;
     }
     if(k==21){
@@ -22,7 +32,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         vec3 g=mix(vec3(.16,.42,.34),vec3(.27,.42,.60),h);
         col=g*(.62+.55*smoothstep(-.3,.7,nl))+.06*(a-.5);
     }
-    if(k>=80&&k<=95){
+    if(k>=80&&k<=99){
         vec3 L=max((col-.067*grit)/ink,vec3(0.));
         vec3 c=vec3(.5);
         if(k<=83){
@@ -49,6 +59,11 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         if(k==88)c=vec3(.90,.70,.42);
         if(k==89)c=vec3(1.05);
         if(k==90)c=mix(vec3(.10,.40,.16),vec3(.40,.72,.20),smoothstep(-.3,.8,n.y));
+        if(k==93)c=mix(vec3(.55,.37,.17),vec3(.93,.74,.36),smoothstep(.0,.6,P.y));
+        if(k==94)c=mix(vec3(.42,.47,.58),vec3(.90,.95,1.02),smoothstep(-.5,.8,nl+.3*n.y));
+        if(k==95)c=mix(vec3(.80,.62,.38),vec3(.95,.80,.55),.5+.5*sin(P.y*40.)*sin(P.x*40.));
+        if(k==96)c=vec3(1.,.55,.10);
+        if(k==97)c=mix(vec3(.16,.48,.52),vec3(.24,.62,.63),.5+.5*sin(P.y*29.));
         if(k==91)c=mix(vec3(.80,.62,.33),vec3(.95,.80,.48),.5+.5*sin(P.y*9.));
         col=c*L+.03*grit;
     }
