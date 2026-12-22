@@ -1,0 +1,57 @@
+name: Uji animation-engine
+
+# Hanya jalan jika ditekan manual. Memakai repo asli tanpa perubahan.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "gambar = 5 gambar diam, video = draf 540p"
+        type: choice
+        options: [gambar, video]
+        default: gambar
+      contoh:
+        description: "Contoh bawaan repo"
+        type: choice
+        options: [quick-test, character-swap, avalanche]
+        default: quick-test
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      MODE: ${{ inputs.mode }}
+      CONTOH: ${{ inputs.contoh }}
+    steps:
+      - name: Ambil repo asli
+        uses: actions/checkout@v4
+        with:
+          repository: nocodehack/animation-engine
+          ref: 6f317821e63c1afcaac873d3973aebe5cab3b87d
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang kebutuhan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xvfb libegl1 libgl1 libgl1-mesa-dri libglx-mesa0
+          pip install -q -r requirements.txt
+      - name: Cek mesin
+        run: xvfb-run -a python -m engine doctor
+      - name: Buat gambar diam
+        if: inputs.mode == 'gambar'
+        run: time xvfb-run -a python -m engine still "examples/$CONTOH" --at 0.5 1.5 2.5 3.5 4.3
+      - name: Render draf
+        if: inputs.mode == 'video'
+        run: time xvfb-run -a python -m engine render "examples/$CONTOH" --quality draft
+      - name: Simpan hasil
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.contoh }}-${{ inputs.mode }}
+          path: examples/${{ inputs.contoh }}/out/
+          if-no-files-found: error
+          retention-days: 14
