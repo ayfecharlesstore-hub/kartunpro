@@ -24,9 +24,8 @@ def penggambar():
     gambar = r.draw
 
     def draw(f, **a):                    # teks adegan sebelumnya tidak terbawa melewati potongan gambar
-        nama = scene.shot(f).name
-        mulai = 0.0 if nama.startswith("hari") else scene.shot(f).start
-        r.words = [w for w in words if w["s"] >= scene.audio_start and w["e"] > mulai + 0.02]
+        mulai = scene.shot(f).start
+        r.words = [w for w in words if w["s"] >= scene.audio_start and w["e"] > mulai + 0.15]
         return gambar(f, **a)
 
     r.draw = draw
