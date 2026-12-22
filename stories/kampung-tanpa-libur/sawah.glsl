@@ -48,7 +48,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         }
         if(k==84)c=mix(vec3(.60,.41,.20),vec3(.93,.72,.40),.5+.35*sin(P.y*31.+4.*sin(P.x*7.+P.z*5.))+.4*(a-.5));
         if(k==85)c=vec3(.13,.11,.20);
-        if(k==86||k==92){
+        if(k==86||k==92||k==98){
             vec2 q=vec2(P.x+.6*P.z,P.y);
             c=vec3(.13,.40,.42);
             if(abs(fract(q.x*2.6)-.5)<.13)c=vec3(.08,.22,.31);
@@ -56,6 +56,8 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
             if(abs(fract(q.x*2.6)-.5)<.025||abs(fract(q.y*2.6)-.5)<.025)c=vec3(.98,.86,.55);
         }
         if(k==92)c=c.grb*vec3(1.35,.62,.9);
+        if(k==98)c=c.bbr*vec3(1.75,1.25,.75);
+        if(k==99)c=mix(vec3(.30,.68,.95),vec3(.86,.97,1.),smoothstep(.2,.8,.5+.5*sin(P.y*13.+tm*22.)));
         if(k==87)c=vec3(.66,.31,.10);
         if(k==88)c=vec3(.90,.70,.42);
         if(k==89)c=vec3(1.05);

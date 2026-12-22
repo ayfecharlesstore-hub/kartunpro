@@ -13,7 +13,7 @@ from engine.core import V, align, ease, lerp, rot, roll, roundmesh, tilt, triang
 from engine.export import _font
 from engine.scene import Scene
 
-MUDA, HIJAU, MASAK, BULIR, ATAP, HITAM, SARUNG, BADAN, SAYAP, PUTIH, PELEPAH, BAMBU, SARUNG2, JERAMI, LOGAM, KARUNG, ORANYE, PAPAN = range(80, 98)
+MUDA, HIJAU, MASAK, BULIR, ATAP, HITAM, SARUNG, BADAN, SAYAP, PUTIH, PELEPAH, BAMBU, SARUNG2, JERAMI, LOGAM, KARUNG, ORANYE, PAPAN, SARUNG3, AIR = range(80, 100)
 juragan = CharacterSpec("Juragan", "plain", skin="#f3bd8b", body="#d9433f", clothes="#ffe2a0",
                         cheek="#e8735c", ratio=1.07, band=(1.03, 1.11), expression="smile")
 tani = CharacterSpec("Tani", "plain", skin="#e2a673", body="#3f78a8", clothes="#f3e2b8",
@@ -322,9 +322,18 @@ def busana(m, o, yaw, kepala, H, topi="caping", kain=SARUNG2, turun=0.0):
                 u = j / 3
                 m.ball(kepala + H @ V(d * (0.045 + 0.17 * u), -0.088 - 0.016 * u + 0.05 * u**3, 0.492 - 0.075 * u),
                        (0.05 - 0.02 * u, 0.027 - 0.01 * u, 0.03), HITAM, R=H, n=12, m=8)
-    elif topi == "caping":
+    if topi == "tua":                            # Pak Karta: kumis putih dan handuk di leher
+        for d in (-1, 1):
+            for j in range(4):
+                u = j / 3
+                m.ball(kepala + H @ V(d * (0.05 + 0.17 * u), -0.10 - 0.05 * u * u, 0.492 - 0.08 * u), (0.06 - 0.02 * u, 0.042 - 0.014 * u, 0.035), PUTIH, R=H, n=12, m=8)
+        bentuk(m, kepala + H @ V(0, -0.63, 0), [0.30, 0.40, 0.42, 0.39, 0.30], [0, 0.02, 0.09, 0.16, 0.18], PUTIH, H, depth=0.92, garis=0.026)
+    if topi == "ikat":                           # rambut hitam dengan ikat kepala oranye
+        bentuk(m, kepala, [0.50, 0.525, 0.515, 0.42, 0.22, 0.01], [0.12, 0.15, 0.27, 0.45, 0.56, 0.59], HITAM, H, garis=0.028)
+        bentuk(m, kepala, [0.50, 0.545, 0.545, 0.50], [0.15, 0.16, 0.27, 0.28], ORANYE, H, garis=0.02)
+    if topi in ("caping", "tua"):
         bentuk(m, kepala, [0.01, 0.88, 0.90, 0.5, 0.2, 0.02], [0.17, 0.13, 0.17, 0.45, 0.66, 0.74], ATAP, H, 37)
-    elif topi == "sanggul":
+    if topi == "sanggul":
         q = roundmesh(23, 15) * 0.27
         p = q @ H.T + kepala + H @ V(0, 0.33, -0.46)
         m.add(p, HITAM, uv=q)
@@ -565,23 +574,60 @@ def bangku(m, o, w):
         m.box(o + V((w / 2 - 0.2) * d, 0.3, 0), (0.14, 0.6, 0.5), 44, 0.3)
 
 
-def papan_libur(m, x):
-    o = V(x, 0.25, -0.45)
+def papan_libur(m, x, naik=0.0):
+    o = V(x, 0.25 + naik, -0.45)
     for d in (-1, 1):
         m.rod(o + V(1.35 * d, -0.4, -0.12), o + V(1.35 * d, 5.35, -0.12), 0.12, BAMBU, 0, 12)
     papan_teks(m, o + V(0, 4.55, 0), 1.3, "LIBUR")
 
 
 # ---------------------------------------------------------------- adegan
+def ikat_padi(m, p, h=1.1, k=MASAK, nb=14):
+    rng = np.random.default_rng(6)
+    daun(m, p[None], np.array([h]), k, rng, nb, 0.05)
+    if k == MASAK:
+        bulir(m, p[None], np.array([h * 0.95]), rng, 9)
+
+
+def a_subur(m, T):
+    """Sawah kuning siap panen dan air pancuran, sebelum semuanya berhenti."""
+    x = -11.0
+    angkat = ease(0.35, 0.8, T)
+    o, yaw = V(x + 0.75, 0.3, 0.75), -0.15
+    tg = V(-0.62, 2.0 + 0.85 * angkat + 0.06 * sin(7 * T), 0.5)
+    orang_umum(m, T, karta, o, yaw, "tua", SARUNG3, tangan=[tuple(tg), (0.6, 1.95, 0.35)], bob=0.05 * abs(sin(6 * T)), turn=-0.12 + 0.2 * ease(1.2, 1.6, T), nod=-0.08,
+               expression="blink" if 1.75 < T < 1.87 else "smile")
+    ikat_padi(m, o + rot(yaw) @ (tg + V(0, -0.35, 0.05)), 1.35)
+    for i, (dx, z, spec, topi) in enumerate([(-2.3, -3.0, tani, "caping"), (3.1, -4.6, warga1, "ikat"), (-0.7, -6.4, warga2, "caping")]):
+        u = 0.5 + 0.5 * sin(6.5 * T + 2 * i)
+        q = V(x + dx, 0, z)
+        orang_umum(m, T + i, spec, q, 0.2 - 0.1 * dx, topi, tangan=[(-0.5, 1.6 + 0.9 * u, 0.6), (0.5, 1.7 + 0.3 * u, 0.6)], lean=0.1 * (1 - u), expression="smile")
+        ikat_padi(m, q + V(-0.5, 1.35 + 0.9 * u, 0.7), 0.9)
+    # pancuran bambu mengalir ke petak depan
+    a, b = V(x - 2.9, 1.75, 1.6), V(x - 1.75, 1.5, 2.2)
+    m.rod(a, b, 0.17, BAMBU, 0, 14)
+    m.rod(a + V(0.35, -2, 0.1), a + V(0.35, 0.0, 0.1), 0.08, BAMBU, 0, 8)
+    v = unit(V(1.15, 0, 0.6))
+    t = np.linspace(0, 1, 9)
+    pts = [b + v * 0.75 * u + V(0, -1.4 * u * u - 0.02, 0) for u in t]
+    for j, (q, r) in enumerate(zip(pts, pts[1:])):
+        m.rod(q, r + (r - q) * 0.15, 0.12 + 0.02 * sin(24 * T - 1.9 * j) + 0.008 * j, AIR, 0, 10)
+    for j in range(7):
+        f = (2.6 * T + j / 7) % 1
+        m.ball(pts[-1] + V(0.45 * f * cos(2.4 * j), 0.55 * f - 0.9 * f * f + 0.05, 0.4 * f * sin(2.4 * j)), 0.07 * (1 - 0.6 * f), AIR, n=9, m=6)
+
+
 def a_libur(m, T):
     """Semua berhenti bekerja bersamaan pada kata 'Serentak'."""
-    papan_libur(m, B)
-    henti = ease(4.0, 4.5, T)
+    j = T - 3.98                                # papan jatuh dari langit pada kata 'berhenti'
+    papan_libur(m, B, max(0.0, 11 * -j * 3.2) if j < 0 else 0.45 * np.exp(-5 * j) * abs(sin(11 * j)))
+    kaget = 3.9 < T < 4.75
+    henti = ease(3.9, 4.1, T)
     jatuh = ease(5.72, 5.95, T)
     mental = 0.12 * np.exp(-6 * max(0, T - 5.95)) * abs(sin(14 * (T - 5.95))) if T > 5.95 else 0
     ayun = (0.5 + 0.5 * sin(4.4 * T)) * (1 - henti)
     o = V(B + 1.15, 0.3, 0.85)
-    h, H = orang_umum(m, T, karta, o, -0.2, duduk=0.0, tangan=[(-0.55, 1.5 + 1.1 * ease(4.5, 4.9, T), 0.35), (0.62, 1.95, 0.32)],
+    h, H = orang_umum(m, T, karta, o, -0.2, "tua", SARUNG3, tangan=[(-0.55, 1.5 + 1.1 * ease(4.5, 4.9, T), 0.35), (0.62, 1.95, 0.32)],
                       turn=0.12 * sin(1.3 * T), nod=-0.06, expression="blink" if 1.9 < T < 2.02 or T > 5.95 and T < 6.2 else "smile")
     cangkul(m, o + V(0.60, 1.95, 0.40), V(0.12, 1, 0.05))
     for i, (x, z, spec, yaw) in enumerate([(-1.55, 0.55, tani, 0.35), (-3.0, -4.2, warga1, 0.5), (0.1, -5.2, warga2, -0.2),
@@ -592,7 +638,8 @@ def a_libur(m, T):
         y = lerp(1.35 + 1.5 * g, 1.55, henti)
         orang_umum(m, T + i, spec, q, yaw, duduk=0.92 * jatuh - mental, tangan=[(-0.32, y, 0.62), (0.32, y + 0.1, 0.62)] if lepas < 0.5 else
                    [(-0.62, 1.0, 0.45), (0.62, 1.0, 0.45)] if jatuh > 0.5 else [(-0.6, 1.4, 0.2), (0.6, 1.4, 0.2)],
-                   lean=0.10 * (1 - g) * (1 - henti), expression="smile")
+                   lean=0.10 * (1 - g) * (1 - henti), bob=0.35 * sin(pi * ease(3.98, 4.3, T)), topi="ikat" if spec is warga1 else "caping",
+                   kain=SARUNG if spec is warga2 else SARUNG2, expression="surprised" if kaget else "smile")
         A = rot(yaw)
         if lepas < 0.02:
             cangkul(m, q + A @ V(0.0, y + 0.05, 0.66), A @ V(-0.35 if i == 0 else 0.0, -0.55 + 1.35 * g, 0.85))
@@ -605,7 +652,7 @@ def a_piala(m, T):
     tarik = 0.32 * sin(5.2 * T) * ease(7.4, 8.2, T)
     pus = V(x + tarik, 1.55 + 0.05 * sin(10 * T), 1.0)
     piala(m, pus, roll(-0.45 * tarik))
-    for d, spec, topi, kain in ((-1, karta, "caping", SARUNG2), (1, juragan, "peci", SARUNG)):
+    for d, spec, topi, kain in ((-1, karta, "tua", SARUNG3), (1, juragan, "peci", SARUNG)):
         o = V(x + 1.32 * d + 0.45 * tarik, 0.3, 0.7)
         yaw = -d * 1.05
         A = rot(yaw)
@@ -614,12 +661,21 @@ def a_piala(m, T):
                    expression="determined" if sin(5.2 * T) * d > -0.2 else "squint")
 
 
+def bicara(T):
+    """Mulut membuka per suku kata; mata tetap sama supaya tidak berkedip-kedip."""
+    suku = ((14.06, 14.18, 2), (14.18, 14.36, 2), (14.36, 14.58, 2), (14.58, 14.95, 2), (15.38, 15.85, 2))
+    for a, b, n in suku:
+        if a <= T < b:
+            return "surprised" if ((T - a) / (b - a) * n) % 1 < 0.6 else "sad"
+    return "sad"
+
+
 def a_panci(m, T):
     x = B + 11.0
     o = V(x + 1.15, 0.3, 0.7)
     cabut, bungkuk = ease(17.75, 18.1, T), ease(17.2, 17.6, T) * (1 - ease(17.8, 18.2, T))
     tegak = V(-0.55, 0.95 + 0.75 * (1 - bungkuk) + 1.9 * cabut, 0.55)
-    orang_umum(m, T, karta, o, -0.35, tangan=[tuple(tegak), (0.6, 1.5, 0.2)], duduk=0.42 * bungkuk,
+    orang_umum(m, T, karta, o, -0.35, "tua", SARUNG3, tangan=[tuple(tegak), (0.6, 1.5, 0.2)], duduk=0.42 * bungkuk,
                turn=lerp(-0.45, 0.2, ease(16.05, 16.4, T)) if T < 17.2 else 0.05, nod=0.16 * bungkuk - 0.05,
                expression="blink" if 16.9 < T < 17.05 else "smile")
     akar = o + rot(-0.35) @ V(-0.62, 0, 0.62)
@@ -630,27 +686,38 @@ def a_panci(m, T):
         balik = ease(13.55, 13.95, T) * (1 - ease(15.0, 15.4, T))
         kesal = T > 13.9
         q = V(x - 1.25, 0.3, 0.85)
-        tg = [(-0.46, 1.95 + 0.35 * balik, 0.62), (0.46, 1.95 + 0.35 * balik, 0.62)]
+        tg = [(-0.46, 1.95 - 0.30 * balik, 0.62), (0.46, 1.95 - 0.30 * balik, 0.62)]
         k, H = berjalan(m, T, lurah, V(x - 5.6, 0.3, 0.75), q, 11.6, 13.3, 0.55, "sanggul", SARUNG, tangan=tg,
-                        turn=0.25 if T > 13.4 else 0, nod=0.05 * sin(13 * T) * (14.0 < T < 15.9), expression="determined" if kesal else "neutral")
+                        turn=0.25 if T > 13.4 else 0, nod=0.05 * sin(13 * T) * (14.0 < T < 15.9), expression=bicara(T) if kesal else "neutral")
         u = min(1, max(0, (T - 11.6) / 1.7))
         pos = lerp(V(x - 5.6, 0.3, 0.75), q, u)
         yaw = pi / 2 + (0.55 - pi / 2) * ease(13.3, 13.65, T)
         A = rot(yaw)
-        R = A @ tilt(1.95 * balik)
-        panci(m, pos + A @ V(0, 1.62 + 0.75 * balik, 0.72 - 0.2 * balik), R)
+        R = A @ tilt(1.35 * balik)
+        panci(m, pos + A @ V(0, 1.62 - 0.12 * balik, 0.72 + 0.12 * balik), R)
         if 15.45 < T < 16.6:                    # segumpal lumpur jatuh dari tangan
             j = T - 15.45
             m.ball(pos + A @ V(0.1, max(0.12, 1.7 - 4.6 * j * j), 1.15), (0.17, 0.15 if j < 0.55 else 0.05, 0.17), BADAN, n=14, m=9)
 
 
 def a_tertawa(m, T):
-    g = abs(sin(11 * T))
-    for d, spec, topi, kain, yaw in ((-1, tani, "caping", SARUNG2, 0.35), (1, juragan, "peci", SARUNG, -0.35)):
+    for d, spec, topi, kain, yaw in ((-1, tani, "caping", SARUNG2, 0.5), (1, juragan, "peci", SARUNG, -0.4)):
+        f = 10.5 * T + 0.9 * d
+        ayun = sin(0.5 * f)
         o = V(1.05 * d, 0.3, 0.8)
-        orang_umum(m, T + d, spec, o, yaw, topi, kain, bob=0.07 * abs(sin(11 * T + d)), nod=-0.16 - 0.08 * g, lean=-0.07,
-                   tangan=[(-0.35, 1.75, 0.42), (0.35, 1.68, 0.44)] if d < 0 else [(-0.95, 2.35 + 0.1 * g, 0.35), (0.36, 1.7, 0.44)],
-                   turn=0.12 * sin(5 * T), expression="squint")
+        tepuk = 0.5 + 0.5 * sin(f)
+        orang_umum(m, T + d, spec, o, yaw + 0.12 * ayun, topi, kain, bob=0.13 * abs(sin(f)) - 0.05, nod=-0.12 - 0.2 * abs(ayun), lean=0.14 * ayun - 0.04, bank=0.09 * sin(0.5 * f + 1),
+                   tangan=[(-0.35, 1.72, 0.45), (0.42, 1.35 + 0.45 * tepuk, 0.5)] if d < 0 else [(-1.05, 2.3 + 0.35 * tepuk, 0.45), (0.33, 1.68, 0.46)],
+                   turn=0.18 * ayun, expression="squint")
+
+
+def a_tanam(m, T):
+    """Barisan petani menanam tanpa henti."""
+    for i, (x, z, spec, topi) in enumerate([(-20.0, -2.7, warga1, "ikat"), (-21.7, -2.9, tani, "caping"), (-23.4, -3.1, warga2, "caping"), (-20.9, -5.6, warga2, "caping"), (-22.6, -5.8, warga1, "ikat")]):
+        u = abs(sin(9 * T + 0.5 * i))
+        q = V(x - 0.35 * (T - 20.4), 0, z)
+        orang_umum(m, T + i, spec, q, 0.1, topi, SARUNG if spec is warga2 else SARUNG2, duduk=0.42 * (1 - u), lean=0.2 * (1 - u), nod=0.12, tangan=[(-0.4, 1.35, 0.65), (0.3, 0.5 + 1.0 * u, 0.85)], expression="smile")
+        ikat_padi(m, q + rot(0.1) @ V(0.3, 0.45 + 1.0 * u, 0.9), 0.55, MUDA, 6)
 
 
 def a_petak(m, T):
@@ -665,7 +732,7 @@ def a_petak(m, T):
     bulir(m, ikat[None], np.array([1.05]), rng, 9)
     for i, (x, z) in enumerate([(-20.6, -2.6), (-23.2, -3.4)]):
         u = 0.5 + 0.5 * sin(6 * T + 2 * i)
-        orang_umum(m, T + i, (warga1, warga2)[i], V(x, 0.0, z), 0.25, duduk=0.35, lean=0.16, tangan=[(-0.45, 1.3, 0.7), (0.3, 0.75 + 0.7 * u, 0.85)], nod=0.15, expression="smile")
+        orang_umum(m, T + i, (warga1, warga2)[i], V(x, 0.0, z), 0.25, ("ikat", "caping")[i], duduk=0.35, lean=0.16, tangan=[(-0.45, 1.3, 0.7), (0.3, 0.75 + 0.7 * u, 0.85)], nod=0.15, expression="smile")
         p = V(x, 0, z) + rot(0.25) @ V(0.3, 0.7 + 0.7 * u, 0.9)
         daun(m, p[None], np.array([0.55]), MUDA, rng, 6, 0.04)
 
@@ -720,37 +787,61 @@ def tirai(m, i, tutup):
     m.box(o + V(0, 3.28 - n * 0.215 * max(0.12, tutup), 0.45), (3.3, 0.08, 0.12), HITAM)
 
 
-def tamu(m, T, i, x0, x1, t0, t1, z, senang=True, akhir=pi, muka=0.0):
-    spec, topi = ((tani, "caping"), (warga1, None), (warga2, "caping"))[i]
-    berjalan(m, T, spec, V(C + x0, 0, z), V(C + x1, 0, z), t0, t1, akhir, topi, (SARUNG2, SARUNG, SARUNG2)[i],
-             turn=muka, expression="smile" if senang else "sad", tangan=[(-0.5, 1.5, 0.35), (0.5, 1.5, 0.35)])
+TAMU = ((tani, "caping", SARUNG2), (warga1, "ikat", SARUNG), (warga2, "caping", SARUNG2))
+
+
+def mangkuk(m, p, isi):
+    m.shape(p, [0.01, 0.14, 0.27, 0.29, 0.25, 0.01], [0, 0, 0.17, 0.21, 0.19, 0.12], LOGAM, n=25)
+    if isi > 0.05:
+        m.ball(p + V(0, 0.18, 0), (0.23, 0.17 * isi, 0.23), PUTIH, n=17, m=9)
+
+
+def tamu_duduk(m, T, i, x, rupa="blink", bangun=0.0, isi=1.0, makan=True, turn=0.0):
+    """Duduk di bangku menghadap penonton sambil makan."""
+    spec, topi, kain = TAMU[i]
+    u = (0.5 + 0.5 * sin(9 * T + 2 * i)) * makan
+    o = V(C + x, 0, 3.62 + 0.68 * bangun)
+    orang_umum(m, T + i, spec, o, 0.0, topi, kain, duduk=0.72 * (1 - bangun), tangan=[(-0.2, 1.42 + 0.72 * bangun, 0.72), (0.26, 1.5 + 0.55 * u, 0.72)], nod=0.08 * u, turn=turn,
+               expression="neutral" if makan and u > 0.75 else rupa)
+    mangkuk(m, o + V(-0.2, 1.42 + 0.72 * bangun, 0.86), isi)
+
+
+def tamu_jalan(m, T, i, x0, x1, t0, t1, rupa):
+    spec, topi, kain = TAMU[i]
+    p0, p1 = V(C + x0, 0, 4.3), V(C + x1, 0, 4.3)
+    berjalan(m, T, spec, p0, p1, t0, t1, pi / 2 if x1 > x0 else -pi / 2, topi, kain, turn=-0.75, expression=rupa, tangan=[(-0.45, 1.8, 0.45), (0.45, 1.8, 0.45)], langkah=0.8)
 
 
 def a_tutup(m, T):
     for i in range(3):
         tirai(m, i, ease(41.38, 41.62, T))
-    pergi = 42.35
+    pergi = 42.4
     for i, x in enumerate(WARUNG_X):
+        x = x * 0.86
         if T < pergi:
-            kaget = T > 41.6
-            spec, topi = ((tani, "caping"), (warga1, None), (warga2, "caping"))[i]
-            orang_umum(m, T + i, spec, V(C + x + 0.3, 0, 1.9), pi - 0.5 + 2.6 * ease(41.75, 42.15, T), topi, (SARUNG2, SARUNG, SARUNG2)[i],
-                       tangan=[(-0.45, 1.95, 0.5), (0.45, 1.95, 0.5)] if not kaget else [(-0.42, 1.3, 0.42), (0.42, 1.3, 0.42)], expression="sad" if kaget else "smile", nod=0.12 * kaget)
+            habis = 1 - ease(41.0, 41.6, T)
+            toleh = 1.1 * ease(41.62, 41.75, T) * (1 - ease(41.95, 42.1, T))
+            tamu_duduk(m, T, i, x, "blink" if T < 41.62 else "surprised" if T < 42.0 else "sad", ease(42.1, 42.38, T), habis, T < 41.4, toleh)
         else:
-            tamu(m, T, i, x + 0.3, x + 0.3 + 5.6, pergi, pergi + 2.6, 1.9, False, 1.2)
+            tamu_jalan(m, T, i, x, x + 5.6, pergi, pergi + 2.6, "sad")
 
 
 def a_pindah(m, T):
-    kiri, kanan = 0.0, ease(45.05, 45.35, T)
     tirai(m, 0, 1.0)
-    tirai(m, 1, ease(45.05, 45.3, T))
-    tirai(m, 2, 1 - ease(45.05, 45.3, T))
+    tirai(m, 1, ease(45.05, 45.25, T))
+    tirai(m, 2, 1 - ease(45.05, 45.25, T))
     for i in range(3):
-        a = 1.12 * (i - 1)
-        if T < 45.4:
-            tamu(m, T, i, a - 6.5, a, 43.2, 44.35 + 0.12 * i, 2.0 + 0.25 * i, True, 2.05, -0.75)
+        a = 0.98 * (i - 1)
+        datang, pindah, tiba = 44.2 + 0.05 * i, 45.4, 45.95 + 0.04 * i
+        if T < datang:
+            tamu_jalan(m, T, i, a - 5.2, a, 43.2, datang, "smile")
+        elif T < pindah:
+            bangun = max(1 - ease(datang, datang + 0.2, T), ease(45.2, 45.38, T))
+            tamu_duduk(m, T, i, a, "blink" if T < 45.08 else "surprised", bangun, 1.0, T < 45.05)
+        elif T < tiba:
+            tamu_jalan(m, T, i, a, a + 3.72, pindah, tiba, "smile")
         else:
-            tamu(m, T, i, a, a + 3.72, 45.4 + 0.05 * i, 46.15 + 0.08 * i, 2.0 + 0.25 * i, True, 2.05, -0.75)
+            tamu_duduk(m, T, i, a + 3.72, "blink", 1 - ease(tiba, tiba + 0.2, T))
 
 
 def a_begitu(m, T):
@@ -788,15 +879,31 @@ def a_prasmanan(m, T):
         for j in range(7):
             a = j / 6
             m.ball(o + V(d * 2.35 * a, 5.18 - 0.22 * sin(pi * a) + 0.1, 0.12), 0.09, 46, n=8, m=6)
+    m.box(V(0, 1.16, 2.75), (5.0, 0.14, 1.5), 44, 0.85)
+    for d in (-1, 1):
+        for e in (-1, 1):
+            m.box(V(2.3 * d, 0.55, 2.75 + 0.6 * e), (0.16, 1.1, 0.16), 44, 0.3)
     rng = np.random.default_rng(12)
-    for i, (x, z, y, s) in enumerate([(0.12, 3.4, 1.62, 0.36), (-1.15, 2.9, 1.5, 0.33), (1.35, 2.95, 1.55, 0.34), (-0.6, 4.6, 1.15, 0.30), (0.95, 4.7, 1.1, 0.30),
-                                      (-1.9, 0.4, 1.75, 0.4), (2.0, 0.3, 1.8, 0.4)]):
+    for i, x in enumerate((-1.75, -0.6, 0.6, 1.75)):
+        c = V(x, 1.23, 3.08)
+        m.shape(c, [0.01, 0.30, 0.46, 0.48, 0.01], [0, 0, 0.09, 0.12, 0.08], LOGAM, n=29)
+        sisa = 1 - 0.75 * ((0.55 * T + 0.37 * i) % 1)      # isi piring berkurang lalu diisi lagi
+        q = roundmesh(21, 13) * V(0.36, 0.34 * sisa, 0.36)
+        q = q * (1 + 0.06 * np.sin(17 * q[:, :, :1]) * np.sin(19 * q[:, :, 2:]))
+        bingkai(m, q + c + V(0, 0.1, 0), 0.022)
+        m.add(q + c + V(0, 0.1, 0), BULIR, uv=q)
+        u = 0.5 + 0.5 * sin(10 * T + 1.7 * i)
+        wereng(m, V(x, 1.24 + 0.05 * (1 - u), 2.28), 0.52, 0.12 * sin(3 * T + i), T, 0, -0.42 * u)
+        if u > 0.5:                                        # remah beterbangan saat menggigit
+            for j in range(4):
+                f = (4 * T + 0.25 * j) % 1
+                m.ball(c + V(0.4 * f * cos(1.7 * j + i), 0.4 + 0.9 * f - 1.2 * f * f, 0.3 * f * sin(1.7 * j)), 0.04, BULIR, n=7, m=5)
+    for i, (x, z, y, k) in enumerate([(-2.1, 0.5, 1.7, 0.42), (2.1, 0.4, 1.75, 0.42)]):
         c = V(x, 0.0, z)
         daun(m, c[None], np.array([y + 0.1]), HIJAU, rng, 12, 0.06)
-        bulir(m, c[None], np.array([y * 0.9]), rng, 4)
         m.rod(c, c + V(0, y, 0), 0.03, HIJAU, 0, 7)
         lompat = abs(sin(7.2 * T + 1.3 * i))
-        wereng(m, c + V(0, y - 0.02 + 0.22 * lompat, 0), s, 0.5 * sin(1.9 * T + i), T, lompat, 0.1 * lompat)
+        wereng(m, c + V(0, y + 0.3 * lompat, 0), k, 0.5 * sin(1.9 * T + i), T, lompat, 0.1 * lompat)
     r = np.random.default_rng(77)
     n = 420
     p0 = np.stack((r.uniform(-6, 6, n), r.uniform(1.0, 6.5, n), r.uniform(-12, 3.5, n)), 1)
@@ -810,7 +917,7 @@ def a_bersama(m, T):
     papan_libur(m, B)
     bangku(m, V(B, 0.3, 0.45), 4.3)
     sorak = ease(58.85, 59.05, T)
-    for d, spec, topi, kain in ((-1, karta, "caping", SARUNG2), (1, juragan, "peci", SARUNG)):
+    for d, spec, topi, kain in ((-1, karta, "tua", SARUNG3), (1, juragan, "peci", SARUNG)):
         o = V(B + 1.42 * d, 0.3, 0.75)
         tos = ease(55.3, 55.55, T) * (1 - ease(56.2, 56.5, T))
         dalam, luar = V(-0.40 * d, 1.05, 0.5), V(0.55 * d, 1.05, 0.45)
@@ -820,24 +927,31 @@ def a_bersama(m, T):
         orang_umum(m, T + d, spec, o, 0.0, topi, kain, duduk=0.72, tangan=g, turn=-0.4 * d * (tos + ease(56.6, 57.0, T) * 0.6), nod=-0.05,
                    bob=0.07 * abs(sin(10 * T)) * sorak, expression="blink" if 54.4 < T < 54.52 else "smile")
     for i, (x, z, spec) in enumerate([(-3.1, -4.4, warga1), (3.0, -4.7, warga2), (-1.9, -9.8, tani), (2.1, -10.4, warga1)]):
-        orang_umum(m, T + i, spec, V(B + x, 0, z), -0.1 * x, duduk=0.92, tangan=[(-0.62, 1.0, 0.45), (0.62, 1.0, 0.45)], expression="smile")
+        orang_umum(m, T + i, spec, V(B + x, 0, z), -0.1 * x, "ikat" if spec is warga1 else "caping", SARUNG if spec is warga2 else SARUNG2, duduk=0.92, tangan=[(-0.62, 1.0, 0.45), (0.62, 1.0, 0.45)], expression="smile")
     if T > 56.0:
         p0, p1 = V(B - 4.6, 0.3, 2.45), V(B, 0.0, 2.55)
         p0 = V(B - 4.6, 0.0, 2.55)
         u = min(1, max(0, (T - 56.1) / 1.6))
-        buka = ease(58.75, 59.0, T)
+        buka = ease(58.75, 59.0, T) * (1 - ease(60.86, 60.98, T))
         tg = [(-0.50, 1.9, 0.62), (0.50, 1.9, 0.62)]
-        berjalan(m, T, lurah, p0, p1, 56.1, 57.7, 0.0, "sanggul", SARUNG, tangan=tg, nod=0.04, expression="smile" if T > 58.2 else "neutral")
+        berjalan(m, T, lurah, p0, p1, 56.1, 57.7, 0.0, "sanggul", SARUNG, tangan=tg, nod=0.04, bob=-0.06 * sin(pi * ease(60.86, 61.1, T)),
+                 expression="surprised" if 60.3 < T < 60.95 else "blink" if T > 58.75 else "neutral")
         yaw = pi / 2 * (1 - ease(57.7, 58.05, T))
         pos = lerp(p0, p1, u) + rot(yaw) @ V(0, 1.55, 0.72)
         panci(m, pos, rot(yaw), 1.0)
         if buka < 1:                             # tutup panci terbuka pada kata 'nasi'
-            c = pos + V(0.9 * buka, 0.55 + 1.5 * buka, 0)
+            c = pos + V(3.0 * buka**1.5, 0.55 + 1.9 * buka, 0)
             bentuk(m, c, [0.01, 0.52, 0.52, 0.40, 0.12, 0.01], [0, 0, 0.05, 0.36, 0.47, 0.48], LOGAM, rot(yaw) @ roll(-1.3 * buka), garis=0.03)
             m.ball(c + rot(yaw) @ roll(-1.3 * buka) @ V(0, 0.53, 0), 0.085, HITAM, n=12, m=8)
         else:
             for d in (-1, 1):
                 m.air.smoke(pos + V(0.42 * d, 0.62, 0), T + d, 0.2)
+        if T > 59.75:                            # wereng terakhir mencoba mencicipi, lalu kabur
+            puncak = pos + V(0.02, 0.83, 0.12)
+            masuk, kabur = ease(59.75, 60.25, T), ease(60.8, 61.3, T)
+            q = lerp(puncak + V(1.7, 1.1, 0.5), puncak, masuk) + V(0, 0.35 * sin(pi * masuk), 0)
+            q = q + kabur * V(-2.6, 1.5 + 0.25 * sin(20 * T), 0.6)
+            wereng(m, q, 0.36, lerp(-0.7, 0.15, masuk) - 1.5 * kabur, T, 1 - ease(60.2, 60.27, T) + (1 if kabur > 0 else 0))
 
 
 terbang = Shot(
@@ -866,16 +980,16 @@ gagal = Shot(
     light="noon", shadow=((0, 0, -14), 34), sd=0.34,
 )
 
-POTONG = [(0.0, a_libur), (6.45, a_piala), (11.9, a_panci), (18.9, a_tertawa), (21.85, a_petak), (26.0, a_lumbung), (27.85, None),
+POTONG = [(0.0, a_subur), (2.4, a_libur), (6.45, a_piala), (11.9, a_panci), (18.9, a_tertawa), (20.33, a_tanam), (21.85, a_petak), (26.0, a_lumbung), (27.85, None),
           (38.25, a_kokbisa), (39.55, a_tutup), (43.45, a_pindah), (46.65, a_begitu), (47.85, a_lapar), (50.2, a_prasmanan), (53.65, a_bersama)]
 
 
 def animate(m, T):
     m.uniforms["tm"] = T
     isi = {n: f for (_, f), n in zip(POTONG, URUT)}
-    if m.shot in ("serangan", "kering"):
+    if m.shot in ("serangan", "kering") or m.shot.startswith("hari"):
         t = T - OFF
-        t = min(t, 8.999) if m.shot == "serangan" else max(t, 9.0)
+        t = min(t, 8.999) if m.shot != "kering" else max(t, 9.0)
         papan(m, t)
         orang(m, t)
         if t < 9:
@@ -884,8 +998,8 @@ def animate(m, T):
         isi[SAMA.get(m.shot, m.shot)](m, T)
 
 
-URUT = ("libur", "piala", "panci", "tertawa", "petak", "lumbung", "serangan", "kokbisa", "tutup", "pindah", "begitu", "lapar", "prasmanan", "bersama")
-SAMA = {"senyum": "panci", "nasi": "bersama"}
+URUT = ("subur", "libur", "piala", "panci", "tertawa", "tanam", "petak", "lumbung", "serangan", "kokbisa", "tutup", "pindah", "begitu", "lapar", "prasmanan", "bersama")
+SAMA = {"senyum": "panci", "nasi": "bersama", "makan": "prasmanan"}
 
 
 def geser(k, x=0.0, t=0.0):
@@ -897,12 +1011,14 @@ def shot(nama, mulai, x, kunci, lebar=30, sd=0.25, z=-10, **a):
 
 
 shots = [
-    shot("libur", 0.0, B, [(-0.6, (-0.75, 2.8, 9.7), (0.0, 3.45, 0), 52), (2.4, (-0.45, 2.85, 9.0), (0.02, 3.45, 0), 52), (4.3, (-0.2, 3.1, 9.2), (0, 3.2, 0), 52),
+    shot("subur", 0.0, -11.0, [(-0.5, (-1.9, 2.75, 8.6), (-0.1, 2.55, 0.6), 52), (1.2, (-1.0, 2.7, 7.6), (-0.1, 2.5, 0.7), 52), (2.9, (0.1, 2.7, 6.9), (-0.05, 2.5, 0.7), 52)], z=-6, sd=0.4),
+    shot("libur", 2.4, B, [(1.9, (-0.75, 2.8, 9.8), (0.0, 3.2, 0), 52), (3.6, (-0.4, 2.85, 9.5), (0.0, 3.4, 0), 52), (4.4, (-0.2, 3.1, 9.4), (0, 3.2, 0), 52),
                            (5.7, (0.0, 6.6, 11.6), (0, 2.1, -3.5), 55), (7.0, (0.1, 8.4, 11.9), (0, 1.5, -5.2), 56)], sd=0.35),
     shot("piala", 6.45, 11.0, [(6.0, (-0.5, 2.9, 9.2), (0, 2.75, 0.8), 50), (8.8, (-0.1, 2.8, 8.7), (0, 2.65, 0.8), 50), (10.3, (0.1, 2.75, 8.4), (0, 2.6, 0.9), 50), (12.3, (0.15, 2.8, 8.0), (0, 2.6, 0.9), 50)], z=-6, sd=0.5),
     shot("panci", 11.9, B + 11, [(11.5, (-0.9, 2.9, 9.0), (-0.3, 2.65, 0.7), 50), (13.4, (-0.3, 2.85, 8.3), (0, 2.6, 0.7), 50), (15.2, (-0.35, 2.9, 7.2), (-0.15, 2.6, 0.7), 50), (16.5, (-0.4, 2.9, 6.9), (-0.2, 2.6, 0.7), 50)]),
     shot("senyum", 16.05, B + 11, [(15.7, (0.75, 2.8, 5.6), (1.0, 2.7, 0.7), 50), (17.1, (0.65, 2.75, 5.0), (1.0, 2.65, 0.7), 50), (17.9, (0.35, 2.7, 6.6), (0.75, 2.45, 0.8), 50), (19.3, (0.3, 2.8, 6.9), (0.75, 2.65, 0.8), 50)], sd=0.2),
     shot("tertawa", 18.9, 0.0, [(18.5, (0.3, 2.3, 7.4), (0, 2.75, 0.8), 50), (20.4, (-0.1, 2.35, 6.7), (0, 2.75, 0.8), 50), (22.2, (-0.3, 2.4, 6.4), (0, 2.75, 0.8), 50)], sd=0.45),
+    shot("tanam", 20.33, -21.0, [(19.9, (2.0, 3.0, 5.6), (0.4, 1.75, -2.6), 52), (21.1, (0.6, 3.0, 5.2), (-0.2, 1.75, -2.8), 52), (22.3, (-0.5, 3.0, 4.9), (-0.8, 1.7, -2.8), 52)], sd=0.4),
     shot("petak", 21.85, 0.0, [(21.4, (-9.0, 4.0, 5.9), (-10.0, 2.75, -3.0), 52), (22.35, (-10.4, 4.0, 5.7), (-10.8, 2.75, -3.2), 52), (23.2, (-20.0, 4.1, 5.4), (-21.4, 2.3, -3.4), 52), (24.3, (-21.0, 4.6, 5.8), (-21.7, 2.0, -4.0), 53),
                                (25.6, (-15.5, 9.8, 10.5), (-12.0, 1.0, -13.0), 57), (26.6, (-14.0, 11.0, 11.0), (-11.0, 1.0, -15.0), 57)], sd=0.22, fast=((22.4, 23.4),)),
     shot("lumbung", 26.0, 0.0, [(25.6, (-1.9, 4.3, 0.6), (-5.0, 3.5, -10.5), 52), (27.0, (-2.2, 4.4, -0.4), (-5.0, 3.6, -10.5), 52), (28.3, (-2.4, 4.6, -0.9), (-5.0, 3.8, -10.5), 52)], z=-14, sd=0.45),
@@ -910,24 +1026,28 @@ shots = [
 for asal, nama, mulai in ((terbang, "serangan", 27.85), (gagal, "kering", OFF + 9.0)):
     shots.append(Shot(nama, mulai, [(k[0] + OFF, *k[1:]) for k in asal.keys], light="noon", shadow=asal.shadow, sd=asal.sd,
                       fast=tuple((a + OFF, b + OFF) for a, b in asal.fast)))
+    if nama == "serangan":                       # beberapa minggu berlalu: siang, senja, malam, fajar (dua putaran, kamera sama)
+        for n, (w, cahaya) in enumerate([(34.55, "dusk"), (34.80, "night"), (35.05, "dawn"), (35.25, "noon"), (35.50, "dusk"), (35.73, "night"), (35.96, "dawn"), (36.16, "noon")]):
+            shots.append(Shot(f"hari{n}", w, shots[-1].keys, light=cahaya, shadow=asal.shadow, sd=asal.sd, fast=shots[-1].fast))
 shots += [
     shot("kokbisa", 38.25, B, [(37.9, (0.35, 2.95, 6.3), (0, 2.75, 0.8), 48), (38.6, (0.2, 2.95, 5.2), (0, 2.75, 0.8), 48), (39.9, (0.1, 2.95, 4.7), (0, 2.75, 0.8), 48)], sd=0.16),
-    shot("tutup", 39.55, C, [(39.1, (-0.8, 4.6, 18.6), (0, 2.6, 0), 56), (41.3, (-0.3, 4.4, 17.4), (0, 2.55, 0), 56), (43.9, (0.2, 4.3, 17.0), (0.1, 2.5, 0), 56)], sd=0.35, z=0, lebar=20),
-    shot("pindah", 43.45, C, [(43.0, (-0.6, 2.9, 11.4), (0.0, 2.8, 0), 50), (44.9, (0.1, 2.85, 11.0), (0.3, 2.8, 0), 50), (45.7, (2.4, 2.85, 10.8), (2.7, 2.8, 0), 50), (47.0, (3.3, 2.85, 10.6), (3.6, 2.8, 0), 50)], sd=0.25, z=0, lebar=20),
+    shot("tutup", 39.55, C, [(39.1, (-0.8, 4.6, 18.6), (0, 2.1, 0), 56), (41.3, (-0.3, 4.4, 17.4), (0, 2.05, 0), 56), (43.9, (0.2, 4.3, 17.0), (0.1, 2.05, 0), 56)], sd=0.35, z=0, lebar=20),
+    shot("pindah", 43.45, C, [(43.0, (-0.6, 2.9, 11.4), (0.0, 2.05, 0), 50), (44.9, (0.1, 2.85, 11.0), (0.3, 2.05, 0), 50), (45.7, (2.4, 2.85, 10.8), (2.7, 2.05, 0), 50), (47.0, (3.3, 2.85, 10.6), (3.6, 2.05, 0), 50)], sd=0.25, z=0, lebar=20),
     shot("begitu", 46.65, 0.0, [(46.2, (0.7, 2.1, 6.1), (0.12, 1.75, 3.45), 42), (48.2, (0.5, 2.05, 5.6), (0.12, 1.74, 3.45), 42)], sd=0.4),
     shot("lapar", 47.85, B, [(47.4, (-0.5, 1.7, 9.3), (0.05, 0.35, 4.6), 50), (49.2, (-0.3, 1.6, 8.7), (0.05, 0.3, 4.6), 50), (50.6, (-0.2, 1.55, 8.4), (0.05, 0.22, 4.6), 50)], sd=0.45),
-    shot("prasmanan", 50.2, 0.0, [(49.8, (0.5, 2.5, 9.6), (0.05, 2.25, 1.5), 53), (51.5, (0.35, 2.7, 10.2), (0.05, 2.4, 1.0), 53), (53.9, (0.0, 3.0, 11.2), (0, 2.65, 0.3), 53)], sd=0.7),
+    shot("makan", 50.2, 0.0, [(49.8, (0.9, 2.6, 7.6), (0.1, 1.45, 2.5), 48), (51.0, (0.3, 2.55, 7.1), (0.0, 1.42, 2.5), 48), (52.2, (-0.2, 2.5, 6.8), (0.0, 1.4, 2.5), 48)], sd=0.4),
+    shot("prasmanan", 51.76, 0.0, [(51.3, (-0.3, 2.7, 9.3), (0.0, 2.5, 1.2), 54), (52.6, (0.0, 2.8, 10.0), (0.0, 2.5, 1.0), 54), (54.0, (0.2, 2.9, 10.6), (0, 2.55, 0.8), 54)], sd=0.4),
     shot("bersama", 53.65, B, [(53.2, (0.5, 3.0, 10.4), (0, 3.2, 0.4), 52), (55.0, (0.25, 2.9, 9.6), (0, 3.1, 0.4), 52), (57.0, (0.0, 2.9, 10.2), (0, 3.0, 0.8), 52), (58.4, (0.0, 2.95, 9.2), (0, 2.85, 1.2), 51)], sd=0.35),
-    shot("nasi", 58.2, B, [(57.8, (0.05, 3.0, 8.1), (0, 2.25, 2.5), 48), (58.9, (0.05, 3.05, 7.6), (0, 2.1, 2.6), 48), (60.2, (0.05, 3.2, 8.0), (0, 2.15, 2.5), 49)], sd=0.4),
+    shot("nasi", 58.2, B, [(57.8, (0.05, 3.0, 8.1), (0, 2.25, 2.5), 48), (58.9, (0.05, 3.05, 7.6), (0, 2.1, 2.6), 48), (60.4, (0.05, 3.1, 7.3), (0, 2.12, 2.6), 48), (62.4, (0.0, 3.1, 7.9), (0, 2.2, 2.5), 49)], sd=0.4),
 ]
 
 scene = Scene(
-    length=59.6, fps=30, shots=shots, world=dunia, animate=animate,
+    length=61.8, fps=30, shots=shots, world=dunia, animate=animate,
     cast=(juragan, tani, karta, lurah, warga1, warga2), signs=(TEKS, "KAMPUNG", "TANPA LIBUR"),
     shader=(Path(__file__).with_name("sawah.glsl")).read_text(encoding="utf-8"),
-    cues=[(4.95, "click"), (5.9, "thump"), (9.92, "chime"), *[(11.7 + 0.34 * j, "step") for j in range(5)], (13.9, "click"), (15.95, "thump"),
+    cues=[(0.5, "click"), (1.3, "wind"), (3.99, "thump"), (4.95, "click"), (5.9, "thump"), (9.92, "chime"), *[(11.7 + 0.34 * j, "step") for j in range(5)], (13.9, "click"), (15.95, "thump"),
           (18.0, "pass"), (22.8, "pass"), *[(26.6 + 0.09 * j, "click") for j in range(5)], (27.5, "thump"),
           *[(OFF + a, c) for a, c in ((1.0, "click"), (2.5, "chime"), (4.12, "click"), (4.8, "wind"), (5.0, "pass"), (5.55, "rumble"), (5.95, "pass"), (9.0, "thump"), (9.85, "click"))],
-          (38.6, "chime"), (41.6, "thump"), (42.5, "step"), (42.9, "step"), (43.7, "step"), (44.0, "step"), (45.28, "click"), (45.55, "pass"),
-          (46.9, "click"), (49.5, "thump"), (51.8, "chime"), (55.52, "click"), *[(56.2 + 0.32 * j, "step") for j in range(5)], (58.95, "chime")],
+          (38.6, "chime"), (41.6, "thump"), (42.55, "step"), (42.95, "step"), (43.65, "step"), (43.95, "step"), (45.28, "click"), (45.55, "pass"),
+          (46.9, "click"), (49.5, "thump"), (51.8, "chime"), (55.52, "click"), *[(56.2 + 0.32 * j, "step") for j in range(5)], (58.95, "chime"), (59.95, "pass"), (60.27, "click"), (60.95, "thump"), (61.1, "pass")],
 )

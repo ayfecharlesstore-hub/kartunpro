@@ -21,6 +21,15 @@ def penggambar():
     from engine.renderer import Renderer
     r = Renderer(scene, 540, words)      # kanvas dalam 810x1440, lalu diperkecil ke 720x1280
     r.w, r.h = W, H
+    gambar = r.draw
+
+    def draw(f, **a):                    # teks adegan sebelumnya tidak terbawa melewati potongan gambar
+        nama = scene.shot(f).name
+        mulai = 0.0 if nama.startswith("hari") else scene.shot(f).start
+        r.words = [w for w in words if w["s"] >= scene.audio_start and w["e"] > mulai + 0.02]
+        return gambar(f, **a)
+
+    r.draw = draw
     return r
 
 
