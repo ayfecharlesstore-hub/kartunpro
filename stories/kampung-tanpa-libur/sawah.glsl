@@ -57,7 +57,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         }
         if(k==92)c=c.grb*vec3(1.35,.62,.9);
         if(k==98)c=c.bbr*vec3(1.75,1.25,.75);
-        if(k==99)c=mix(vec3(.30,.68,.95),vec3(.86,.97,1.),smoothstep(.2,.8,.5+.5*sin(P.y*13.+tm*22.)));
+        if(k==99)c=mix(vec3(.50,.80,.96),vec3(.78,.94,1.),noise(vec2(P.x*.35,P.y*.12+tm*.9)));
         if(k==87)c=vec3(.66,.31,.10);
         if(k==88)c=vec3(.90,.70,.42);
         if(k==89)c=vec3(1.05);
