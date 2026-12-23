@@ -46,8 +46,8 @@ def tanah(x, z):
 _lari = jalur([(28.55, 0.15, -14.0), (28.95, 0.0, -15.2), (29.65, -0.25, -19.0), (30.3, 0.15, -23.6), (30.95, 0.1, -28.6), (31.6, -0.35, -34.0),
                (32.6, 0.3, -42.0), (33.6, -0.2, -50.0), (34.6, 0.1, -58.0), (35.6, 0.0, -66.0), (36.6, 0.0, -74.0), (37.9, 0.4, -84.0)])
 _terbang = jalur([(24.85, 0, 5.42, 7.3), (25.15, 0, 5.75, 6.0), (25.7, 0.1, 6.5, 2.4), (26.3, 0.2, 6.7, -2.6), (26.75, 0.2, 6.2, -6.2), (27.25, 0.25, 4.0, -9.6),
-                  (27.72, 0.45, 1.35, -12.7), (28.0, 0.75, 1.0, -13.9), (28.35, 0.9, 1.55, -14.4), (28.9, 0.5, 2.5, -14.6), (29.6, 0.1, 2.9, -16.0),
-                  (30.1, 0.0, 5.6, -18.2), (30.7, 0.1, 9.9, -21.6), (31.3, 0.3, 11.0, -25.6), (31.9, 0.5, 8.2, -30.0), (32.6, 0.6, 5.4, -34.0), (33.4, 0.8, 4.4, -39.0),
+                  (27.72, 0.45, 1.35, -12.7), (28.0, 0.95, 1.0, -13.7), (28.35, 0.90, 1.15, -13.3), (28.9, 0.50, 1.35, -12.2), (29.6, 0.20, 2.2, -13.6),
+                  (30.1, 0.2, 4.0, -16.0), (30.7, 0.1, 9.3, -19.2), (31.2, 0.2, 11.4, -23.4), (31.8, 0.5, 9.2, -28.8), (32.6, 0.6, 5.4, -34.0), (33.4, 0.8, 4.4, -39.0),
                   (34.1, 1.2, 5.0, -44.5), (34.8, 3.4, 8.0, -49.0), (35.6, 9.0, 12.0, -50.0)])
 
 
@@ -201,7 +201,7 @@ def langit(m):
     atas = np.cross(kanan, d)
     p = m.eye + 125 * d[:, None] + s[:, None, None] * (q[None, :, :1] * kanan[:, None] + q[None, :, 1:2] * atas[:, None])
     raw(m, p, -d[:, None], BINTANG, np.array([0, 1, 2, 0, 2, 3], "i4"))
-    m.ball(m.eye + 120 * unit(V(0.20, 0.36, -0.90)), 8.5, BULAN, n=33, m=21)
+    m.ball(m.eye + 120 * unit(V(-0.03, 0.27, -0.96)), 6.6, BULAN, n=33, m=21)
 
 
 # ------------------------------------------------------------ kawanan: bergabung dari samping, lalu masuk gerbang
@@ -213,6 +213,13 @@ def data():
     mulai = np.r_[31.10 + 0.14 * np.arange(n1), 31.72 + r.uniform(0, 0.40, n2), 32.25 + r.uniform(0, 1.2, n3)]
     mundur = np.r_[[0.75, 1.0, 1.75], r.uniform(1.6, 5.0, n2), 2.2 + 20.0 * r.random(n3) ** 1.25]
     lebar = np.r_[[-0.95, 0.95, 0.35], r.uniform(-2.0, 2.0, n2), r.uniform(-5.2, 5.2, n3)]
+    P = np.stack((lebar, mundur), 1)                       # renggangkan supaya badan tidak bertumpuk
+    for _ in range(60):
+        d = P[:, None] - P[None]
+        j = np.hypot(d[..., 0] / 0.62, d[..., 1] / 0.80) + np.eye(N) * 9
+        P[n1:] += (d * (0.5 * np.clip(1 - j, 0, 1) / np.maximum(j, 0.05))[..., None]).sum(1)[n1:] * 0.5
+        P[:, 0], P[:, 1] = np.clip(P[:, 0], -5.6, 5.6), np.maximum(P[:, 1], 0.7)
+    lebar, mundur = P.T
     sisi = np.where(lebar >= 0, 1.0, -1.0)
     return dict(mulai=mulai, mundur=mundur, lebar=lebar, sisi=sisi, lama=np.r_[[0.42] * n1, [0.50] * n2, [0.85] * n3], jauh=np.r_[[3.6] * n1, [4.5] * n2, [6.5] * n3], s=r.uniform(0.72, 1.05, N), f=r.uniform(0, 6.28, N), g=r.uniform(0.5, 1.5, N))
 
@@ -229,7 +236,7 @@ def posisi_kawanan(t):
     sempit = np.clip((-66.0 - z) / 12.0, 0, 1)                 # menyempit ke gerbang
     sempit = sempit * sempit * (3 - 2 * sempit)
     sebar = np.clip((-81.5 - z) / 9.0, 0, 1)
-    x = x * (1 - 0.50 * sempit + 1.0 * sebar)
+    x = x * (1 - 0.36 * sempit + 0.8 * sebar)
     dx, dz = x - _lari(t)[0], z - depan                       # beri ruang untuk tikus utama
     x = x + np.where(dx >= 0, 1, -1) * 0.75 * np.exp(-((dx / 0.55) ** 2) - (dz / 0.9) ** 2)
     return np.stack((x, tanah(x, z), z), 1)
@@ -251,14 +258,14 @@ def kawanan(m, t):
 def serak(m, t):
     if t < 24.80:                                              # masih di dalam rumah kecil
         buka = ease(23.95, 24.22, t) * (1 - 0.95 * (abs(t - 24.52) < 0.05))
-        maju = ease(24.35, 24.85, t)
-        dada = ROOMS + V(0.0, -0.15 + 0.02 * sin(3 * t), 0.19 - 0.12 * maju)
-        burung_hantu(m, dada, rot(pi), 0.98, terbang=1.0, kelopak=1 - buka, toleh=0.20 * ease(24.2, 24.45, t) - 0.20 * ease(24.55, 24.8, t))
+        maju = ease(24.30, 24.62, t)
+        dada = ROOMS + V(0.0, -0.15 + 0.02 * sin(3 * t), 0.17 - 0.42 * maju)
+        burung_hantu(m, dada, rot(pi), 0.98, terbang=1.0, mata_saja=t < 24.31, kelopak=1 - buka, toleh=0.20 * ease(24.2, 24.45, t) - 0.20 * ease(24.55, 24.8, t))
         return
     o = np.asarray(_terbang(t))
     v = arah_dari(_terbang, t)
     keluar = ease(24.80, 25.12, t)
-    o = lerp(ROOMS + V(0, -0.15, 0.07), o, keluar)
+    o = lerp(ROOMS + V(0, -0.15, -0.25), o, keluar)
     kejar_ = ease(28.3, 29.0, t)
     if np.linalg.norm(v) < 1e-3:
         v = V(0, 0, -1)

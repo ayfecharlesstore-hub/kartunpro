@@ -9,7 +9,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         vec3 tanah=mix(vec3(.58,.40,.24),vec3(.76,.55,.34),a);
         float kosong=smoothstep(-28.5,-31.,P.z)*smoothstep(-64.,-62.,P.z);   // ladang yang sudah dipanen
         air_=mix(air_,mix(vec3(.44,.31,.19),vec3(.60,.44,.27),a),kosong*(1.-smoothstep(10.,11.,abs(P.x))));
-        float jalur=(1.-smoothstep(1.0,2.2,abs(P.x)+.8*(noise(P.xz*.05)-.5)));
+        float jalur=(1.-smoothstep(1.0,2.2,abs(P.x)+.8*(noise(P.xz*.05)-.5)))*(1.-smoothstep(-18.7,-18.5,P.z));
         rumput=mix(rumput,tanah,max(jalur,smoothstep(-62.5,-64.5,P.z)));
         if(P.z<-62.5)pematang=1.;
         float halaman=smoothstep(-18.6,-19.6,P.z)*smoothstep(-29.4,-28.4,P.z)*(1.-smoothstep(5.,6.,abs(P.x)));
@@ -62,12 +62,14 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         if(k==104)c=vec3(1.,.63,.60);
         if(k==108)c=vec3(1.,.74,.34);
         if(k==95||k==101||k==103||k==100||k==109)L=mix(L,vec3(1.,.97,.92),.45);
+        if(k==89||k==103||k==104)L=mix(L,vec3(1.,.97,.95),k==89?.75:.35);
         col=c*L+.03*grit;
     }
     // terang bulan: mesin menggelapkan malam terlalu jauh untuk layar ponsel, jadi warna diangkat di sini
     if(storm>.3)col*=mix(vec3(1.),vec3(1.62,1.42,1.12),storm);
+    if(storm>.3&&(k==37||k==50))col*=1.9;
     if(k==102)col=vec3(1.9,1.35,.30);            // mata menyala
-    if(k==105)col=vec3(16.,15.,12.5);            // bulan
+    if(k==105)col=vec3(16.,14.2,9.5);            // bulan
     if(k==107)col=vec3(13.,13.5,15.);            // bintang
     if(k==106)col=mix(vec3(3.4,1.1,.15),vec3(4.2,3.2,1.2),n.y*.5+.5);   // api
 }

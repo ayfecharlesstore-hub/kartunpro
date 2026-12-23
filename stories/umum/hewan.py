@@ -23,7 +23,7 @@ def bulat(m, c, r, k, Q=eye3, garis=0.03, n=21, b=13, rapikan=None):
         m.add(p + garis * N, 3, n=N)
 
 
-def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=0.0, toleh=0.0, cakar=0.0, mangap=0.0):
+def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=0.0, toleh=0.0, cakar=0.0, mangap=0.0, mata_saja=False):
     """o = titik dada, R = arah hadap (+z). terbang 0 tegak .. 1 badan mendatar; buka = rentang sayap; kelopak 1 = terpejam."""
     T = R @ tilt(1.25 * terbang)                 # sumbu badan
     G = 0.026 * s
@@ -36,9 +36,10 @@ def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=
         q = q * np.concatenate((1 - 0.20 * np.clip(-u, 0, 1), 1 + 0 * u, 1 - 0.20 * np.clip(-u, 0, 1)), 2)
         return q
 
-    bulat(m, B(0, 0, 0), s * V(0.42, 0.62, 0.38), BULU, T, G, 25, 15, badan)
-    bulat(m, B(0, -0.04, 0.10), s * V(0.33, 0.50, 0.31), WAJAH, T, 0, 21, 13)
-    bulat(m, B(0, -0.78, -0.10), s * V(0.22 + 0.10 * buka, 0.30, 0.05), BULU, T, G, 15, 9)      # ekor
+    if not mata_saja:
+        bulat(m, B(0, 0, 0), s * V(0.42, 0.62, 0.38), BULU, T, G, 41, 27, badan)
+        bulat(m, B(0, -0.04, 0.10), s * V(0.33, 0.50, 0.31), WAJAH, T, 0, 41, 27)
+        bulat(m, B(0, -0.78, -0.10), s * V(0.22 + 0.10 * buka, 0.30, 0.05), BULU, T, G, 15, 9)      # ekor
     # kepala selalu menghadap ke depan
     H = R @ rot(toleh) @ tilt(0.18 * terbang)
     h = B(0, 0.62, 0.05)
@@ -46,23 +47,28 @@ def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=
     def K(x, y, z):
         return h + H @ (s * V(x, y, z))
 
-    bulat(m, K(0, 0.04, -0.03), s * V(0.44, 0.41, 0.38), BULU, H, G, 25, 15)
-    for d in (-1, 1):                            # wajah hati: dua bulatan pipi dan dagu
-        bulat(m, K(0.155 * d, 0.05, 0.225), s * V(0.215, 0.255, 0.15), WAJAH, H @ roll(-0.30 * d), 0.014 * s, 19, 11)
-    bulat(m, K(0, -0.11, 0.235), s * V(0.19, 0.20, 0.145), WAJAH, H, 0, 17, 9)
+    if not mata_saja:
+        bulat(m, K(0, 0.04, -0.03), s * V(0.44, 0.41, 0.38), BULU, H, G, 25, 15)
+        for d in (-1, 1):                            # wajah hati: dua bulatan pipi dan dagu
+            bulat(m, K(0.155 * d, 0.05, 0.225), s * V(0.215, 0.255, 0.15), WAJAH, H @ roll(-0.30 * d), 0.014 * s, 19, 11)
+        bulat(m, K(0, -0.11, 0.235), s * V(0.19, 0.20, 0.145), WAJAH, H, 0, 17, 9)
     for d in (-1, 1):
         t = max(0.05, 1 - kelopak)
+        if mata_saja and kelopak > 0.9:
+            continue
         bulat(m, K(0.160 * d, 0.055, 0.345), s * V(0.128, 0.128 * t, 0.065), 3, H, 0, 17, 11)
         if kelopak < 0.9:
             bulat(m, K(0.160 * d, 0.055, 0.372), s * V(0.104, 0.104 * t, 0.055), MATA, H, 0, 17, 11)
             bulat(m, K(0.150 * d, 0.050, 0.405), s * V(0.060, 0.064 * t, 0.038), HITAM, H, 0, 13, 9)
             bulat(m, K(0.128 * d + 0.012, 0.085, 0.438), s * V(0.019, 0.021 * t, 0.012), 89, H, 0, 9, 7)
+    if mata_saja:
+        return h, H
     bulat(m, K(0, -0.055 - 0.02 * mangap, 0.40), s * V(0.044, 0.088, 0.055), PARUH, H @ tilt(0.25), 0.012 * s, 11, 9)
     # sayap: terlipat di sisi badan, atau terbentang dan mengepak
     for d in (-1, 1):
-        lebar = s * lerp(0.52, 1.02, buka)
+        lebar = s * lerp(0.52, 0.96, buka)
         ke_samping = unit(lerp(V(0.16 * d, -1, -0.10), V(d, 0.05, 0.0), buka))
-        ke_belakang = unit(lerp(V(0, -0.05, -1), V(0, -1, -0.12), buka))
+        ke_belakang = unit(lerp(V(0, -0.05, -1), V(0, -1, 0.38), buka))
         ke_atas = np.cross(ke_belakang, ke_samping) * d
         W = np.column_stack((ke_samping, ke_atas, -ke_belakang))
         if np.linalg.det(W) < 0:
@@ -71,7 +77,7 @@ def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=
         x = q[:, :, 0]
         u = 0.5 + 0.5 * x
         tepi = 1 - (0.13 * np.abs(np.sin(7.5 * u * pi / 1.5)) + 0.10 * u) * (q[:, :, 2] < 0)
-        chord = s * (0.36 - 0.06 * u) * tepi
+        chord = s * (0.36 + 0.09 * buka - 0.08 * u) * tepi
         y = 0.032 * s * q[:, :, 1] - s * 0.10 * buka * (q[:, :, 2] * 0.4) ** 2
         a = kepak * buka
         busur = np.sin(a * (0.45 + 0.9 * u)) * u * 2 * lebar
@@ -87,12 +93,12 @@ def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=
         m.add(p + 0.020 * s * N, 3, n=N)
     for d in (-1, 1):                            # kaki dan cakar
         a = B(0.17 * d, -0.52, 0.12)
-        b = lerp(B(0.17 * d, -0.70, 0.16), o + R @ (s * V(0.17 * d, -0.62, 0.52)), cakar)
+        b = lerp(B(0.17 * d, -0.70, 0.16), o + R @ (s * V(0.17 * d, -0.80, 0.34)), cakar)
         m.rod(a, b, 0.055 * s, PARUH, 0, 9)
         for j in (-1, 0, 1):
             c = b + (R if cakar > 0.3 else T) @ (s * V(0.08 * j, -0.06, 0.13))
             m.rod(b, c, 0.036 * s, PARUH, 0, 7)
-            m.ball(c, 0.040 * s, HITAM, n=9, m=7)
+            m.ball(c, 0.031 * s, HITAM, n=9, m=7)
     return h, H
 
 
@@ -155,10 +161,10 @@ def _cetakan():
     a = np.linspace(0, 2 * pi, 9)[:-1]
     telinga = np.concatenate([np.stack((0.17 * d + 0.12 * np.cos(a), 0.66 + 0.13 * np.sin(a), 0 * a + 0.26), 1) for d in (-1, 1)])
     i8 = np.array([[0, j, j + 1] for j in range(1, 7)], "i4").ravel()
-    mata = np.concatenate([roundmesh(6, 5).reshape(-1, 3) * V(0.062, 0.072, 0.045) + V(0.10 * d, 0.55, 0.50) for d in (-1, 1)])
-    biji = np.concatenate([roundmesh(6, 4).reshape(-1, 3) * V(0.028, 0.036, 0.02) + V(0.108 * d, 0.55, 0.542) for d in (-1, 1)])
+    mata = np.concatenate([roundmesh(9, 6).reshape(-1, 3) * V(0.068, 0.078, 0.056) + V(0.105 * d, 0.55, 0.485) for d in (-1, 1)])
+    biji = np.concatenate([roundmesh(8, 5).reshape(-1, 3) * V(0.036, 0.044, 0.034) + V(0.132 * d, 0.552, 0.518) for d in (-1, 1)])
     ekor = np.array([[-0.035, 0.30, -0.46], [0.035, 0.30, -0.46], [-0.028, 0.40, -0.78], [0.028, 0.40, -0.78], [-0.008, 0.60, -1.05], [0.008, 0.60, -1.05]], float)
-    return b, nb, triangles(7, 9), k, nk, telinga, np.r_[i8, i8 + 8], mata, np.r_[triangles(5, 6), triangles(5, 6) + 30], biji, np.r_[triangles(4, 6), triangles(4, 6) + 24], ekor, triangles(3, 2)
+    return b, nb, triangles(7, 9), k, nk, telinga, np.r_[i8, i8 + 8], mata, np.r_[triangles(6, 9), triangles(6, 9) + 54], biji, np.r_[triangles(5, 8), triangles(5, 8) + 40], ekor, triangles(3, 2)
 
 
 def kawanan_tikus(m, p, s, yaw, t, fase, dekat=None):
@@ -212,7 +218,7 @@ def rumah_hantu(m, o, yaw=0.0, s=1.0, tiang=4.6, lubang=True):
     q = np.array([[[-0.81, 0.76, 0.765], [0.81, 0.76, 0.765]], [[-0.02, 1.36, 0.765], [0.02, 1.36, 0.765]]]) * s
     m.add(q @ R.T + o, 44, 0.6, n=np.broadcast_to(R[:, 2], q.shape), uv=q)
     if lubang:
-        a = np.linspace(0, 2 * pi, 33)
+        a = np.linspace(0, 2 * pi, 73)
         for r, z, k, v in ((0.64, 0.790, 3, 0), (0.60, 0.800, 44, 0.95), (0.52, 0.812, HITAM, 0)):
             q = np.stack([np.stack((w * r * np.sin(a), 0.02 + w * r * np.cos(a), 0 * a + z), 1) for w in (0.01, 1.0)]) * s
             m.add(q[::-1] @ R.T + o, HITAM if k == 3 else k, v, n=np.broadcast_to(R[:, 2], q.shape), uv=q)
