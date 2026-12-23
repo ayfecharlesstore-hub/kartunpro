@@ -15,7 +15,7 @@ from engine.camera import Shot  # noqa: E402
 from engine.core import V, align, ease, eye3, lerp, normals, roll, rot, roundmesh, tilt, triangles, unit, up  # noqa: E402
 from engine.lighting import SUNS  # noqa: E402
 from engine.scene import Scene  # noqa: E402
-from hewan import BINTANG, BULAN, MERAH, TANGAN, WAJAH, bulat, burung_hantu, kawanan_burung, kawanan_tikus, rumah_hantu, tempel, tikus, topi_satpam  # noqa: E402
+from hewan import BINTANG, BULAN, MERAH, ASAP, TANGAN, bulat, burung_hantu, kawanan_burung, kawanan_tikus, rumah_hantu, tempel, tikus, topi_satpam  # noqa: E402
 from scipy.interpolate import PchipInterpolator  # noqa: E402
 
 desa.TEKS = "KAMPUNG     SEBELAH"
@@ -233,14 +233,14 @@ def bintang():
     return np.stack((np.cos(el) * np.sin(az), np.sin(el), np.cos(el) * np.cos(az)), 1), r.uniform(0.10, 0.26, 260)
 
 
-def langit(m, bulan):
+def langit(m, bulan, jauh=120):
     d, s = bintang()
     q = np.array([[0, 1, 0], [1, 0, 0], [0, -1, 0], [-1, 0, 0]], float)
     kanan = unit(np.cross(d, up))
     atas = np.cross(kanan, d)
     p = m.eye + 125 * d[:, None] + s[:, None, None] * (q[None, :, :1] * kanan[:, None] + q[None, :, 1:2] * atas[:, None])
     raw(m, p, -d[:, None], BINTANG, np.array([0, 1, 2, 0, 2, 3], "i4"))
-    m.ball(m.eye + 120 * unit(V(*bulan)), 6.6, BULAN, n=33, m=21)
+    m.ball(m.eye + jauh * unit(V(*bulan)), 0.055 * jauh, BULAN, n=33, m=21)
 
 
 # ------------------------------------------------------------ kawanan: bergabung dari samping, lalu masuk gerbang
@@ -427,13 +427,14 @@ def ledakan(m, o, a, s=1.0):
     p = o + up * 0.7 + v * (1 - np.exp(-1.7 * a)) / 1.7 + V(0, -2.4, 0) * a * a
     for j in np.flatnonzero(p[:, 1] > 0.33):
         m.box(p[j], (0.13, 0.02, 0.09), MERAH if j % 4 else 48, 0, rot(7 * a + j) @ tilt(9 * a + 2 * j))
-    for j in range(11):                                     # kepulan asap kartun
-        w = a - 0.10 - 0.035 * j
-        if 0 < w < 1.15:
-            d = V(1.15 * sin(2.4 * j), 0.35 + 0.17 * j, 0.7 * cos(2.4 * j))
-            besar = s * (0.62 - 0.02 * j) * ease(0, 0.16, w) * (1 - ease(0.45, 1.15, w))
-            if besar > 0.02:
-                bulat(m, o + up * (0.4 + 0.8 * w) + d * s * (0.55 + 0.75 * (1 - np.exp(-4 * w))), besar * V(1, 1, 1), WAJAH, garis=0.035 * min(1, 3 * besar), n=17, b=11)
+    q = np.random.default_rng(21)
+    for j in range(20):                                    # kepulan asap kartun: gumpalan kecil yang menyatu
+        d, besar = unit(q.normal(size=3) * V(1.2, 0.8, 0.8)) * q.uniform(0.25, 1.0), q.uniform(0.24, 0.42)
+        w = a - 0.08 - 0.004 * j
+        if 0 < w < 1.0:
+            r_ = s * besar * ease(0, 0.12, w) * (1 - ease(0.30, 0.95, w))
+            if r_ > 0.015:
+                bulat(m, o + up * s * (0.75 + 1.1 * w) + d * s * (0.35 + 0.42 * (1 - np.exp(-5 * w))), r_ * V(1, 1, 1), ASAP, garis=0.03 * min(1, 4 * r_), n=15, b=10)
 
 
 def telapak(m, p, besar=0.13):
@@ -890,13 +891,13 @@ def kejar_adegan(m, T):
 
 ISI = dict(naik=naik, hilang=hilang, lurah=lurah_adegan, sst=lurah_adegan, tertawa=tertawa, sumbu=sumbu, dar=dar, keluar=keluar, kejar=kejar_adegan, intip=intip, satpam=satpam, telinga=telinga, sayap=sayap,
            usir=usir, topi=topi, musim=musim, sewa=sewa)
-BULAN_DI = dict(kejar=(-0.03, 0.27, -0.96), satpam=(-0.16, 0.20, 0.97), telinga=(-0.62, 0.22, 0.75), sayap=(-0.30, 0.31, 0.86), hilang=(-0.13, 0.12, 0.99), keluar=(-0.17, 0.22, 0.96))
+BULAN_DI = dict(kejar=(-0.03, 0.27, -0.96), satpam=(-0.16, 0.20, 0.97), telinga=(-0.62, 0.22, 0.75), sayap=(-0.30, 0.31, 0.86), hilang=(-0.14, 0.085, 0.99), keluar=(-0.17, 0.22, 0.96))
 
 
 def animate(m, T):
     m.uniforms["tm"] = T
     if T >= 0 and SHOTS[[s.name for s in SHOTS].index(m.shot)].light == "bulan":
-        langit(m, BULAN_DI.get(m.shot, (-0.03, 0.27, -0.96)))
+        langit(m, BULAN_DI.get(m.shot, (-0.03, 0.27, -0.96)), 45 if m.shot == "hilang" else 120)
     ISI[m.shot](m, T)
 
 

@@ -6,7 +6,7 @@ import numpy as np
 from desa import BAMBU, HITAM, raw
 from engine.core import V, align, ease, eye3, lerp, normals, roll, rot, roundmesh, tilt, triangles, unit, up
 
-BULU, WAJAH, MATA, TIKUS, TELINGA, BULAN, API, BINTANG, PARUH, BULU2, BIRU, MERAH, TANGAN = range(100, 113)
+BULU, WAJAH, MATA, TIKUS, TELINGA, BULAN, API, BINTANG, PARUH, BULU2, BIRU, MERAH, TANGAN, ASAP = range(100, 114)
 
 
 def bulat(m, c, r, k, Q=eye3, garis=0.03, n=21, b=13, rapikan=None):
