@@ -6,7 +6,7 @@ import numpy as np
 from desa import BAMBU, HITAM, raw
 from engine.core import V, align, ease, eye3, lerp, normals, roll, rot, roundmesh, tilt, triangles, unit, up
 
-BULU, WAJAH, MATA, TIKUS, TELINGA, BULAN, API, BINTANG, PARUH, BULU2 = range(100, 110)
+BULU, WAJAH, MATA, TIKUS, TELINGA, BULAN, API, BINTANG, PARUH, BULU2, BIRU, MERAH = range(100, 112)
 
 
 def bulat(m, c, r, k, Q=eye3, garis=0.03, n=21, b=13, rapikan=None):
@@ -23,7 +23,7 @@ def bulat(m, c, r, k, Q=eye3, garis=0.03, n=21, b=13, rapikan=None):
         m.add(p + garis * N, 3, n=N)
 
 
-def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=0.0, toleh=0.0, cakar=0.0, mangap=0.0, mata_saja=False):
+def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=0.0, toleh=0.0, cakar=0.0, mangap=0.0, mata_saja=False, miring=0.0):
     """o = titik dada, R = arah hadap (+z). terbang 0 tegak .. 1 badan mendatar; buka = rentang sayap; kelopak 1 = terpejam."""
     T = R @ tilt(1.25 * terbang)                 # sumbu badan
     G = 0.026 * s
@@ -41,7 +41,7 @@ def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=
         bulat(m, B(0, -0.04, 0.10), s * V(0.33, 0.50, 0.31), WAJAH, T, 0, 41, 27)
         bulat(m, B(0, -0.78, -0.10), s * V(0.22 + 0.10 * buka, 0.30, 0.05), BULU, T, G, 15, 9)      # ekor
     # kepala selalu menghadap ke depan
-    H = R @ rot(toleh) @ tilt(0.18 * terbang)
+    H = R @ rot(toleh) @ roll(miring) @ tilt(0.18 * terbang)
     h = B(0, 0.62, 0.05)
 
     def K(x, y, z):
@@ -229,3 +229,57 @@ def rumah_hantu(m, o, yaw=0.0, s=1.0, tiang=4.6, lubang=True):
         for r, z, k, v in ((0.64, 0.790, 3, 0), (0.60, 0.800, 44, 0.95), (0.52, 0.812, HITAM, 0)):
             q = np.stack([np.stack((w * r * np.sin(a), 0.02 + w * r * np.cos(a), 0 * a + z), 1) for w in (0.01, 1.0)]) * s
             m.add(q[::-1] @ R.T + o, HITAM if k == 3 else k, v, n=np.broadcast_to(R[:, 2], q.shape), uv=q)
+
+
+def topi_satpam(m, h, H, s=1.0):
+    """Topi satpam: biru tua, pet mengilap, lencana emas."""
+    from desa import bentuk
+    bentuk(m, h, s * V(0.425, 0.445, 0.45, 0.55, 0.55, 0.30, 0.01), s * V(0.20, 0.21, 0.32, 0.47, 0.50, 0.57, 0.58), BIRU, H, 41, garis=0.022 * s)
+    bulat(m, h + H @ (s * V(0, 0.235, 0.36)), s * V(0.33, 0.030, 0.22), HITAM, H @ tilt(0.22), 0.014 * s, 21, 9)
+    bulat(m, h + H @ (s * V(0, 0.40, 0.50)), s * V(0.085, 0.095, 0.035), 48, H, 0.014 * s, 13, 9)
+
+
+@lru_cache(None)
+def _cetakan_burung():
+    b = roundmesh(9, 7).reshape(-1, 3) * V(0.20, 0.18, 0.50)
+    w = np.array([[[0.08 * d, 0.06, 0.22], [0.08 * d, 0.06, -0.20], [0.62 * d, 0.06, 0.16], [0.60 * d, 0.06, -0.20], [1.10 * d, 0.06, -0.12], [1.08 * d, 0.06, -0.22]] for d in (-1, 1)], float)
+    return b, unit(b / V(0.20, 0.18, 0.50) ** 2), triangles(7, 9), w, triangles(3, 2)
+
+
+def kawanan_burung(m, p, s, yaw, naik, t, fase):
+    """Burung kecil yang kabur bersamaan."""
+    if not len(p):
+        return
+    b, n, ib, w, iw = _cetakan_burung()
+    c, si, ca, sa, O = np.cos(yaw), np.sin(yaw), np.cos(-naik), np.sin(-naik), 0 * yaw
+    Ry = np.stack((np.stack((c, O, si), 1), np.stack((O, O + 1, O), 1), np.stack((-si, O, c), 1)), 1)
+    Rx = np.stack((np.stack((O + 1, O, O), 1), np.stack((O, ca, -sa), 1), np.stack((O, sa, ca), 1)), 1)
+    R, S = Ry @ Rx, s[:, None, None]
+    put = lambda q: np.einsum("nij,nkj->nki", R, np.broadcast_to(q, (len(p), *q.shape[-2:]))) * S + p[:, None]
+    N = np.einsum("nij,kj->nki", R, n)
+    raw(m, put(b), N, 87, ib)
+    raw(m, put(b + 0.04 * n), N, 3, ib)
+    f = np.sin(26 * t + fase)[:, None]
+    for d in range(2):
+        q = np.repeat(w[d][None], len(p), 0)
+        q[:, :, 1] += 0.75 * f * np.abs(q[:, :, 0])
+        raw(m, put(q), np.broadcast_to(up, q.shape), 88, iw)
+
+
+def tempel(m, buat, R, o):
+    """Buat bentuk di titik nol lalu putar dan pindahkan seluruhnya."""
+    v, i = _simpan(buat)
+    v = v.copy()
+    v[:, :3] = v[:, :3] @ R.T + o
+    v[:, 3:6] = v[:, 3:6] @ R.T
+    m.v.append(v.astype("f4"))
+    m.i.append(i + m.count)
+    m.count += len(v)
+
+
+@lru_cache(None)
+def _simpan(buat):
+    from engine.core import Mesh
+    q = Mesh()
+    buat(q)
+    return q.pack()
