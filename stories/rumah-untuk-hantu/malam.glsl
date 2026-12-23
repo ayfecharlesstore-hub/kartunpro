@@ -69,6 +69,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         if(k==108)c=vec3(1.,.74,.34);
         if(k==95||k==101||k==103||k==100||k==109)L=mix(L,vec3(1.,.97,.92),.45);
         if(k==89||k==103||k==104)L=mix(L,vec3(1.,.97,.95),k==89?.75:.35);
+        if(k==113)L=mix(L,vec3(1.,.97,.95),.7);
         col=c*L+.03*grit;
     }
     // terang bulan: mesin menggelapkan malam terlalu jauh untuk layar ponsel, jadi warna diangkat di sini
