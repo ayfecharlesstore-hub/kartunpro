@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from engine.animation import steps, walk
 from engine.camera import Shot
-from engine.characters import outfit, pose
+from engine.characters import _hair, _material, _skull, pose
 from engine.characters.presets import baker, bowler, brim, driver, flat, fur, guest, gunner, mayor, owner, waiter
 from engine.characters.presets import skier as rider
 from engine.core import V, align, ease, eye3, lerp, roll, rot, tilt, unit, up
@@ -69,16 +69,16 @@ SHOTS = [
     bidik("hook", [(0.0, M(2.5, 2.45, 6.2), M(0.55, 2.05, 0), 50), (0.60, M(2.3, 2.4, 5.8), M(0.50, 2.1, 0), 50), (1.05, M(3.0, 3.6, 9.5), M(0, 3.2, -4), 54),
                    (1.75, M(5, 9.0, 22), M(-2, 4.0, -22), 57), (2.55, M(7, 16, 37), M(-3, 0.0, -32), 57), (3.45, M(8, 18, 42), M(-3.2, -1.5, -34), 56)],
           "alpine", M(0, -8, -6), 40, 0.16, ((0.55, 1.9),)),
-    bidik("lembah", [(3.30, J(-64, 27, 152), J(-80, 3, 84), 57), (4.90, J(-53, 24, 145), J(-75, 5, 84), 57), (5.90, J(-38, 20, 138), J(-9, 4, 84), 58), (6.60, J(-38, 11, 123), J(-33, 2.5, 93), 55),
-                     (7.35, J(-40.3, 3.7, 104.5), J(-41, 2.45, 94), 49), (8.7, J(-40.8, 3.1, 101.4), J(-41, 2.50, 94), 47)], "alpine", JEMBATAN, 60, 0.2),
+    bidik("lembah", [(3.30, J(-64, 27, 152), J(-80, 3, 84), 57), (4.90, J(-53, 24, 145), J(-75, 5, 84), 57), (5.90, J(-38, 20, 138), J(-9, 4, 84), 58), (6.60, J(-38, 11, 123), J(-32, 2.5, 93), 55),
+                     (7.35, J(-35.6, 3.7, 104.5), J(-36.35, 2.45, 94), 49), (8.7, J(-36.0, 3.1, 101.4), J(-36.35, 2.50, 94), 47)], "alpine", JEMBATAN, 60, 0.2),
     bidik("menara", [(8.62, M(2.2, -2.6, 12.4), M(-1.25, 1.2, 1), 52), (9.3, M(2.0, -0.4, 11.0), M(-0.65, 1.55, 1), 52), (9.9, M(1.8, 2.7, 8.8), M(0.35, 1.85, 0.3), 52), (10.5, M(2.9, 3.1, 6.8), M(0.75, 1.85, 0.2), 51),
                      (11.0, M(4.9, 2.5, 4.6), M(0.60, 2.05, 0.2), 52), (11.4, M(5.9, 2.25, 2.7), M(0.35, 2.15, 0.15), 52), (11.95, M(6.1, 2.25, 2.1), M(0.30, 2.2, 0.05), 52)], "dawn", M(0, -4, 0), 24),
-    bidik("sungai", [(11.80, L(-83.4, 0, 54) + up * 8.5, L(-86, 1.2, 28), 52), (13.6, L(-84.3, 0, 65) + up * 8.0, L(-86.4, 0.6, 42), 50)], "dawn", L(-86, 0, 40), 34),
+    bidik("sungai", [(11.80, L(-86.6, 0, 53) + up * 8.0, L(-86, 1.2, 28), 52), (13.6, L(-87.9, 0, 64.5) + up * 7.6, L(-86.8, 0.8, 42), 51)], "dawn", L(-86, 0, 40), 34),
     bidik("roti", [(13.45, J(-87.5, 4.6, 91.5), J(-91.6, 3.6, 72), 51), (14.8, J(-88.4, 3.9, 88.8), J(-91.0, 3.2, 73), 50)], "dawn", J(-92, 0, 74), 24),
     bidik("piyama", [(14.66, M(-0.9, 0.9, 10.4), M(-0.95, 1.7, 2.6), 50), (15.6, M(-0.2, 2.2, 9.6), M(-0.45, 2.0, 2.2), 50), (16.4, M(0.9, 2.75, 8.8), M(0.52, 1.95, 1.2), 50), (18.4, M(1.0, 2.6, 7.7), M(0.55, 2.05, 1.2), 49)],
           "dawn", M(0, -2, 0), 20),
     bidik("isi", [(18.26, M(6.4, 2.8, -0.1), M(-0.30, 1.95, -0.62), 47), (20.0, M(5.6, 2.6, -0.4), M(-0.35, 2.05, -0.66), 46)], "dawn", M(0, -2, 0), 20),
-    bidik("sunyi", [(19.90, A(-2.4, 3.1, 9.2), A(-1.25, 3.05, 0), 50), (20.95, A(-1.5, 3.3, 8.8), A(-0.85, 3.2, 0), 50), (21.65, A(0.1, 4.1, 7.6), A(0.1, 4.55, -0.6), 48), (22.5, A(2.5, 2.7, 8.6), A(3.25, 2.35, 0), 49),
+    bidik("sunyi", [(19.90, A(-2.4, 3.1, 9.2), A(-1.45, 3.05, 0), 51), (20.95, A(-1.6, 3.3, 8.9), A(-1.35, 3.15, 0), 51), (21.65, A(0.1, 4.1, 7.6), A(0.1, 4.55, -0.6), 48), (22.5, A(2.5, 2.7, 8.6), A(3.25, 2.35, 0), 49),
                     (23.75, A(2.9, 2.6, 7.8), A(3.35, 2.4, 0), 47)], "alpine", A(0, 0, 0), 20),
     bidik("pindah", [(23.62, J(-47.6, 3.5, 103.6), J(-47.0, 2.35, 94), 50), (25.05, J(-42.4, 3.4, 103.2), J(-42.0, 2.4, 94), 50)], "alpine", JEMBATAN, 26),
     bidik("mulus", [(24.95, L(0.2, 2.1, 45), L(-0.4, 1.6, 30), 56), (26.6, L(-0.6, 1.5, 34), L(-0.2, 1.3, 19), 57), (28.6, L(-0.2, 1.7, 21), L(0.4, 1.6, 6), 57)], "alpine", L(0, 0, 25), 34),
@@ -89,7 +89,7 @@ SHOTS = [
     bidik("diam", [(33.65, A(-0.2, 2.9, 10.4), A(-0.75, 2.85, 0), 54), (34.75, A(-0.5, 2.8, 9.6), A(-0.75, 2.85, 0), 53)], "night", A(0, 0, 0), 20),
     geser(longsor.flight_shot, "flight"),
     geser(longsor.freeze, "freeze"),
-    bidik("lapis", [(44.95, SEL + V(3.2, 4.2, 9.6), SEL + V(0, 1.35, 0), 45), (46.6, SEL + V(2.4, 3.3, 8.6), SEL + V(0, 1.25, 0), 44), (47.8, SEL + V(1.7, 2.8, 7.4), SEL + V(0.1, 1.05, 0), 42)], "alpine", SEL, 16),
+    bidik("lapis", [(44.95, SEL + V(-7.6, 5.4, 11.6), SEL + V(0, 1.25, 0), 45), (46.6, SEL + V(-6.4, 4.6, 11.4), SEL + V(0.1, 1.2, 0), 44), (47.8, SEL + V(-5.4, 4.0, 10.8), SEL + V(0.25, 1.1, 0), 43)], "alpine", SEL, 16),
     bidik("atap", [(47.65, JALAN + V(7.2, 4.3, 5.6), JALAN + V(0.1, 2.35, -0.5), 50), (51.6, JALAN + V(5.8, 3.9, 5.2), JALAN + V(0.0, 2.6, -0.7), 48)], "alpine", JALAN, 18),
     bidik("rem", [(51.45, J(-52.6, 4.6, 99.8), J(-59.6, 2.6, 94), 48), (52.2, J(-50.4, 4.4, 99.8), J(-57.3, 2.6, 94), 48), (53.14, J(-41.8, 4.2, 99.6), J(-48.9, 2.5, 94), 49), (53.55, J(-39.9, 4.0, 98.9), J(-46.9, 2.4, 94), 48),
                   (55.7, J(-40.6, 3.7, 97.9), J(-46.6, 2.35, 94), 46)], "alpine", J(-52, 0, 94), 26, 0.14, ((52.2, 53.7),)),
@@ -168,7 +168,7 @@ def tembakan(m, mulut, D, a, malam=False):
     """a = umur tembakan (detik)."""
     if not 0 <= a < 2.6:
         return
-    m.uniforms.update(flash=(3.0 if malam else 1.7) * np.exp(-8 * a), burst=tuple(mulut + 0.5 * D))
+    m.uniforms.update(flash=(1.15 if malam else 0.62) * np.exp(-9 * a), burst=tuple(mulut + 0.5 * D))
     if a < 0.13:
         g = 1 - a / 0.15
         B = align(D)
@@ -288,7 +288,10 @@ def mobil(m, o, yaw, salju=0.0, luncur=0.0, tepi=1.0, sopir=None, t=0.0, putar=0
         hip = P(0, 0.80, -0.30)
         B = R @ tilt(0.05 - 0.10 * ungkit)
         head = hip + B @ V(0, 1.47, 0.09)
-        outfit(m, hip, B, head, B, driver, ekspresi)
+        who, slot = _material(m, driver, ekspresi)
+        m.shape(hip, 0.36 * V(0.009, 0.54, 0.78, 0.953, 1.056, 1.01, 0.934, 0.87, 0.61, 0.001), [0, 0.003, 0.026, 0.067, 0.25, 0.53, 0.9, 1.02, 1.1, 1.136], 5, slot, B, 33, 0.84)
+        _skull(m, head, B, who, driver, slot)
+        _hair(m, head, B, who, slot)
         setir = P(0, 1.62, 0.52)
         S = R @ tilt(-0.9)
         a = np.linspace(0, 2 * pi, 17)
@@ -310,11 +313,14 @@ def mobil(m, o, yaw, salju=0.0, luncur=0.0, tepi=1.0, sopir=None, t=0.0, putar=0
         Y = h * (0.10 + 0.90 * bulat ** 0.55) * (1 + 0.07 * np.sin(5 * X + 2) + 0.06 * np.cos(7 * Z))
         q = np.stack((1.06 * X, Y, pj * Z - (1 - tepi) * 0.98), 2)
         m.add(q[::-1] @ S.T + c, 24, 0.6)
-        for j in range(12):
-            for d in (-1, 1):
-                m.ball(c + S @ V(1.02 * d, 0.05 * h, (j / 5.5 - 1) * pj - (1 - tepi) * 0.98), (0.13, 0.10 + 0.22 * h, 0.15), 24, n=11, m=7)
-        for j in range(11):
-            m.ball(c + S @ V((j / 5 - 1) * 0.98, 0.05 * h, pj - (1 - tepi) * 0.98), (0.15, 0.10 + 0.22 * h, 0.13), 24, n=11, m=7)
+        e = np.random.default_rng(14).random((44, 5))
+        for j, (a1, a2, a3, a4, a5) in enumerate(e):         # tepi berupa gumpalan besar kecil
+            sisi, w = j % 4, (j // 4 + a1) / 11 * 2 - 1
+            x, z = (1.00 * (1 if sisi == 0 else -1), pj * w) if sisi < 2 else (0.98 * w, pj * (1 if sisi == 2 else -1))
+            m.ball(c + S @ V(x, h * (0.02 + 0.20 * a2), z - (1 - tepi) * 0.98), (0.16 + 0.24 * a3, 0.09 + 0.26 * h * a4, 0.16 + 0.24 * a5), 24, 0, S @ rot(3 * a1), 17, 11)
+        for j in range(9):
+            a1, a2, a3, a4, a5 = e[j]
+            m.ball(c + S @ V(1.3 * a1 - 0.65, h * (0.80 + 0.12 * a2), pj * (1.2 * a3 - 0.6) - (1 - tepi) * 0.98), (0.30 + 0.25 * a4, 0.22 * h, 0.30 + 0.25 * a5), 24, 0, S, 17, 11)
     if wiper > 0:
         a = P(0.25, 1.52, 1.50)
         d = R @ roll(0.9 * sin(wiper)) @ tilt(0.25) @ V(0, 1, 0)
@@ -330,7 +336,7 @@ def dunia(m):
     for d in (-1, 1):                                       # dinding salju di kiri kanan jalur sungai
         for z in np.arange(14, 58, 1.9):
             x = -86 + 0.9 * sin(0.19 * z) - 5.0 * np.clip((z - 47) / 14, 0, 1) ** 1.5 + d * (3.3 + r.uniform(-0.2, 0.3))
-            m.ball(V(x, float(height(z)) + 0.05, z), (0.95 + 0.25 * r.random(), 0.75 + 0.45 * r.random(), 1.75), 24, n=19, m=11)
+            m.ball(V(x, float(height(z)) + 0.05, z), (1.15 + 0.25 * r.random(), 0.62 + 0.16 * r.random(), 3.4), 24, n=21, m=11)
     m.shape(SEL - up * 0.4, [4.6, 4.5, 3.9, 0.01], [0, 0.30, 0.45, 0.47], 24, n=41)
 
 
@@ -408,18 +414,18 @@ def hook(m, T):
     kena = L(-86, 0, 12)
     peluru(m, mulut, kena, T - boom, 0.72, 7.0)
     m.air.powder(kena + up, (T - boom - 0.70) / 1.1, 7.0)
-    sungai_salju(m, T - 1.38, 13, 54, 2.6, 1.5)
+    sungai_salju(m, T - 1.38, 13, 54, 2.3, 2.3)
 
 
 def lembah(m, T):
-    p = V(-41, base + 0.24, 94)
+    p = V(-36.35, base + 0.24, 94)
     kiri, kanan = ease(7.10, 7.35, T) * (1 - ease(7.60, 7.80, T)), ease(7.62, 7.86, T) * (1 - ease(8.12, 8.35, T))
     bahu = ease(8.10, 8.35, T)
     R = rot(0.0)
     tangan = [p + V(-0.52, 1.40 + 0.55 * bahu, 0.18 + 0.15 * bahu), p + V(0.55, 1.42, 0.12)]
     pose(m, T, guest, p, 0.0, turn=-0.95 * kiri + 0.95 * kanan, nod=0.02, bank=0.05 * (kanan - kiri), hands=tangan, id="pilih", expression="surprised" if T > 8.12 else None)
     koper(m, tangan[1], 0.0, 2)
-    for j, (x, arah, spec) in enumerate(((-52, 1, flat), (-58, 1, bowler), (-29, -1, fur), (-23, -1, brim))):
+    for j, (x, arah, spec) in enumerate(((-50, 1, flat), (-56, 1, bowler), (-25, -1, fur), (-20, -1, brim))):
         turis_jalan(m, T - 3.3, spec, V(x, base + 0.24, 92.4 - 0.5 * (j % 2)), arah * pi / 2, f"lewat{j}", j % 3, 2.0, 0.72)
 
 
@@ -480,10 +486,10 @@ def piyama(m, T):
 
 
 def isi(m, T):
-    masuk = ease(18.80, 19.02, T)
+    masuk = ease(18.82, 19.02, T)
     mulut, D, _ = meriam(m, MENARA + MERIAM[0] + up * 0.03 * sin(40 * T) * np.exp(-9 * max(0, T - 19.02)) * (T > 19.02), MERIAM[1])
     P = MENARA + V(-1.12, 0, -1.55)
-    bola = lerp(P + V(0.55, 1.15, 0.45), mulut + D * 0.32, ease(18.30, 18.78, T))
+    bola = lerp(P + V(0.62, 2.05, 0.30), mulut + D * 0.55 + V(0.10, 0.10, 0), ease(18.40, 18.80, T))
     bola = lerp(bola, mulut - D * 0.6, masuk)
     if masuk < 0.95:
         m.ball(bola, 0.215, 35, n=25, m=17)
@@ -503,8 +509,8 @@ def bibir(p, R, h=2.62):
 
 
 def telunjuk(m, tangan, H):
-    m.rod(tangan, tangan + H @ V(-0.02, 0.24, 0), 0.030, 8, 2, 9)
-    m.ball(tangan + H @ V(-0.02, 0.24, 0), 0.031, 8, 2, n=9, m=7)
+    m.rod(tangan, tangan + H @ V(-0.01, 0.17, 0), 0.030, 8, 2, 9)
+    m.ball(tangan + H @ V(-0.01, 0.17, 0), 0.031, 8, 2, n=9, m=7)
 
 
 def ssst(m, T, spec, p, yaw, id, dari=0.0, ekspresi=None, turn=0.0, jinjit=0.0):
@@ -571,16 +577,16 @@ def belum(m, T):
 
 
 def badai_salju(m, T, kuat=1.0):
-    r = np.random.default_rng(3).random((6, 2600))
+    r = np.random.default_rng(3).random((6, 4200))
     span = 26.0
     p = np.stack((r[0] * span - 17 * T * (0.7 + 0.6 * r[3]), r[1] * span - 7.5 * T * (0.7 + 0.5 * r[4]), r[2] * span + 5 * T), 1)
     p = m.eye + (p - m.eye) % span - span / 2
-    m.air.emit(p, (0.016 + 0.050 * r[5] ** 3) * kuat, 0.55 + 0.4 * r[4], 0, r[3])
-    n = 90
+    m.air.emit(p, (0.022 + 0.075 * r[5] ** 3) * kuat, 0.65 + 0.35 * r[4], 0, r[3])
+    n = 150
     q = np.stack((r[0, :n] * 60 - 13 * T, r[1, :n] * 34 - 2 * T, r[2, :n] * 60 + 3 * T), 1)
     q = m.eye + (q - m.eye) % V(60, 34, 60) - V(30, 17, 30)
     jauh = np.linalg.norm(q - m.eye, axis=1)
-    m.air.emit(q, 2.2 + 3.0 * r[3, :n], 0.12 * kuat * np.clip((jauh - 7) / 6, 0, 1), 1, r[4, :n])
+    m.air.emit(q, 2.2 + 3.0 * r[3, :n], 0.21 * kuat * np.clip((jauh - 6) / 6, 0, 1), 1, r[4, :n])
 
 
 def badai(m, T):
@@ -632,8 +638,10 @@ def lapis(m, T):
         if k:
             w = 4.3 - 0.05 * ((j * 7) % 3)
             m.box(c, (w, h * gepeng * 0.98, 3.1), k, 0.4 * (j % 2), R)
-            for s in range(15):                              # tepi depan tidak rata
-                m.ball(c + R @ V(-w / 2 + w * s / 14, h * 0.36, 1.55), (0.20, h * 0.20, 0.09 + 0.05 * sin(3 * s + j)), 24, n=11, m=7)
+            for s in range(9):                               # tepi atas tidak rata
+                e = np.random.default_rng(31 * j + s).random(4)
+                m.ball(c + R @ V(-w / 2 + w * (s + e[0]) / 9, h * 0.40, 1.50), (0.30 + 0.22 * e[1], h * (0.13 + 0.10 * e[2]), 0.10 + 0.10 * e[3]), 24, n=13, m=9)
+                m.ball(c + R @ V(-w / 2 + 0.03, h * 0.40, 1.5 - 3.0 * (s + e[1]) / 9), (0.10 + 0.08 * e[3], h * (0.13 + 0.10 * e[0]), 0.28 + 0.16 * e[2]), 24, n=13, m=9)
         else:                                                # butiran rapuh
             for s in range(150):
                 a, b, d = r.random(3)
@@ -667,7 +675,7 @@ def atap(m, T):
     ujung = JALAN + V(x - 0.35, 3.30, -0.10)
     genggam = ease(50.38, 50.62, T)
     kanan_kerja = p + V(0.25 + 0.42 * x, 1.75, 0.62)
-    tawar = p + V(0.62, 2.15, 1.05)
+    tawar = p + V(1.02, 2.0, 0.85)
     kanan = lerp(kanan_kerja, tawar, genggam)
     kiri = lerp(p + V(-0.35 + 0.42 * x, 1.45, 0.55), p + V(-0.55, 1.42, 0.2), genggam)
     pose(m, T, driver, p, 0.05, turn=0.22 * x * (1 - genggam) + 0.10 * genggam, nod=0.12 * (1 - genggam) + 0.06 * genggam, hands=[kiri, kanan], id="driver",
