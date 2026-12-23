@@ -1319,10 +1319,10 @@ def animate(m, T):
 
 
 scene = Scene(
-    length=72.9, fps=30, audio_start=0, shots=SHOTS, world=dunia, animate=animate, cast=(kades, penjaga, ibu, pemilik, tani, warga1, warga2, brim, dew, ren), signs=(desa.TEKS, "KAFE", "15 CM"),
+    length=72.9, fps=30, audio_start=0, music=0.62, shots=SHOTS, world=dunia, animate=animate, cast=(kades, penjaga, ibu, pemilik, tani, warga1, warga2, brim, dew, ren), signs=(desa.TEKS, "KAFE", "15 CM"),
     shader=Path(__file__).with_name("laut.glsl").read_text(encoding="utf-8"),
-    cues=[(0.35, "click"), (0.75, "click"), (1.2, "pass"), (5.75, "wind"), (6.0, "pass"), (7.9, "rumble"), *[(8.0 + 0.17 * j, "step") for j in range(8)], (10.5, "chime"), (12.95, "click"), (16.75, "click"), (16.98, "click"), (17.21, "click"),
-          (18.1, "pass"), (19.75, "chime"), *[(20.9 + 0.26 * j, "step") for j in range(6)], (24.0, "wind"), (27.66, "wind"), (31.2, "rumble"), (31.32, "thump"), *[(32.0 + 0.09 * j, "click") for j in range(18)], (33.9, "wind"), (34.6, "pass"),
-          (36.0, "click"), *[(40.2 + 0.16 * j, "click") for j in range(7)], (41.34, "crack"), (41.9, "click"), (42.66, "thump"), (42.7, "rumble"), (43.5, "thump"), (43.6, "pass"), (44.4, "wind"), (46.62, "pass"), (46.66, "thump"), (48.7, "click"),
-          (49.05, "chime"), (50.7, "pass"), (54.3, "click"), (55.5, "pass"), (57.9, "rumble"), (59.0, "wind"), (61.6, "chime"), (63.3, "click"), (63.5, "click"), (68.95, "click"), (69.93, "thump"), *[(70.55 + 0.1 * j, "click") for j in range(5)], (71.2, "chime")],
+    cues=[(0.35, "click"), (0.75, "click"), (1.2, "pass"), (5.6, "ski"), (6.0, "pass"), (7.7, "ski"), (7.9, "rumble"), *[(8.0 + 0.17 * j, "step") for j in range(8)], (10.5, "chime"), (10.5, "chime"), (12.95, "click"), (12.95, "click"), (16.75, "click"), (16.98, "click"), (17.21, "click"),
+          (18.1, "pass"), (19.75, "chime"), (19.75, "chime"), (19.2, "ski"), *[(20.9 + 0.26 * j, "step") for j in range(6)], (24.0, "wind"), (24.0, "wind"), (27.66, "wind"), (27.66, "wind"), (31.15, "rumble"), (31.2, "rumble"), (31.32, "thump"), *[(32.0 + 0.09 * j, "click") for j in range(18)], (33.5, "ski"), (34.3, "ski"),
+          (36.0, "click"), *[(40.2 + 0.16 * j, "click") for j in range(7)], (41.14, "crack"), (41.9, "click"), (42.5, "pass"), (42.66, "thump"), (42.67, "thump"), (42.7, "rumble"), (42.3, "ski"), (43.48, "thump"), (43.1, "ski"), (43.95, "pass"), (44.0, "ski"), (46.62, "pass"), (46.66, "thump"), (48.7, "click"),
+          (49.05, "chime"), (49.05, "chime"), (50.0, "ski"), (50.7, "pass"), (54.3, "click"), (55.5, "pass"), (56.6, "ski"), (58.75, "ski"), (59.0, "wind"), (61.6, "chime"), (61.6, "chime"), (63.3, "click"), (63.5, "click"), (68.95, "click"), (69.93, "thump"), (69.93, "thump"), *[(70.55 + 0.1 * j, "click") for j in range(5)], (71.2, "chime"), (71.2, "chime")],
 )
