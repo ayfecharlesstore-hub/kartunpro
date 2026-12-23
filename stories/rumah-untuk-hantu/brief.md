@@ -20,6 +20,7 @@ Aturan: kamera hanya bergerak jauh bila ada tokoh yang bergerak untuk diikuti. A
 ## Status
 - [x] Suara dan waktu per kata
 - [x] Kode adegan kejar-kejaran (`scene.py`, waktu lokal 0-15 = narasi 22,6-37,6)
-- [ ] Gambar cek kejar-kejaran (menunggu izin render)
+- [x] Gambar cek dan video uji kejar-kejaran (run 51240112604)
+- [x] Sesudah video uji, belum dirender: garis telinga kawanan, ujung sayap detik 5,3
 - [ ] Adegan lain
 - [ ] Video utuh 720p

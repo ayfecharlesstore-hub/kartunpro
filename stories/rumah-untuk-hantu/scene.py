@@ -281,7 +281,9 @@ def serak(m, t):
     layang = ease(25.45, 25.75, t) * (1 - ease(27.55, 27.75, t))  # sayap diam: tanpa suara
     lebar = ease(24.88, 25.25, t) * (1 - ease(26.62, 26.95, t) * 0.45 * (1 - ease(27.45, 27.62, t)))
     kepak = (1 - layang) * 0.75 * sin(13.0 * (t - 24.9)) + 0.12 * layang + 0.45 * ease(27.5, 27.7, t) * (1 - ease(28.0, 28.3, t))
-    miring = -0.55 * ease(34.0, 34.6, t) + 0.10 * sin(1.8 * (t - 25)) * layang + 0.35 * ease(27.85, 28.05, t) * (1 - ease(28.2, 28.6, t))
+    miring = -0.55 * ease(34.0, 34.6, t) + 0.10 * sin(1.8 * (t - 25)) * layang + 0.10 * ease(27.85, 28.05, t) * (1 - ease(28.2, 28.6, t))
+    if 27.2 < t < 28.5:                                        # ujung sayap tidak menusuk ke depan kamera
+        kepak = max(kepak, -0.10 - 0.65 * (1 - ease(27.2, 27.45, t) * (1 - ease(28.2, 28.5, t))))
     R = rot(yaw) @ tilt(turun * (1 - 0.5 * kejar_)) @ roll(miring)
     kedip = 1.0 if 28.42 < t < 28.52 else 0.0
     burung_hantu(m, o, R, 1.0, terbang=(1 - 0.55 * ease(27.5, 27.75, t) * (1 - ease(28.2, 28.8, t))),

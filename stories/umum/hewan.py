@@ -195,7 +195,8 @@ def kawanan_tikus(m, p, s, yaw, t, fase, dekat=None):
     raw(m, put(k), arah(nk), TIKUS, ib)
     raw(m, put(b + 0.032 * nb), arah(nb), 3, ib)
     raw(m, put(k + 0.032 * nk), arah(nk), 3, ib)
-    raw(m, put((te - _pusat_telinga()) * 1.28 + _pusat_telinga() - V(0, 0, 0.022)), arah(np.broadcast_to(V(0, 0.6, -0.6), te.shape)), TIKUS, ite)
+    raw(m, put((te - _pusat_telinga()) * 1.42 + _pusat_telinga() - V(0, 0, 0.018)), arah(np.broadcast_to(V(0, 0.6, -0.6), te.shape)), 3, ite)
+    raw(m, put((te - _pusat_telinga()) * 1.12 + _pusat_telinga() - V(0, 0, 0.040)), arah(np.broadcast_to(V(0, 0.6, -0.6), te.shape)), TIKUS, ite)
     raw(m, put(te), arah(np.broadcast_to(V(0, 0.2, 1), te.shape)), TELINGA, ite)
     raw(m, put(ek), arah(np.broadcast_to(up, ek.shape)), TELINGA, iek)
     if dekat is not None and dekat.any():
