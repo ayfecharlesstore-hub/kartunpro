@@ -353,7 +353,7 @@ def ciprat(m, c, a, r=1.0, tinggi=3.0, lebar=(1, 1), n=240, benih=3, kabut=True)
     m.air.emit(p, r * (0.035 + 0.07 * q[3] ** 2), 0.95 * (1 - a / 1.5), 0, q[4])
     if kabut:
         k = n // 3
-        m.air.emit(p[:k], r * (0.30 + 0.7 * a) * (0.5 + q[3, :k]), 0.60 * (1 - a / 1.5) ** 1.5, 2, q[4, :k])
+        m.air.emit(p[:k], r * (0.30 + 0.7 * a) * (0.5 + q[3, :k]), 0.26 * (1 - a / 1.5) ** 1.5, 2, q[4, :k])
 
 
 # ------------------------------------------------------------ tembok
@@ -572,7 +572,7 @@ def ember(m, o, s=1.0, R=eye3):
 
 
 def rumah_pantai(m):
-    rumah(m, titik(5.2, -18.5), -0.25, TOSCA, 0.95, 1.3)
+    rumah(m, titik(6.5, -18.5), -0.25, TOSCA, 0.95, 1.3)
 
 
 @lru_cache(None)
@@ -611,45 +611,44 @@ def istana(m):
 
 
 def kecil(m, T):
-    surut = ease(5.55, 7.75, T)
+    """Laut surut, kamera mengejarnya, lalu mundur bersama ombak yang mengejar bocah. Tanpa potongan."""
+    surut = ease(5.55, 7.70, T)
     L = lerp(L0 + 0.32, -3.0, surut)
+    zf = lerp(-70.0, -31.0, float(np.clip((T - 7.45) / 2.0, 0, 1)))
+    datang = ease(7.25, 7.95, T)
     laut(m, T, L, z0=2.0)
     dasar_laut(m, T, L)
+    if datang > 0:
+        gelombang(m, T, zf, 0.3 + 11.4 * datang, L)
+    rumah_pantai(m)
     for x, z, a, w in ((-4.2, -22.0, 0.5, MERAH), (3.6, -31.0, -0.6, KUNING), (-3.0, -44.0, 0.9, TOSCA)):
+        if datang > 0 and z < zf + 6:
+            continue
         y = float(tanah(x, z))
         d = ease(0, 0.45, y - L)
         perahu(m, V(x, max(L - 0.1, y - 0.02), z), a, w, lerp(0.05 * sin(2 * T + x), 0.30 if x < 0 else -0.30, d))
-    o = titik(-0.75, -13.2)
-    balik = ease(5.72, 6.05, T)
-    yaw = lerp(0.35, 1.95, balik)
-    e = o + 0.64 * (rot(yaw) @ V(0.70, 1.02, 0.42))
-    senang = 0.5 + 0.5 * sin(6 * T)
-    mini(m, o, 0.64, lambda: tokoh(m, T, "bocah", o, yaw, [(-0.55 - 0.1 * balik, 1.5 + 0.9 * balik + 0.3 * senang * (1 - balik), 0.35), (0.70, 1.50, 0.42)], turn=lerp(0.12 * sin(2 * T), -0.55 + 0.75 * ease(6.2, 6.5, T), balik), nod=0.05, bob=0.08 * abs(sin(6 * T)) * (1 - balik),
-                                   rasa=dict(mata=1.4, alis=1.0, buka=0.8, senyum=-0.2) if T > 5.75 else dict(senyum=1.0, buka=0.30, alis=0.4, lirik=(0.3, -0.5))))
-    ember(m, e - V(0, 0.34, 0), 0.8)
     istana(m)
-    kepiting(m, titik(2.2, -15.0), 0.22, 0.4, 8 * T, 1.0 * (T > 6.0))
-
-
-def kembali(m, T):
-    zf = lerp(-66.0, -33.0, float(np.clip((T - 7.7) / 1.75, 0, 1)))
-    laut(m, T, -3.0, z0=2.0)
-    dasar_laut(m, T, -3.0)
-    gelombang(m, T, zf, 11.5, -3.0)
-    rumah_pantai(m)
-    p0 = titik(-0.9, -14.5)
-    f = 11 * float(np.clip((T - 7.55) / 1.9, 0, 1))
-    o = p0 + V(0.09, 0.03, 1) * 0
-    a = 1.21 / 0.64
-    yaw = 0.09
-    pos = p0 + rot(yaw)[:, 2] * f * a * 0.64
-    mini(m, pos, 0.64, lambda: melangkah(m, T, "bocah", p0, yaw, f, a, True, [(-0.85, 2.85 + 0.25 * sin(11 * T), 0.15), (0.85, 2.85 + 0.25 * cos(11 * T), 0.15)], 0.64, lean=0.18, nod=-0.05,
-                                         rasa=dict(mata=1.45, alis=0.6, sedih=0.8, buka=0.95 + 0.05 * sin(20 * T), senyum=-0.3)))
+    o = titik(-0.75, -13.2)
+    lari = T - 7.55
+    if lari < 0:
+        balik = ease(5.72, 6.05, T)
+        yaw = lerp(0.35, 1.95, balik)
+        e = o + 0.64 * (rot(yaw) @ V(0.70, 1.02, 0.42))
+        senang = 0.5 + 0.5 * sin(6 * T)
+        mini(m, o, 0.64, lambda: tokoh(m, T, "bocah", o, yaw, [(-0.55 - 0.1 * balik, 1.5 + 0.9 * balik + 0.3 * senang * (1 - balik), 0.35), (0.70, 1.50, 0.42)], turn=lerp(0.12 * sin(2 * T), -0.55 + 0.75 * ease(6.2, 6.5, T), balik), nod=0.05, bob=0.08 * abs(sin(6 * T)) * (1 - balik),
+                                       rasa=dict(mata=1.4, alis=1.0, buka=0.8, senyum=-0.2) if T > 5.75 else dict(senyum=1.0, buka=0.30, alis=0.4, lirik=(0.3, -0.5))))
+        ember(m, e - V(0, 0.34, 0), 0.8)
+        kepiting(m, titik(2.2, -15.0), 0.22, 0.4, 8 * T, 1.0 * (T > 6.0))
+        return
+    ember(m, titik(0.1, -12.7), 0.8, roll(1.3))
+    f, a, yaw = lari * 5.8, 1.21 / 0.64, 0.09
+    maju = rot(yaw)[:, 2]
+    mini(m, o + maju * f * a * 0.64, 0.64, lambda: melangkah(m, T, "bocah", o, yaw, f, a, True, [(-0.85, 2.85 + 0.25 * sin(11 * T), 0.15), (0.85, 2.85 + 0.25 * cos(11 * T), 0.15)], 0.64, lean=0.18, nod=-0.05,
+                                                               rasa=dict(mata=1.45, alis=0.6, sedih=0.8, buka=0.95 + 0.05 * sin(20 * T), senyum=-0.3)))
     for j in range(6):
-        u = f - 1.0 * j
-        n = int(np.floor(u))
+        n = int(np.floor(f - j))
         if n >= 0:
-            debu(m, p0 + rot(yaw)[:, 2] * n * a * 0.64 + V(0.12 * (-1) ** n, 0, 0), (f - n) / 5.5, 0.5, n)
+            debu(m, o + maju * n * a * 0.64 + V(0.12 * (-1) ** n, 0, 0), (f - n) / 5.5, 0.5, n)
 
 
 def patok(m):
@@ -956,85 +955,60 @@ def putar_roda(m, T):
             bola(m, k + V(d * (0.55 + 0.35 * u), 0.45 + 0.35 * u - 0.7 * u * u, 0.15), (0.05, 0.075, 0.05), TETES, garis=0.012, n=9, b=6)
 
 
-def tutup(m, T):
-    jatuh = float(np.clip((T - 42.44) / 0.22, 0, 1)) ** 2
-    laut(m, T, -3.55)
-    gelombang(m, T, lerp(-46, -17, (T - 42.2) / 0.9), 15.5, -3.55, -34, 34)
-    tembok(m, pintu=0.22 + 0.78 * jatuh)
-    roda(m, -sudut_roda(T))
-    for j in range(12):
-        debu(m, V(-3.7 + 0.67 * j, 0.0, 5.0 + 0.5 * sin(5 * j)), (T - 42.64 - 0.015 * (j % 3)) / 0.62, 1.05, 40 + j)
-
-
 def naik_air(T):
     """Tinggi air di muka tembok."""
     return float(np.interp(T, [43.45, 43.75, 44.05, 44.6, 45.1, 45.45, 45.7, 46.2, 47, 50], [9.5, 10.5, 11.6, 15.0, 18.4, 19.75, 19.35, 19.55, 19.40, 19.35]))
 
 
-def hantam(m, T):
-    kena = 43.50
-    u = (T - 42.95) / (kena - 42.95)
-    if T < kena:
-        laut(m, T, -3.0)
-        gelombang(m, T, lerp(-20.0, -6.0, u), 15.5, -3.0, -40, 40)
-    else:
-        laut(m, T, naik_air(T), z0=-3.0, ombak=9 * (1 - ease(43.5, 45, T)) + 3, buih=0.9)
-        gelombang(m, T, -6.0, 4.5 * (1 - ease(43.5, 44.2, T)) + 0.05, naik_air(T), -40, 40)
-    tembok(m, pintu=1.0, basah=naik_air(T) if T > kena else 0.0)
-    for x in RAK:
-        rak(m, T, x)
-    for j in range(13):
-        ciprat(m, V(-30 + 5 * j, 10.0, -5.0), T - kena + 0.03 - 0.02 * (j % 3), 3.6, 7.0 + 1.5 * sin(2.4 * j), (0.8, 0.35), 230, 5 + j)
-
-
-def naik(m, T):
-    L = naik_air(T)
-    laut(m, T, L, z0=-3.2, ombak=5.0 * (1 - ease(45.3, 46.2, T)) + 1.4, buih=lerp(0.95, 0.35, ease(45.4, 46.4, T)))
-    tembok(m, pintu=1.0, basah=L + 0.6)
-    for x in RAK:
-        rak(m, T, x, 0.12)
-    for j in range(5):
-        ciprat(m, V(-14 + 4.2 * j, L, -4.4), (T - 44.0 - 0.27 * j) % 1.4, 0.9, 1.6, (1, 0.5), 70, 9 + j, False)
-    kepiting(m, V(-1.4 + 0.9 * ease(44.7, 45.3, T), ATAS + 1.24, -3.35), 0.62, 2.35, 13 * T, 0.8 * ease(44.7, 44.8, T) * (1 - ease(45.2, 45.3, T)), 0.5 + 0.5 * ease(44.6, 44.9, T), 0.0, 0.0)
-
-
 BASAH = 1.4                                                                    # satu-satunya jemuran yang kena
+KENA = 43.50                                                                   # ombak menyentuh tembok
+SIRAM = 46.62                                                                  # air jatuh di jemuran
 
 
-def basah(m, T):
-    L = naik_air(T)
-    laut(m, T, L, z0=-3.2, ombak=1.6, buih=0.35)
-    tembok(m, pintu=1.0, basah=L + 0.6)
-    for x in (-3.2, 6.0):
-        rak(m, T, x, 0.06)
-    kena = 46.62
-    g = ease(kena, kena + 0.05, T) * np.exp(-3.0 * max(0, T - kena)) * sin(21 * (T - kena))
-    rak(m, T, BASAH, 0.05 + 0.5 * g)
-    a = (T - 46.20) / (kena - 46.20)                                            # segumpal air melompat dari balik tembok
+def aksi(m, T):
+    """Pintu jatuh, ombak menghantam, air naik, satu jemuran basah, kepiting heran. Tanpa potongan."""
+    jatuh = float(np.clip((T - 42.44) / 0.22, 0, 1)) ** 2
+    if T < KENA:
+        laut(m, T, -3.3)
+        gelombang(m, T, lerp(-41.0, -6.0, (T - 42.2) / (KENA - 42.2)), 15.6, -3.3, -40, 40)
+        L = 0.0
+    else:
+        L = naik_air(T)
+        laut(m, T, L, z0=-3.2, ombak=1.0 + 8.0 * (1 - ease(KENA, 46.0, T)), buih=lerp(0.95, 0.32, ease(45.0, 46.6, T)))
+        if T < 44.2:
+            gelombang(m, T, -6.0, 4.5 * (1 - ease(43.5, 44.2, T)) + 0.02, L, -40, 40)
+    tembok(m, pintu=0.22 + 0.78 * jatuh, basah=L + 0.6 if T >= KENA else 0.0)
+    if T < 43.4:
+        roda(m, -sudut_roda(T))
+        for j in range(12):
+            debu(m, V(-3.7 + 0.67 * j, 0.0, 5.0 + 0.5 * sin(5 * j)), (T - 42.64 - 0.015 * (j % 3)) / 0.62, 1.05, 40 + j)
+    for j in range(13):
+        ciprat(m, V(-30 + 5 * j, 10.0, -5.0), T - KENA + 0.03 - 0.02 * (j % 3), 3.6, 7.0 + 1.5 * sin(2.4 * j), (0.8, 0.35), 230, 5 + j)
+    if 44.0 < T < 46.0:
+        for j in range(5):
+            ciprat(m, V(-14 + 4.2 * j, L, -4.4), (T - 44.0 - 0.27 * j) % 1.4, 0.9, 1.6, (1, 0.5), 70, 9 + j, False)
+    g = ease(SIRAM, SIRAM + 0.05, T) * np.exp(-3.0 * max(0, T - SIRAM)) * sin(21 * (T - SIRAM))
+    for x in RAK:
+        rak(m, T, x, (0.05 + 0.5 * g) if x == BASAH else 0.07)
+    a = (T - 46.15) / (SIRAM - 46.15)                                          # segumpal air melompat dari laut ke jemuran
     if 0 < a < 1:
-        c = lerp(V(BASAH - 0.3, L, -4.8), V(BASAH, ATAS + 2.6, -1.7), a) + up * 5.6 * a * (1 - a)
+        c = lerp(V(BASAH + 0.5, L, -5.4), V(BASAH, ATAS + 2.6, -1.7), a) + up * 5.0 * a * (1 - a)
         for j in range(9):
             w = j * 0.7
-            bola(m, c + 0.42 * V(sin(w * 3 + 9 * T), cos(w * 2), sin(w * 5)), 0.55 - 0.04 * j, TETES, garis=0.03, n=15, b=10)
-    ciprat(m, V(BASAH, ATAS + 2.2, -1.5), T - kena, 1.0, 1.5, (1.3, 0.8), 120, 4, False)
-    r = np.random.default_rng(7).random((4, 26))
-    if T > kena + 0.1:                                                         # menetes
-        u = (1.15 * (T - kena) + r[0]) % 1
+            bola(m, c + 0.42 * V(sin(w * 3 + 9 * T), cos(w * 2), sin(w * 5)), 0.52 - 0.04 * j, TETES, garis=0.03, n=15, b=10)
+    ciprat(m, V(BASAH, ATAS + 2.2, -1.9), T - SIRAM, 1.0, 1.5, (1.3, 0.8), 120, 4, False)
+    if T > SIRAM + 0.1:                                                        # menetes
+        r = np.random.default_rng(7).random((4, 26))
+        u = (1.15 * (T - SIRAM) + r[0]) % 1
         y = ATAS + 1.75 - 1.55 * u**2
         for j in range(26):
-            bola(m, V(BASAH - 1.5 + 3.0 * r[1, j], y[j], -1.62 + 0.2 * r[2, j]), (0.042, 0.07, 0.042), TETES, garis=0.010, n=8, b=6)
-        bola(m, V(BASAH, ATAS + 0.19, -1.4), (1.9 * ease(kena, kena + 0.8, T), 0.03, 0.75 * ease(kena, kena + 0.8, T)), TETES, garis=0, n=29, b=7)
-    kepiting(m, V(3.55, ATAS + 0.19, 0.25), 0.55, -0.55, 0, 0, 0.15 + 0.5 * ease(47.2, 47.4, T), -0.9 + 1.2 * ease(47.3, 47.5, T), 0.6)
-
-
-def tunggu(m, T):
-    L = naik_air(T)
-    laut(m, T, L, z0=-3.2, ombak=1.0, buih=0.3)
-    tembok(m, pintu=1.0, basah=L + 0.6)
-    rak(m, T, 5.6)
-    rak(m, T, -5.4)
-    c = ease(48.55, 48.8, T)
-    kepiting(m, V(0, ATAS + 1.24, -3.35), 0.95, lerp(2.4, 0.12, c), 12 * T, sin(pi * c), 0.12 + 0.45 * ease(49.0, 49.2, T), -0.8 + 0.9 * c, 1.0 * c)
+            bola(m, V(BASAH - 1.5 + 3.0 * r[1, j], y[j], -1.85 - 0.2 * r[2, j]), (0.042, 0.07, 0.042), TETES, garis=0.010, n=8, b=6)
+    x = lerp(-2.6, -0.95, ease(44.75, 45.35, T))                               # kepiting di bibir tembok
+    kaget = ease(SIRAM - 0.02, SIRAM + 0.08, T) * (1 - ease(47.5, 47.8, T))
+    tanya = ease(48.50, 48.75, T)
+    yaw = pi - 0.25 - 0.55 * ease(46.4, 46.6, T) * (1 - tanya) + 0.25 * tanya
+    kepiting(m, V(x, ATAS + 1.24 + 0.35 * max(0, sin(9 * (T - SIRAM))) * np.exp(-4 * max(0, T - SIRAM)) * (T > SIRAM), -3.35), 0.80, yaw, 13 * T, 0.8 * ease(44.75, 44.85, T) * (1 - ease(45.25, 45.35, T)) + sin(pi * tanya),
+             lerp(0.55, 0.12, ease(45.6, 45.9, T)) + 0.8 * kaget + 0.45 * ease(49.0, 49.2, T), -0.7 * ease(46.4, 46.6, T) * (1 - tanya), tanya)
 
 
 # ------------------------------------------------------------ kolam contoh: kenapa ombak meninggi
@@ -1102,11 +1076,6 @@ def panah(m, c, arah, L, warna, s=1.0):
 def kapal_model(m, T, x):
     e, *_ = muka_model(np.array([x - 0.15, x, x + 0.15]), T)
     perahu(m, MODEL + V(x, MY + float(e[1]) - 0.10, 0.4), pi / 2 - 0.25, MERAH, 0.0, -float(np.arctan((e[2] - e[0]) / 0.3)), 0.36, layar=True, cadik=False)
-
-
-def dalam(m, T):
-    kolam(m, T)
-    kapal_model(m, T, -3.6)
 
 
 def dangkal(m, T):
@@ -1214,11 +1183,6 @@ def pelayat(m, T):
               rasa=dict(mata=lerp(0.62, 0.95, haru), sedih=lerp(0.95, 0.35, haru), senyum=lerp(-0.45, 0.6, haru), alis=0.2, lirik=(0, lerp(-0.8, -0.4, haru))))
 
 
-def makam(m, T):
-    makam_latar(m, T)
-    pelayat(m, T)
-
-
 def akhir(m, T):
     makam_latar(m, T)
     pelayat(m, T)
@@ -1227,6 +1191,17 @@ def akhir(m, T):
     c = o + V(2.55, 0, 1.55)
     c[1] = float(tanah(c[0], c[2]))
     yaw = -1.05
+    datang_ = (T - 66.3) / 1.75
+    if datang_ < 1:                                                            # tukang berjalan masuk membawa ikan
+        n = 6
+        arah = -1.75
+        f = max(0.0, datang_) * n
+        p0 = c - rot(arah)[:, 2] * n * 0.82
+        if datang_ > 0:
+            pos, _, _, _ = melangkah(m, T, "tukang", p0, arah, f, 0.82, tangan=[(-0.05, 1.55, 0.80), (0.52, 1.45 + 0.06 * sin(pi * f), 0.40)], nod=0.10, rasa=dict(mata=0.9, sedih=0.6, senyum=-0.2))
+            piring_ikan(m, pos + rot(arah) @ V(-0.30, 1.55, 0.75), rot(0.4))
+        return
+    yaw = lerp(-1.75, -1.05, ease(68.05, 68.4, T))
     A = rot(yaw)
     piring = lerp(c + A @ V(-0.30, 1.55, 0.75), o + V(0.30, 0.34, 1.60), taruh)
     tancap = ease(69.55, 69.95, T)
@@ -1255,9 +1230,9 @@ D = MODEL[0]
 SHOTS = [
     bidik("hook", [(0, (1.55, 0.85, 20.3), (0.05, 3.05, 14.6), 62), (0.75, (1.6, 1.1, 20.6), (0.05, 3.6, 14.4), 61), (1.45, (2.2, 9.5, 23.5), (0.1, 12.5, 6.0), 58), (2.2, (2.8, 25.0, 23.5), (0.0, 20.5, 0.0), 56),
                    (2.9, (3.0, 30.5, 17.0), (0.0, 17.0, -12.0), 55), (3.6, (2.0, 31.0, 8.0), (0.0, 12.0, -24.0), 55)], "noon", (0, 0, 8), 30),
-    # bocah: mendekat, lalu kamera mengejar air yang surut
-    bidik("kecil", [(3.30, (3.2, 2.5, -6.0), (-0.1, 0.75, -13.0), 48), (5.4, (1.2, 1.35, -8.2), (-0.35, 0.85, -13.2), 46), (6.05, (1.25, 1.45, -8.6), (-0.45, 0.85, -13.8), 47), (6.5, (1.5, 1.8, -11.5), (-0.5, 0.2, -20.0), 53), (7.1, (0.7, 2.2, -23.0), (-0.5, -1.2, -38.0), 58), (7.9, (0.2, 2.4, -38.0), (0.0, -2.2, -56.0), 60)], "noon", (0, 0, -20), 26, 0.24),
-    bidik("kembali", [(7.88, (0.6, 1.75, -6.2), (0.35, 2.0, -12.6), 60), (9.4, (1.3, 2.05, 5.8), (1.05, 2.2, -0.8), 62)], "noon", (0, 0, -8), 22),
+    # satu gerakan: mendekati bocah, mengejar air surut, lalu mundur bersama ombak
+    bidik("kecil", [(3.30, (3.2, 2.5, -6.0), (-0.1, 0.75, -13.0), 48), (5.4, (1.2, 1.35, -8.2), (-0.35, 0.85, -13.2), 46), (6.05, (1.25, 1.45, -8.6), (-0.45, 0.85, -13.8), 47), (6.5, (1.5, 1.8, -11.5), (-0.5, 0.2, -20.0), 53), (7.1, (0.9, 2.2, -21.0), (-0.4, -0.8, -36.0), 58),
+                    (7.65, (0.9, 2.9, -26.5), (0.0, 1.4, -46.0), 61), (8.1, (1.4, 3.0, -20.0), (0.3, 3.2, -34.0), 62), (8.6, (1.7, 2.3, -3.2), (0.7, 2.3, -10.0), 61), (9.5, (1.6, 2.05, 6.4), (1.45, 2.2, -0.2), 62)], "noon", (0, 0, -16), 30, 0.20, ((6.2, 8.9),)),
     bidik("minta", [(9.32, (-2.6, 2.45, -5.8), (-0.75, 2.45, -11), 46), (10.3, (-1.0, 1.9, -5.0), (-0.35, 2.75, -11), 49), (10.95, (0.2, 1.15, -4.4), (0.0, 3.15, -11), 53), (11.9, (1.2, 2.2, -4.9), (0.30, 2.45, -11), 49), (13.0, (0.5, 2.5, -5.4), (0.42, 2.45, -10.9), 46),
                     (14.4, (-0.3, 2.6, -6.2), (0.62, 2.55, -10.7), 43)], "noon", (0, 0, -11), 14, 0.26),
     bidik("tertawa", [(14.35, (-2.7, 1.45, 20.4), (0.0, 2.75, 12.3), 53), (15.5, (-0.6, 1.8, 19.6), (0.15, 2.75, 12.3), 53), (16.8, (0.7, 2.1, 18.4), (0.72, 2.8, 12.2), 52)], "noon", (0, 0, 10), 18, 0.24),
@@ -1275,27 +1250,21 @@ SHOTS = [
     bidik("ingat", [(35.50, (1.2, 2.2, 14.2), (2.45, 2.45, 6.9), 48), (37.0, (3.0, 2.75, 10.6), (3.0, 2.70, 6.9), 46)], "noon", (2, 0, 5), 14),
     bidik("pesan", [(36.95, (0.2, 2.2, 14.4), (2.20, 2.40, 7.4), 48), (39.0, (2.9, 2.5, 14.2), (2.25, 2.40, 7.4), 47), (40.1, (4.6, 2.5, 13.2), (2.45, 2.40, 7.4), 47)], "dawn", (2, 0, 6), 14, 0.26),
     bidik("roda", [(40.05, (7.0, 2.7, 10.6), (4.4, 2.35, 5.5), 47), (41.1, (4.8, 2.4, 12.0), (4.25, 2.35, 5.5), 47), (41.45, (3.9, 2.1, 10.9), (4.1, 2.45, 5.5), 46), (42.4, (3.4, 1.9, 10.6), (4.1, 2.50, 5.5), 46)], "noon", (4, 0, 5), 14, 0.18),
-    # turun bersama pintu
-    bidik("tutup", [(42.35, (0.5, 4.6, 15.6), (0.0, 5.6, 4.0), 54), (42.66, (0.4, 1.5, 15.2), (0.0, 2.9, 4.0), 55), (43.2, (0.3, 1.1, 16.4), (0.0, 2.7, 4.0), 56)], "noon", (0, 0, 0), 24, 0.10),
-    # terbang bersama ombak ke arah tembok
-    bidik("hantam", [(43.05, (17.0, 19.5, -43.0), (0.0, 8.5, -7.0), 60), (43.55, (19.5, 21.5, -29.0), (0.0, 9.5, -5.5), 59), (44.2, (21.0, 24.0, -23.0), (0.0, 13.0, -5.0), 58)], "noon", (4, 6, -4), 36, 0.16),
-    # naik bersama air
-    bidik("naik", [(44.05, (8.6, 14.4, -14.0), (-1.4, 15.5, -3.8), 60), (45.1, (7.0, 20.8, -12.4), (-1.0, 19.8, -3.4), 57), (45.6, (6.2, 23.2, -11.2), (-0.9, 20.9, -3.2), 55), (46.3, (5.4, 23.6, -10.0), (-0.9, 21.0, -3.2), 54)], "noon", (0, 18, -4), 18, 0.24),
-    bidik("basah", [(46.25, (3.6, 21.6, 7.6), (1.6, 22.0, -1.4), 52), (46.6, (2.9, 21.9, 7.0), (1.6, 22.3, -1.4), 52), (48.2, (0.4, 22.5, 6.0), (1.9, 21.5, -1.4), 50)], "noon", (1, 20, 0), 14, 0.20),
-    bidik("tunggu", [(48.10, (2.6, 23.2, 5.2), (0.0, 21.70, -3.35), 47), (48.75, (0.8, 22.1, 2.2), (0.0, 21.70, -3.35), 45), (49.9, (0.3, 22.0, 1.4), (0.0, 21.72, -3.35), 44)], "noon", (0, 20, -2), 12, 0.20),
-    # mengikuti gelombang di kolam contoh
-    bidik("dalam", [(49.75, (D - 5.6, 6.2, 10.0), (D - 3.9, 3.8, 0), 48), (50.7, (D - 4.2, 5.4, 9.4), (D - 3.4, 3.75, 0), 48), (51.7, (D - 1.6, 5.1, 9.6), (D - 1.4, 3.75, 0), 48), (52.7, (D + 0.6, 5.0, 9.8), (D + 0.2, 3.75, 0), 48)], "noon", tuple(MODEL), 14, 0.26),
-    bidik("dangkal", [(52.55, (D + 0.2, 5.0, 9.8), (D + 0.1, 3.75, 0), 48), (54.3, (D + 3.2, 4.8, 8.8), (D + 2.0, 3.95, 0), 47), (55.4, (D + 2.0, 5.0, 9.6), (D + 1.7, 3.95, 0), 47), (56.8, (D + 0.2, 5.3, 10.6), (D + 1.7, 4.05, 0), 47), (57.6, (D + 2.6, 4.6, 10.4), (D + 2.6, 4.5, 0), 47),
-                      (59.0, (D + 6.0, 4.0, 9.4), (D + 3.6, 5.1, 0), 48)], "noon", tuple(MODEL), 14, 0.32),
+    # satu gerakan: turun bersama pintu, terbang melewati tembok, naik bersama air, berakhir di kepiting
+    bidik("aksi", [(42.35, (0.5, 4.4, 15.6), (0.0, 5.4, 4.0), 54), (42.60, (0.6, 2.6, 15.4), (0.0, 2.9, 4.0), 55), (42.80, (0.7, 2.9, 15.4), (0.0, 3.1, 4.0), 55), (42.98, (1.8, 8.5, 14.8), (0.2, 9.0, 3.4), 57), (43.26, (5.6, 23.5, 11.5), (0.8, 17.0, -2.5), 60), (43.55, (11.0, 29.0, 4.5), (-0.4, 13.8, -7.0), 61),
+                   (44.1, (14.2, 27.5, -5.0), (-1.2, 14.0, -6.0), 60), (44.7, (11.8, 23.8, -11.6), (-1.6, 17.8, -4.0), 57), (45.4, (7.2, 22.9, -12.8), (-1.2, 20.4, -3.4), 55), (46.2, (3.0, 22.9, -11.8), (0.0, 21.9, -2.8), 53),
+                   (46.9, (1.2, 22.8, -11.0), (0.25, 21.9, -2.6), 51), (48.0, (-0.3, 22.6, -10.2), (0.0, 21.7, -2.9), 49), (48.7, (-0.9, 22.3, -8.6), (-0.95, 21.62, -3.35), 46), (49.9, (-1.1, 22.2, -7.8), (-0.95, 21.62, -3.35), 45)], "noon", (0, 12, -2), 34, 0.17, ((42.7, 45.0),)),
+    # satu gerakan mengikuti gelombang di kolam contoh
+    bidik("dangkal", [(49.75, (D - 5.6, 6.2, 10.0), (D - 3.9, 3.8, 0), 48), (50.7, (D - 4.2, 5.4, 9.4), (D - 3.4, 3.75, 0), 48), (51.7, (D - 1.6, 5.1, 9.6), (D - 1.4, 3.75, 0), 48), (52.7, (D + 0.6, 5.0, 9.8), (D + 0.2, 3.75, 0), 48), (54.3, (D + 3.2, 4.8, 8.8), (D + 2.0, 3.95, 0), 47),
+                      (55.4, (D + 2.0, 5.0, 9.6), (D + 1.7, 3.95, 0), 47), (56.8, (D + 0.2, 5.3, 10.6), (D + 1.7, 4.05, 0), 47), (57.6, (D + 2.6, 4.6, 10.4), (D + 2.6, 4.5, 0), 47), (59.0, (D + 6.0, 4.0, 9.4), (D + 3.6, 5.1, 0), 48)], "noon", tuple(MODEL), 14, 0.32),
     bidik("hanyut", [(58.87, (79.5, 9.6, 13.5), (81.8, 2.8, -7.0), 55), (60.0, (83.2, 6.0, 9.6), (83.0, 2.9, -5.0), 54), (61.1, (86.0, 4.6, 7.4), (84.6, 3.0, -3.0), 53)], "noon", (83, 0, -6), 20, 0.24),
     bidik("selamat", [(60.98, (79.6, 13.0, 97.0), (82.6, 13.0, 88.0), 52), (62.6, (82.9, 14.6, 98.0), (82.72, 13.0, 88.0), 50), (64.2, (85.4, 15.4, 96.6), (82.8, 13.1, 88.0), 50)], "noon", (83, 11, 88), 14, 0.26),
-    # turun dari atas desa ke makam
-    bidik("makam", [(64.08, (G[0] + 7.0, 17.0, G[2] + 22.0), (G[0] - 0.5, 4.5, G[2] - 10), 54), (65.6, (G[0] + 3.2, 6.6, G[2] + 14.0), (G[0], G[1] + 2.5, G[2]), 50), (68.1, (G[0] - 1.0, G[1] + 3.2, G[2] + 10.6), (G[0], G[1] + 2.20, G[2]), 48)], "dawn", tuple(G), 16, 0.30),
-    bidik("akhir", [(68.0, (G[0] - 0.8, G[1] + 3.1, G[2] + 11.2), (G[0] + 0.95, G[1] + 2.05, G[2] + 0.4), 48), (70.0, (G[0] + 1.6, G[1] + 2.8, G[2] + 9.4), (G[0] + 1.0, G[1] + 1.70, G[2] + 0.3), 46), (72.0, (G[0] + 0.9, G[1] + 2.0, G[2] + 7.7), (G[0] + 0.32, G[1] + 0.95, G[2] + 0.3), 43),
-                    (73.0, (G[0] + 0.72, G[1] + 1.95, G[2] + 7.4), (G[0] + 0.32, G[1] + 0.92, G[2] + 0.3), 43)], "dawn", tuple(G), 12, 0.28),
+    # satu gerakan: turun dari atas desa, mengitari makam, berakhir di penggaris
+    bidik("akhir", [(64.08, (G[0] + 7.0, 17.0, G[2] + 22.0), (G[0] - 0.5, 4.5, G[2] - 10), 54), (65.6, (G[0] + 3.2, 6.6, G[2] + 14.0), (G[0], G[1] + 2.5, G[2]), 50), (67.4, (G[0] - 1.6, G[1] + 3.2, G[2] + 11.2), (G[0] + 0.2, G[1] + 2.20, G[2]), 48), (68.6, (G[0] - 0.4, G[1] + 3.0, G[2] + 10.6), (G[0] + 1.0, G[1] + 2.0, G[2] + 0.4), 48),
+                    (70.0, (G[0] + 1.6, G[1] + 2.8, G[2] + 9.4), (G[0] + 1.0, G[1] + 1.70, G[2] + 0.3), 46), (72.0, (G[0] + 0.9, G[1] + 2.0, G[2] + 7.7), (G[0] + 0.32, G[1] + 0.95, G[2] + 0.3), 43), (73.0, (G[0] + 0.72, G[1] + 1.95, G[2] + 7.4), (G[0] + 0.32, G[1] + 0.92, G[2] + 0.3), 43)], "dawn", tuple(G), 16, 0.30),
 ]
-ISI = dict(hook=hook, kecil=kecil, kembali=kembali, minta=minta, tertawa=tertawa, kepiting=kepiting_satu, kafe=ke_kafe, pindah=pindah, jemur=jemur, menua=menua, pergi=pergi, guncang=guncang, lari=lari_kepiting, surut=surut,
-           ingat=ingat, pesan=pesan, roda=putar_roda, tutup=tutup, hantam=hantam, naik=naik, basah=basah, tunggu=tunggu, dalam=dalam, dangkal=dangkal, hanyut=hanyut, selamat=selamat, makam=makam, akhir=akhir)
+ISI = dict(hook=hook, kecil=kecil, minta=minta, tertawa=tertawa, kepiting=kepiting_satu, kafe=ke_kafe, pindah=pindah, jemur=jemur, menua=menua, pergi=pergi, guncang=guncang, lari=lari_kepiting, surut=surut,
+           ingat=ingat, pesan=pesan, roda=putar_roda, aksi=aksi, dangkal=dangkal, hanyut=hanyut, selamat=selamat, akhir=akhir)
 
 
 def animate(m, T):
