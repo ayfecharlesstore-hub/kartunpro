@@ -1,4 +1,19 @@
 void deform(inout vec3 p,inout vec3 n){}
+vec3 palet(float v){
+    vec3 w[22]=vec3[22](vec3(.90,.20,.16),vec3(.12,.42,.78),vec3(1.,.74,.16),vec3(.16,.62,.36),vec3(1.02,.98,.90),vec3(.10,.66,.68),vec3(1.,.50,.14),vec3(.96,.50,.58),vec3(.52,.32,.20),vec3(.70,.30,.20),
+        vec3(.78,.64,.40),vec3(.14,.20,.40),vec3(.52,.54,.60),vec3(.16,.11,.14),vec3(.40,.22,.13),vec3(1.02,1.,1.),vec3(.26,.44,.70),vec3(.52,.34,.72),vec3(.40,.06,.11),vec3(1.,.46,.45),vec3(.95,.80,.56),vec3(.10,.07,.12));
+    return w[int(v+.5)];
+}
+vec3 bunga(vec3 Q,vec3 dasar,vec3 kelopak){
+    vec2 p=vec2(atan(Q.x,Q.z)*1.15,Q.y*2.6);p.x+=.5*mod(floor(p.y*1.35),2.);p*=vec2(1.35);
+    vec2 f=fract(p)-.5,i=floor(p);
+    float h=hash(i),a=atan(f.x,f.y)+h*6.;
+    float r=length(f);
+    vec3 c=dasar;
+    if(r<.23+.09*cos(5.*a))c=kelopak;
+    if(r<.09)c=vec3(1.,.76,.18);
+    return c;
+}
 void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q,float v){
     if(k==20){
         float lit=smoothstep(.42,1.02,col.r);
@@ -26,7 +41,7 @@ void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q
         col=g*(.62+.55*smoothstep(-.3,.7,nl))+.06*(a-.5);
     }
     if(k==47||k==44)col*=1.22;
-    if(k>=80&&k<=135){
+    if(k>=80&&k<=140){
         vec3 L=max((col-.067*grit)/ink,vec3(0.));
         vec3 c=vec3(.5);
         if(k<=83){
@@ -135,10 +150,33 @@ void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q
         }
         if(k==127)c=mix(vec3(.60,.60,.68),vec3(.84,.83,.86),a+.2*n.y);
         if(k==128){float g=atan(Q.x,Q.z)*8./6.2832;c=fract(g)<.5?vec3(1.05,.98,.88):(v==0.?vec3(1.,.33,.24):v==1.?vec3(.08,.66,.70):vec3(1.,.68,.12));}
-        if(k==129)c=v<.5?vec3(.90,.20,.16):v<1.5?vec3(.12,.42,.78):v<2.5?vec3(1.,.74,.16):v<3.5?vec3(.16,.62,.36):v<4.5?vec3(1.02,.98,.90):v<5.5?vec3(.10,.66,.68):v<6.5?vec3(1.,.50,.14):v<7.5?vec3(.96,.50,.58):v<8.5?vec3(.52,.32,.20):vec3(.70,.30,.20);
-        if(k==129)c*=.95+.05*sin(P.y*11.);
+        if(k==129)c=palet(v);
+        if(k==129&&v<9.5)c*=.95+.05*sin(P.y*11.);
         if(k==131)c=mix(vec3(.62,.44,.26),vec3(.96,.78,.50),smoothstep(-3.,0.,Q.y)+.12*sin(Q.y*9.));
         if(k==132)c=v==0.?vec3(1.10,.16,.10):vec3(1.15,.55,.06);
+        if(k==134){                             // rompi proyek
+            c=vec3(1.,.42,.08);
+            if(abs(Q.y-.40)<.050||abs(Q.y-.70)<.050)c=vec3(.93,.95,.72);
+            if(abs(Q.x)<.050&&Q.z>0.)c=palet(1.);
+            if(abs(abs(Q.x)-.055)<.008&&Q.z>0.)c=ink*1.6;
+        }
+        if(k==135)c=v<.5?bunga(Q,vec3(.86,.22,.42),vec3(1.,.90,.80)):v<1.5?bunga(Q,vec3(.06,.52,.62),vec3(1.,.62,.36)):bunga(Q,vec3(1.,.80,.30),vec3(.95,.34,.40));
+        if(k==136)c=v<.5?(fract(Q.y*5.2)<.5?palet(0.):palet(4.)):(fract(Q.y*6.)<.42?palet(3.):palet(4.));
+        if(k==138){                             // seragam dinas
+            c=palet(10.)*1.06;
+            if(v<.5&&Q.z>0.){
+                float x=abs(Q.x);
+                if(x<.011)c*=.62;
+                if(x<.022&&abs(fract(Q.y*5.5)-.5)<.075)c=vec3(.45,.32,.18);
+                vec2 s_=vec2(x-.175,Q.y-.69);
+                float kotak=max(abs(s_.x)/.082,abs(s_.y)/.082);
+                if(kotak<1.&&(kotak>.86||abs(s_.y-.040)<.007))c*=.62;
+                if(abs(Q.x+.175)<.055&&abs(Q.y-.835)<.022)c=Q.y>.835?vec3(.9,.12,.12):vec3(1.);
+            }
+            if(abs(Q.y-.245)<.030&&v<.5)c=vec3(.28,.17,.12);
+        }
+        if(k>=134&&k<=138)L=mix(L,vec3(1.,.98,.95),.25);
+        if(k==129&&(v>17.5&&v<19.5||v>14.5&&v<15.5))L=mix(L,vec3(1.,.98,.95),.5);
         if(k==125||k==123||k==132)L=mix(L,vec3(1.,.98,.95),k==132?.8:.35);
         if(k==133)c=vec3(.72,.92,.98);
         if(k==133)L=mix(L,vec3(1.),.7);
