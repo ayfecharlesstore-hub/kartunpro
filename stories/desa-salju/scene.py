@@ -90,14 +90,14 @@ SHOTS = [
     geser(longsor.flight_shot, "flight"),
     geser(longsor.freeze, "freeze"),
     bidik("lapis", [(44.95, SEL + V(-7.6, 5.4, 11.6), SEL + V(0, 1.25, 0), 45), (46.6, SEL + V(-6.4, 4.6, 11.4), SEL + V(0.1, 1.2, 0), 44), (47.8, SEL + V(-5.4, 4.0, 10.8), SEL + V(0.25, 1.1, 0), 43)], "alpine", SEL, 16),
-    bidik("atap", [(47.65, JALAN + V(7.2, 4.3, 5.6), JALAN + V(0.1, 2.35, -0.5), 50), (51.6, JALAN + V(5.8, 3.9, 5.2), JALAN + V(0.0, 2.6, -0.7), 48)], "alpine", JALAN, 18),
+    bidik("atap", [(47.65, JALAN + V(7.2, 4.3, 5.6), JALAN + V(0.1, 2.35, -0.5), 50), (51.6, JALAN + V(5.8, 3.9, 5.2), JALAN + V(0.0, 2.6, -0.7), 48)], "noon", JALAN, 18),
     bidik("rem", [(51.45, J(-52.6, 4.6, 99.8), J(-59.6, 2.6, 94), 48), (52.2, J(-50.4, 4.4, 99.8), J(-57.3, 2.6, 94), 48), (53.14, J(-41.8, 4.2, 99.6), J(-48.9, 2.5, 94), 49), (53.55, J(-39.9, 4.0, 98.9), J(-46.9, 2.4, 94), 48),
-                  (55.7, J(-40.6, 3.7, 97.9), J(-46.6, 2.35, 94), 46)], "alpine", J(-52, 0, 94), 26, 0.14, ((52.2, 53.7),)),
-    bidik("disapu", [(55.60, M(3.0, 3.3, 7.8), M(-0.7, 1.9, -9), 50), (58.0, M(3.6, 4.3, 9.4), M(-1.6, -0.6, -20), 51)], "dawn", M(0, -8, -10), 44),
+                  (55.7, J(-40.6, 3.7, 97.9), J(-46.6, 2.35, 94), 46)], "noon", J(-52, 0, 94), 26, 0.14, ((52.2, 53.7),)),
+    bidik("disapu", [(55.60, M(3.0, 3.3, 7.8), M(1.50, 2.73, 1.0), 50), (58.0, M(3.6, 4.3, 9.4), M(1.95, 2.75, 0.1), 51)], "dawn", M(0, -8, -10), 44),
     bidik("menabung", [(57.90, V(7.2, base + 18.0, 80.6), V(9.3, base + 16.9, 74), 46), (59.3, V(5.4, base + 19.4, 84.6), V(7.9, base + 16.8, 74.5), 47), (60.6, V(4.6, base + 18.8, 84.4), V(5.45, base + 16.25, 76.8), 45),
                        (62.05, V(4.8, base + 18.4, 83.4), V(5.40, base + 16.25, 76.8), 43)], "alpine", V(8, base + 14, 76), 22),
     bidik("kembali", [(61.95, J(-36.5, 3.5, 103.8), J(-37.0, 2.4, 94), 50), (63.85, J(-42.6, 3.4, 103.2), J(-43.0, 2.4, 94), 50)], "dawn", JEMBATAN, 26),
-    bidik("tali", [(63.72, M(2.75, 1.45, 3.2), M(0.70, 1.12, 0.75), 40), (65.15, M(2.65, 1.45, 3.05), M(0.72, 1.18, 0.80), 40), (65.85, M(4.0, 2.55, 6.0), M(0.50, 2.05, 1.1), 48), (68.5, M(3.8, 2.55, 5.6), M(0.50, 2.1, 1.1), 47)], "dawn", M(0, -2, 0), 20),
+    bidik("tali", [(63.72, M(2.80, 1.55, 3.45), M(0.50, 1.14, 0.95), 40), (65.15, M(2.70, 1.55, 3.30), M(0.52, 1.22, 1.0), 40), (65.85, M(4.0, 2.55, 6.0), M(0.50, 2.05, 1.1), 48), (68.5, M(3.8, 2.55, 5.6), M(0.50, 2.1, 1.1), 47)], "dawn", M(0, -2, 0), 20),
 ]
 
 
@@ -332,11 +332,15 @@ def mobil(m, o, yaw, salju=0.0, luncur=0.0, tepi=1.0, sopir=None, t=0.0, putar=0
 # ------------------------------------------------------------ dunia
 def dunia(m):
     longsor.world_mesh(m)
-    r = np.random.default_rng(6)
-    for d in (-1, 1):                                       # dinding salju di kiri kanan jalur sungai
-        for z in np.arange(14, 58, 1.9):
-            x = -86 + 0.9 * sin(0.19 * z) - 5.0 * np.clip((z - 47) / 14, 0, 1) ** 1.5 + d * (3.3 + r.uniform(-0.2, 0.3))
-            m.ball(V(x, float(height(z)) + 0.05, z), (1.15 + 0.25 * r.random(), 0.62 + 0.16 * r.random(), 3.4), 24, n=21, m=11)
+    z = np.linspace(12, 58, 116)                            # dinding salju di kiri kanan jalur sungai, menyambung
+    for d in (-1, 1):
+        pusat = -86 + 0.9 * np.sin(0.19 * z) - 5.0 * np.clip((z - 47) / 14, 0, 1) ** 1.5 + d * (3.4 + 0.22 * np.sin(0.9 * z + d))
+        ujung = np.clip((z - 12) / 4, 0, 1) * np.clip((58 - z) / 4, 0, 1)
+        w = np.linspace(-1, 1, 15)
+        x = pusat[:, None] + (1.30 + 0.20 * np.sin(1.27 * z + 2 * d))[:, None] * w
+        t = (0.62 + 0.14 * np.sin(0.71 * z + d) + 0.09 * np.sin(1.9 * z)) * ujung
+        y = height(z)[:, None] - 0.12 + t[:, None] * (1 - w**2) ** 0.8
+        m.add(np.stack((x, y, np.broadcast_to(z[:, None], x.shape)), 2), 24, 0.0, closed=False)
     m.shape(SEL - up * 0.4, [4.6, 4.5, 3.9, 0.01], [0, 0.30, 0.45, 0.47], 24, n=41)
 
 
@@ -392,13 +396,13 @@ def pegang_tali(m, pangkal, tangan):
         m.rod(a, b, 0.024, 12, 0, 7)
 
 
-def penembak(m, T, boom, o=V(1.30, 0, 1.05), yaw=0.75, siap=True, turn=0.0, ekspresi=None, spec=gunner, id="gunner", nod=0.0):
+def penembak(m, T, boom, o=V(1.30, 0, 1.05), yaw=0.75, siap=True, turn=0.0, ekspresi=None, spec=gunner, id="gunner", nod=0.0, genggam=((-0.72, 1.30, -0.10), (0.10, 1.70, 0.62))):
     """Berdiri di samping pangkal meriam dan menarik tali tepat saat boom."""
     mulut, D, pangkal = meriam(m, MENARA + MERIAM[0], MERIAM[1], mundur=sentak(T - boom))
     tembakan(m, mulut, D, T - boom, m.shot == "tembak")
     P, R = MENARA + o, rot(yaw)
     tarik = ease(boom - 0.16, boom - 0.01, T) * (1 - ease(boom + 0.25, boom + 0.9, T))
-    tangan = lerp(P + V(-0.72, 1.30, -0.10), P + V(0.10, 1.70, 0.62), tarik)
+    tangan = lerp(P + V(*genggam[0]), P + V(*genggam[1]), tarik)
     lain = P + R @ V(0.50, 1.42, 0.20)
     lain = lerp(lain, P + R @ V(0.50, 2.88, 0.05), ease(boom - 0.45, boom - 0.2, T) * (1 - ease(boom + 0.5, boom + 0.8, T)))
     kejut = ease(boom, boom + 0.05, T) * (1 - ease(boom + 0.1, boom + 0.6, T))
@@ -552,7 +556,7 @@ BARIS = ((guest, 0), (fur, 2), (flat, 0), (bowler, 2), (brim, 1), (guest, 2), (f
 def pindah(m, T):
     t = T - 23.62
     for j, (spec, w) in enumerate(BARIS):
-        turis_jalan(m, t + 0.13 * j, spec, V(-44.0 - 1.75 * j, base + 0.24, 94.6 - 0.75 * (j % 2)), pi / 2, f"rombongan{j}", w, 3.9, 0.92, turn=-0.55 * (j % 3 == 0), nod=0.03)
+        turis_jalan(m, t + 0.13 * j, spec, V(-44.0 - 1.75 * j, base + 0.24, 94.6 - 0.75 * (j % 2)), pi / 2, f"rombongan{j}", w, 3.9, 0.92, turn=-(0.80, 0.45, 0.95, 0.60)[j % 4], nod=0.03)
     # Penembak dan wali desa... tidak: hanya papan desa yang ditinggalkan
     m.air.snow(m.eye, T, 160, 16)
 
@@ -768,7 +772,7 @@ def menabung(m, T):
 def kembali(m, T):
     t = T - 61.95
     for j, (spec, w) in enumerate(BARIS):
-        turis_jalan(m, t + 0.13 * j, spec, V(-37.4 + 1.75 * j, base + 0.24, 94.6 - 0.75 * (j % 2)), -pi / 2, f"pulang{j}", w, 3.9, 0.92, turn=0.55 * (j % 3 == 1), wave=0.0)
+        turis_jalan(m, t + 0.13 * j, spec, V(-37.4 + 1.75 * j, base + 0.24, 94.6 - 0.75 * (j % 2)), -pi / 2, f"pulang{j}", w, 3.9, 0.92, turn=(0.60, 0.95, 0.45, 0.80)[j % 4], wave=0.0)
     m.air.snow(m.eye, T, 160, 16)
 
 
@@ -776,7 +780,7 @@ def tali(m, T):
     boom = 65.20
     senyum = ease(66.1, 66.4, T)
     P = V(1.30, 0, 1.05)
-    penembak(m, T, boom, P, 0.80, turn=0.12 * ease(65.6, 66.0, T), spec=mayor, id="mayor", nod=0.03,
+    penembak(m, T, boom, P, 0.80, turn=0.12 * ease(65.6, 66.0, T), spec=mayor, id="mayor", nod=0.03, genggam=((-0.55, 1.36, 0.62), (-0.34, 1.72, 0.98)),
              ekspresi="squint" if boom - 0.04 < T < boom + 0.35 else "blink" if 66.45 < T < 66.57 or 67.75 < T < 67.87 else "neutral")
     # penembak lama beristirahat sambil minum
     q = MENARA + V(-1.15, 0, 0.75)
