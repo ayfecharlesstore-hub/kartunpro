@@ -49,7 +49,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         if(k==84)c=mix(vec3(.60,.41,.20),vec3(.93,.72,.40),.5+.35*sin(P.y*31.+4.*sin(P.x*7.+P.z*5.))+.4*(a-.5));
         if(k==85)c=vec3(.13,.11,.20);
         if(k==86||k==92||k==98){
-            vec2 q=vec2(P.x+.6*P.z,P.y);
+            vec2 q=vec2(atan(n.x,n.z)*.6121,P.y);   // melingkari badan: 10 kotak penuh, motif tidak melar
             c=vec3(.13,.40,.42);
             if(abs(fract(q.x*2.6)-.5)<.13)c=vec3(.08,.22,.31);
             if(abs(fract(q.y*2.6)-.5)<.13)c*=.62;
