@@ -15,7 +15,7 @@ from engine.camera import Shot  # noqa: E402
 from engine.core import V, align, ease, eye3, lerp, normals, roll, rot, roundmesh, tilt, triangles, unit, up  # noqa: E402
 from engine.lighting import SUNS  # noqa: E402
 from engine.scene import Scene  # noqa: E402
-from hewan import BINTANG, BULAN, MERAH, burung_hantu, kawanan_burung, kawanan_tikus, rumah_hantu, tempel, tikus, topi_satpam  # noqa: E402
+from hewan import BINTANG, BULAN, MERAH, TANGAN, WAJAH, bulat, burung_hantu, kawanan_burung, kawanan_tikus, rumah_hantu, tempel, tikus, topi_satpam  # noqa: E402
 from scipy.interpolate import PchipInterpolator  # noqa: E402
 
 desa.TEKS = "KAMPUNG     SEBELAH"
@@ -103,9 +103,9 @@ def bidik(nama, kunci, cahaya, pusat, lebar=16, sd=0.24, fast=()):
 P, G = PANCANG, GERBANG
 SHOT = kejar()
 SHOTS = [
-    bidik("naik", [(0.0, P + V(1.5, 2.1, -8.9), P + V(2.0, 3.35, -1), 47), (1.3, P + V(1.3, 3.2, -8.8), P + V(1.75, 4.2, -1), 47),
-                   (2.7, P + V(0.9, 4.6, -8.6), P + V(1.10, 5.1, -1), 46), (5.10, P + V(0.6, 5.1, -7.7), P + V(0.95, 5.10, -1), 45)], "dusk", P + V(0, 0, 0)),
-    bidik("hilang", [(5.10, (22.6, 3.3, 22.6), (22.0, 0.75, 29.6), 48), (6.9, (22.3, 2.5, 25.0), (22.0, 0.45, 30.6), 46), (8.0, (22.15, 1.7, 26.6), (22.0, 0.5, 31.0), 42)],
+    bidik("naik", [(0.0, P + V(1.5, 2.1, -9.3), P + V(1.85, 3.62, -1), 48), (1.3, P + V(1.3, 3.2, -9.3), P + V(1.65, 4.72, -1), 48),
+                   (2.7, P + V(0.9, 4.6, -8.9), P + V(1.12, 5.3, -1), 47), (5.10, P + V(0.6, 5.1, -7.7), P + V(0.95, 5.10, -1), 45)], "dusk", P + V(0, 0, 0)),
+    bidik("hilang", [(5.10, (22.6, 3.3, 22.2), (22.0, 1.55, 30.6), 50), (6.9, (22.3, 2.45, 25.0), (22.0, 1.05, 31.0), 48), (8.0, (22.15, 1.65, 26.6), (22.0, 0.72, 31.0), 45)],
           "bulan", (22, 0, 31)),
     bidik("lurah", [(8.0, (0.30, 2.75, -8.2), (-0.12, 2.70, 0.3), 45), (10.95, (0.0, 2.85, -7.2), (-0.17, 2.80, 0.3), 45)], "dusk", (0, 0, 2)),
     bidik("sst", [(10.95, (-0.40, 2.75, -4.9), (0.36, 3.00, 0.3), 47), (13.75, (-0.50, 2.85, -4.2), (0.26, 3.12, 0.3), 47)], "dusk", (0, 0, 2)),
@@ -117,10 +117,10 @@ SHOTS = [
     bidik("keluar", [(19.95, (0.95, 1.15, -14.4), (0.0, 0.62, -10.2), 46), (21.7, (0.75, 1.0, -16.6), (0.0, 0.50, -13.0), 46), (22.6, (0.6, 0.95, -17.0), (0.05, 0.42, -13.9), 45)],
           "bulan", (0, 0, -13)),
     SHOT,
-    bidik("intip", [(37.6, (-0.9, 5.80, -0.9), (0.90, 5.15, 7.0), 46), (39.05, (-0.6, 5.75, 0.1), (0.95, 5.15, 7.0), 46)], "bulan", (0, 0, 7)),
+    bidik("intip", [(37.6, (-0.9, 5.80, -0.9), (1.00, 5.15, 7.0), 47), (39.05, (-0.6, 5.75, -0.1), (1.05, 5.15, 7.0), 47)], "bulan", (0, 0, 7)),
     bidik("satpam", [(39.05, (1.3, 7.2, 1.9), (0.0, 7.10, 8.0), 44), (43.3, (0.5, 7.4, 2.9), (0.0, 7.10, 8.0), 43)], "bulan", (0, 0, 7)),
-    bidik("telinga", [(43.3, (1.9, 7.95, 4.9), (-0.25, 7.90, 8.0), 42), (45.05, (1.35, 8.0, 4.6), (-0.25, 7.95, 8.0), 41)], "bulan", (0, 0, 7)),
-    bidik("sayap", [(45.05, (2.9, 4.0, -4.6), (0.3, 5.2, 5.6), 52), (45.9, (2.9, 3.6, -7.4), (0.1, 3.3, 0.6), 54), (46.8, (2.6, 3.3, -11.6), (0.1, 3.5, -5.2), 54)], "bulan", (0, 0, 0), 20, 0.24, ((45.05, 46.8),)),
+    bidik("telinga", [(43.3, (1.9, 7.95, 4.9), (-0.30, 7.90, 8.0), 46), (45.05, (1.35, 8.0, 4.5), (-0.22, 7.95, 8.0), 45)], "bulan", (0, 0, 7)),
+    bidik("sayap", [(45.05, (2.9, 4.0, -4.6), (0.3, 4.8, 5.6), 52), (45.9, (2.9, 3.6, -7.4), (0.1, 2.75, 0.6), 54), (46.8, (2.6, 3.3, -11.6), (0.1, 3.0, -5.2), 54)], "bulan", (0, 0, 0), 20, 0.24, ((45.05, 46.8),)),
     bidik("usir", [(46.8, (0.9, 1.45, -65.4), (0.05, 0.95, -71.6), 46), (48.78, (0.5, 1.35, -66.4), (0.0, 0.85, -71.6), 45)], "bulan", (0, 0, -72)),
     bidik("topi", [(48.78, (1.4, 1.8, -64.6), (0.0, 1.12, -72.4), 49), (49.7, (0.9, 1.6, -65.8), (0.0, 0.92, -72.0), 47), (51.0, (0.4, 1.25, -67.6), (0.0, 0.80, -71.6), 43)], "bulan", (0, 0, -72)),
     bidik("musim", [(51.0, (0.6, 2.3, -60.6), (0.0, 2.9, -74.0), 50), (53.6, (0.1, 2.9, -64.4), (0.0, 3.1, -77.0), 50)], "noon", (0, 0, -74), 20),
@@ -174,11 +174,11 @@ def dunia(m):
     q = np.stack((X, tanah(X, Z), Z), 2)
     m.add(q, 20, n=-normals(q, False))
     rng = np.random.default_rng(31)
-    for iz in range(-7, 6):
+    for iz in range(-7, 8):
         for ix in range(-5, 6):
             cx, cz = ix * desa.PETAK_X, (iz + 0.5) * desa.PETAK_Z
             tepi = abs(cx) + max(0, cz - 12)
-            if tepi > 46 or (ix, iz) == (2, 3):
+            if (tepi > 46 and not (0 < ix < 5 and 2 < iz < 7)) or (ix, iz) == (2, 3) or iz > 5 and not 0 < ix < 5:
                 continue
             tengah = ix == 0
             panen = tengah and cz < -29
@@ -365,7 +365,7 @@ def pelari(m, t):
 def tangga(m, a, b, lebar=0.42, sisi=None):
     """Tangga bambu dari a ke b."""
     d = unit(b - a)
-    w = unit(np.cross(d, up)) if sisi is None else unit(sisi)
+    w = unit(np.cross(d, up)) if sisi is None else unit(sisi - d * (sisi @ d))
     for q in (-1, 1):
         for r, k in ((0.075, 3), (0.052, BAMBU)):
             m.rod(a + w * lebar * q - d * 0.1, b + w * lebar * q + d * 0.25, r, k, 0, 8)
@@ -415,7 +415,7 @@ def ledakan(m, o, a, s=1.0):
     """a = umur ledakan dalam detik."""
     if not 0 <= a < 2.4:
         return
-    m.uniforms["flash"] = 2.4 * np.exp(-9 * a)
+    m.uniforms["flash"] = 2.4 * np.exp(-10 * a) * 0.65
     m.uniforms["burst"] = tuple(o + up * 0.8)
     r = np.random.default_rng(77)
     if a < 0.22:
@@ -427,17 +427,23 @@ def ledakan(m, o, a, s=1.0):
     p = o + up * 0.7 + v * (1 - np.exp(-1.7 * a)) / 1.7 + V(0, -2.4, 0) * a * a
     for j in np.flatnonzero(p[:, 1] > 0.33):
         m.box(p[j], (0.13, 0.02, 0.09), MERAH if j % 4 else 48, 0, rot(7 * a + j) @ tilt(9 * a + 2 * j))
-    m.air.smoke(o + up * (0.2 + 0.7 * a), 3 * a, 1.5 * s * ease(0, 0.3, a))
+    for j in range(11):                                     # kepulan asap kartun
+        w = a - 0.10 - 0.035 * j
+        if 0 < w < 1.15:
+            d = V(1.15 * sin(2.4 * j), 0.35 + 0.17 * j, 0.7 * cos(2.4 * j))
+            besar = s * (0.62 - 0.02 * j) * ease(0, 0.16, w) * (1 - ease(0.45, 1.15, w))
+            if besar > 0.02:
+                bulat(m, o + up * (0.4 + 0.8 * w) + d * s * (0.55 + 0.75 * (1 - np.exp(-4 * w))), besar * V(1, 1, 1), WAJAH, garis=0.035 * min(1, 3 * besar), n=17, b=11)
 
 
 def telapak(m, p, besar=0.13):
-    m.ball(p, (besar * 1.5, besar * 0.55, besar * 1.5), 13, n=13, m=9)
+    bulat(m, p, V(besar * 1.35, besar * 0.42, besar * 1.35), TANGAN, garis=0.012)
 
 
 def mata_di_lubang(m, kotak, yaw, buka, toleh=0.0):
     if buka > 0.08:
         R = rot(yaw)
-        burung_hantu(m, kotak + R @ V(0, -0.15, -0.17), R, 0.98, terbang=1.0, mata_saja=True, kelopak=1 - min(1, buka), toleh=toleh)
+        burung_hantu(m, kotak + R @ V(0, -0.15, -0.17), R, 0.98, terbang=1.0, mata_saja=True, kelopak=1 - min(1, buka), lirik=toleh)
 
 
 def rumah_tiang(m):
@@ -453,7 +459,7 @@ def naik(m, T):
     Q = PANCANG
     kaki, puncak = Q + V(2.25, 0.0, -1.32), Q + V(0.86, 5.75, -1.32)
     d = unit(puncak - kaki)
-    tangga(m, kaki, puncak, sisi=V(0, 0, 1))
+    tangga(m, kaki, puncak, sisi=V(0.80, 0, 0.60))
     y = jalur([(-0.5, 0.35), (0.0, 0.62), (2.45, 2.55), (2.8, 2.62), (6, 2.62)])(T)[0]
     n = y / 0.40                                            # satu anak tangga per setengah siklus
     anak = lambda j: kaki + d * (0.46 * j)
@@ -461,12 +467,12 @@ def naik(m, T):
     def pijak(q, sisi):
         k = np.floor((q - sisi) / 2) * 2 + sisi
         u = ease(0.35, 1.0, (q - k) / 2)
-        return lerp(anak(k), anak(k + 2), u) + V(0.16, 0, 0) * sin(pi * u)
+        return lerp(anak(k), anak(k + 2), u) + V(0.14, 0, -0.05) * sin(pi * u)
 
     q = y / (0.46 * d[1])
     tengah = kaki + d * (y / d[1])
-    o = tengah + V(0.38, 0, 0)
-    feet = [(pijak(q, j) + V(0.20, 0.02, 0.17 * (1 if j else -1)), None) for j in (0, 1)]
+    o = tengah + V(0.36, 0, -0.10)
+    feet = [(pijak(q, j) + V(0.02, 0.05, 0.13 * (1 if j else -1) - 0.08), None) for j in (0, 1)]
     yaw = -pi / 2 - 0.42
     pasang = ease(2.50, 2.95, T)                            # rumah pindah dari kepala ke tiang
     intip = ease(3.75, 4.10, T) * (1 - ease(4.42, 4.62, T))
@@ -477,7 +483,8 @@ def naik(m, T):
     m.rod(Q, Q + up * 4.62, 0.13, BAMBU, 0, 12)
     m.rod(Q, Q + up * 4.62, 0.165, 3, 0, 12)
     rumah_hantu(m, kotak, pi, 1.0, 0)
-    kiri = lerp(kotak + V(0.55, -0.88, -0.75), Q + V(0.90, 5.0, -0.95), ease(3.0, 3.3, T))
+    lepas = ease(2.50, 2.86, T)
+    kiri = lerp(kepala + V(0.98, 0.72, -0.10), Q + V(0.90, 4.95, -1.05), lepas) + V(0.45, 0, -0.45) * sin(pi * lepas)
     raih = pijak(q + 6.2, 1) if T < 2.5 else None
     kanan = lerp(anak(np.floor(n) + 6) + V(0.05, 0.05, 0.30), kotak + V(0.75, -0.6, 0.55), ease(2.45, 2.6, T))
     kanan = lerp(raih + V(0.05, 0.05, 0.30), kanan, ease(2.40, 2.5, T)) if raih is not None else kanan
@@ -486,9 +493,9 @@ def naik(m, T):
     k, H = pose_karta(m, T, o, yaw, feet, [kiri + up * ketuk, kanan], -0.25 * intip - 0.85 * tatap - 0.25 * ease(3, 3.3, T) * (1 - intip) * (1 - tatap),
                       0.05 * intip - 0.10 * tatap, 0.10 * intip, "surprised" if kaget else "blink" if 1.40 < T < 1.52 else "smile", 0.02 * abs(sin(q * pi)))
     buka = (1 - ease(0.55, 0.66, T)) * (1 - 0.9 * (abs(T - 0.30) < 0.05)) + ease(4.40, 4.50, T) * (1 - 0.95 * (abs(T - 4.85) < 0.05))
-    mata_di_lubang(m, kotak, pi, buka, -0.25 * ease(4.6, 4.8, T))
+    mata_di_lubang(m, kotak, pi, buka, -0.9 * ease(4.55, 4.65, T))
     # tetangga memegangi tangga
-    w = Q + V(0.85, 0.0, -1.75)
+    w = Q + V(0.55, 0.0, -1.55)
     orang_umum(m, T + 2, warga1, w, pi / 2 + 0.35, "ikat", desa.SARUNG, tangan=[(-0.35, 1.7, 0.62), (0.35, 1.95, 0.60)], turn=-0.15, nod=-0.35)
 
 
@@ -514,6 +521,7 @@ def petak():
     habis = 5.35 + (c[:, 2] - PETAK_MALAM[1] + 3.6) / 7.2 * 1.25 + r.uniform(-0.12, 0.12, len(c)) + 0.10 * np.abs(c[:, 0] - PETAK_MALAM[0]) / 4.5
     akhir = np.argmin(np.hypot(c[:, 0] - PETAK_MALAM[0], c[:, 2] - 30.6))
     habis[akhir] = 7.42
+    b[akhir, :, [0, 2]] = c[akhir, [0, 2]][:, None] + 0.45 * (b[akhir][:, [0, 2]].T - c[akhir, [0, 2]][:, None])
     return c, a, b, habis
 
 
@@ -551,7 +559,7 @@ def lurah_adegan(m, T):
     yaw = pi + 0.42 - (0.30 if ssst else 0.0)
     A = rot(yaw)
     kepala = o + V(0, 2.86, 0) + A @ V(0, 0, 0.08)
-    bibir = kepala + A @ V(0.10, -0.52, 0.62)
+    bibir = kepala + A @ V(0.07, -0.60, 0.60)
     kanan = lerp(o + A @ V(0.62, 1.40, 0.28), bibir, jari)
     kiri = o + A @ V(-0.62, 1.40, 0.25)
     from engine.characters import pose
@@ -560,10 +568,10 @@ def lurah_adegan(m, T):
     busana(m, o, yaw, k, H, "tua", desa.SARUNG3)
     if jari > 0.05:                                                       # telunjuk
         pangkal = kanan + H @ V(0, 0.05, 0.03)
-        ujung = kanan + H @ V(-0.02, 0.34, 0.02)
-        m.rod(pangkal, ujung, 0.075 * jari, 3, 0, 10)
-        m.rod(pangkal, ujung, 0.055 * jari, 14, 0, 10)
-        m.ball(ujung, 0.056 * jari, 14, n=11, m=8)
+        ujung = kanan + H @ V(-0.03, 0.27, 0.0)
+        m.rod(pangkal, ujung, 0.062 * jari, 3, 0, 10)
+        m.rod(pangkal, ujung, 0.043 * jari, TANGAN, 0, 10)
+        m.ball(ujung, 0.044 * jari, TANGAN, n=11, m=8)
     # Bu Lurah masuk dari kanan layar
     akhir = V(-1.15, 0.3, 0.45)
     tunjuk = ease(9.55, 9.85, T) * (1 - ease(10.75, 11.1, T))
@@ -620,7 +628,7 @@ def sumbu(m, T):
     for a, b in zip(q, q[1:]):
         m.rod(a, b, 0.050, 3, 0, 6)
         m.rod(a, b, 0.032, KARUNG, 0, 6)
-    api(m, p, T)
+    api(m, p, T, 0.72)
     takut(m, T)
 
 
@@ -668,19 +676,19 @@ def keluar(m, T):
 
 # ------------------------------------------------------------ 37,6-46,8 burung hantu si satpam
 def intip(m, T):
-    a, b = V(2.55, 0.0, 6.55), V(1.22, 5.6, 6.85)
-    tangga(m, a, b, sisi=V(0, 0, 1))
+    a, b = V(2.60, 0.0, 7.35), V(1.24, 5.7, 7.45)
+    tangga(m, a, b, sisi=V(0.70, 0, 0.72))
     kaget = ease(38.20, 38.36, T)
-    o = V(2.02, 2.62, 6.62) + V(0.16, 0.05, -0.10) * kaget
+    o = V(1.90, 2.62, 6.72) + V(0.16, 0.05, -0.10) * kaget
     yaw = -pi / 2 - 0.22
     d = unit(b - a)
-    feet = [(a + d * (0.46 * j) + V(0.16, 0.03, 0.16 * e), None) for j, e in ((6, -1), (6, 1))]
+    feet = [(a + d * (0.46 * j) + V(0.02, 0.05, -0.18 + 0.12 * e), None) for j, e in ((6, -1), (6, 1))]
     A = rot(yaw)
     from engine.characters import pose
     k, H = pose(m, T, lurah, o, yaw=yaw, feet=feet, hands=[o + A @ V(-0.42, 1.95 + 0.4 * kaget, 0.62), a + d * 5.1 + V(0.0, 0.0, -0.05)], lean=0.20 * (1 - kaget) - 0.05 * kaget, nod=0.02, turn=-0.05 + 0.12 * sin(5 * T) * (1 - kaget),
                 bob=0.012 * sin(45 * T) * kaget, expression="surprised" if T > 38.24 else "neutral")
     busana(m, o, yaw, k, H, "sanggul", desa.SARUNG)
-    mata_di_lubang(m, ROOMS, pi, ease(37.98, 38.12, T) * (1 - 0.95 * (abs(T - 38.75) < 0.05)), 0.30)
+    mata_di_lubang(m, ROOMS, pi, ease(37.98, 38.12, T) * (1 - 0.95 * (abs(T - 38.75) < 0.05)), -0.9)
 
 
 ATAP_Y = ROOMS + V(0, 2.08, 0)
@@ -719,19 +727,19 @@ def telinga(m, T):
     toleh = 0.35 * ease(43.45, 43.8, T) - 0.15 * ease(44.15, 44.45, T)
     h, H = burung_hantu(m, o, rot(pi), 1.0, toleh=toleh, miring=miring, kelopak=0.25 * ease(44.15, 44.4, T))
     topi_satpam(m, h, H, 1.0)
-    asal = h + V(-2.9, -1.9, -1.4)                            # suara kecil dari sawah menuju telinga
-    arah = unit(h - asal)
-    x = unit(np.cross(arah, up))
-    y = np.cross(x, arah)
-    for j in range(6):
-        u = (1.05 * T + j / 6) % 1.0
-        c, r = lerp(asal, h - arah * 0.50, u), lerp(0.62, 0.16, u)
-        w = 0.024 * sin(pi * min(1, 1.08 * u)) * ease(43.4, 43.6, T)
-        if w < 0.003:
+    tujuan = ATAP_Y + V(-0.42, 0.62, -0.25)                   # suara kecil dari sawah menuju telinga
+    asal = tujuan + V(-1.55, -0.75, -0.35)
+    arah = unit(tujuan - asal)
+    y = unit(np.cross(arah, unit(m.eye - tujuan)))
+    for j in range(5):
+        u = (1.15 * T + j / 5) % 1.0
+        c, r = lerp(asal, tujuan, u), lerp(0.58, 0.20, u)
+        w = 0.034 * sin(pi * u) * ease(43.4, 43.6, T)
+        if w < 0.004:
             continue
-        a = np.linspace(-0.95, 0.95, 13)
-        q = [c + r * (x * cos(b + pi / 2 + 0.6) + y * sin(b + pi / 2 + 0.6)) for b in a]
+        q = [c + r * (arah * (cos(b) - 1) + y * sin(b)) for b in np.linspace(-0.95, 0.95, 13)]
         for p1, p2 in zip(q, q[1:]):
+            m.rod(p1, p2, w + 0.014, 3, 0, 6)
             m.rod(p1, p2, w, 102, 0, 6)
 
 
@@ -839,7 +847,7 @@ def sewa(m, T):
     B = rot(0.32)
     o = SEWA_KOTAK + rot(0.10) @ V(0, -0.02, 0.98)
     bungkuk = ambil * (1 - ease(56.0, 56.4, T))
-    h, H = burung_hantu(m, o, B @ tilt(0.22 * bungkuk), 0.92, toleh=0.30 + 0.10 * sin(1.5 * T), miring=0.12 * sin(1.1 * T), buka=0.0, kelopak=1.0 if 54.45 < T < 54.57 or 57.0 < T < 57.12 else 0.0)
+    h, H = burung_hantu(m, o, B @ tilt(0.22 * bungkuk), 0.92, toleh=0.30 + 0.10 * sin(1.5 * T), miring=0.12 * sin(1.1 * T), buka=0.0, ekor=False, kelopak=1.0 if 54.45 < T < 54.57 or 57.0 < T < 57.12 else 0.0)
     topi_satpam(m, h, H, 0.92)
     # Bu Lurah
     akhir = V(1.25, 0.3, -72.9)
@@ -861,11 +869,13 @@ def sewa(m, T):
         sapu(m, akhir + A @ V(0.62, 1.75, 0.42), V(0.10, -1, 0.05))
         telapak(m, kiri + up * 0.02, 0.15 * tagih + 0.001)
     if T > 55.05:                                            # bayaran: satu ekor tikus
-        paruh = h + H @ V(0, -0.30, 0.42)
+        paruh = h + H @ V(0, -0.13, 0.40)
         di_tangan = telapak_ + V(0, 0.08, 0)
-        p = lerp(paruh + V(0, -0.38, 0), di_tangan, jatuh**2 if jatuh < 1 else 1.0)
+        p = lerp(paruh + V(0, -0.62, 0.06), di_tangan, jatuh**2 if jatuh < 1 else 1.0)
         s = 0.52 * ease(55.05, 55.25, T)
         halo = ease(56.6, 56.85, T)
+        if jatuh <= 0:
+            m.rod(paruh, p + V(0, 0.36 * s / 0.52, 0), 0.018, 104, 0, 7)
         tikus(m, p, 0.25, max(s, 0.01), 0.8 * T, 0.0, 1 - ease(56.5, 56.8, T), 0.35 * sin(4 * T) * (1 - halo) * ease(55.9, 56.1, T), 0.0)
 
 
@@ -880,7 +890,7 @@ def kejar_adegan(m, T):
 
 ISI = dict(naik=naik, hilang=hilang, lurah=lurah_adegan, sst=lurah_adegan, tertawa=tertawa, sumbu=sumbu, dar=dar, keluar=keluar, kejar=kejar_adegan, intip=intip, satpam=satpam, telinga=telinga, sayap=sayap,
            usir=usir, topi=topi, musim=musim, sewa=sewa)
-BULAN_DI = dict(kejar=(-0.03, 0.27, -0.96), satpam=(-0.16, 0.20, 0.97), telinga=(-0.62, 0.22, 0.75), sayap=(-0.30, 0.42, 0.86), hilang=(-0.13, 0.12, 0.99), keluar=(-0.17, 0.22, 0.96))
+BULAN_DI = dict(kejar=(-0.03, 0.27, -0.96), satpam=(-0.16, 0.20, 0.97), telinga=(-0.62, 0.22, 0.75), sayap=(-0.30, 0.31, 0.86), hilang=(-0.13, 0.12, 0.99), keluar=(-0.17, 0.22, 0.96))
 
 
 def animate(m, T):

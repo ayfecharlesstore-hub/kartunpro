@@ -6,7 +6,7 @@ import numpy as np
 from desa import BAMBU, HITAM, raw
 from engine.core import V, align, ease, eye3, lerp, normals, roll, rot, roundmesh, tilt, triangles, unit, up
 
-BULU, WAJAH, MATA, TIKUS, TELINGA, BULAN, API, BINTANG, PARUH, BULU2, BIRU, MERAH = range(100, 112)
+BULU, WAJAH, MATA, TIKUS, TELINGA, BULAN, API, BINTANG, PARUH, BULU2, BIRU, MERAH, TANGAN = range(100, 113)
 
 
 def bulat(m, c, r, k, Q=eye3, garis=0.03, n=21, b=13, rapikan=None):
@@ -23,7 +23,7 @@ def bulat(m, c, r, k, Q=eye3, garis=0.03, n=21, b=13, rapikan=None):
         m.add(p + garis * N, 3, n=N)
 
 
-def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=0.0, toleh=0.0, cakar=0.0, mangap=0.0, mata_saja=False, miring=0.0):
+def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=0.0, toleh=0.0, cakar=0.0, mangap=0.0, mata_saja=False, miring=0.0, lirik=0.0, ekor=True):
     """o = titik dada, R = arah hadap (+z). terbang 0 tegak .. 1 badan mendatar; buka = rentang sayap; kelopak 1 = terpejam."""
     T = R @ tilt(1.25 * terbang)                 # sumbu badan
     G = 0.026 * s
@@ -39,7 +39,8 @@ def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=
     if not mata_saja:
         bulat(m, B(0, 0, 0), s * V(0.42, 0.62, 0.38), BULU, T, G, 41, 27, badan)
         bulat(m, B(0, -0.04, 0.10), s * V(0.33, 0.50, 0.31), WAJAH, T, 0, 41, 27)
-        bulat(m, B(0, -0.78, -0.10), s * V(0.22 + 0.10 * buka, 0.30, 0.05), BULU, T, G, 15, 9)      # ekor
+        if ekor:
+            bulat(m, B(0, -0.78, -0.10), s * V(0.22 + 0.10 * buka, 0.30, 0.05), BULU, T, G, 15, 9)      # ekor
     # kepala selalu menghadap ke depan
     H = R @ rot(toleh) @ roll(miring) @ tilt(0.18 * terbang)
     h = B(0, 0.62, 0.05)
@@ -59,8 +60,8 @@ def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=
         bulat(m, K(0.160 * d, 0.055, 0.345), s * V(0.128, 0.128 * t, 0.065), 3, H, 0, 17, 11)
         if kelopak < 0.9:
             bulat(m, K(0.160 * d, 0.055, 0.372), s * V(0.104, 0.104 * t, 0.055), MATA, H, 0, 17, 11)
-            bulat(m, K(0.150 * d, 0.050, 0.405), s * V(0.060, 0.064 * t, 0.038), HITAM, H, 0, 13, 9)
-            bulat(m, K(0.128 * d + 0.012, 0.085, 0.438), s * V(0.019, 0.021 * t, 0.012), 89, H, 0, 9, 7)
+            bulat(m, K(0.150 * d + 0.045 * lirik, 0.050, 0.405), s * V(0.060, 0.064 * t, 0.038), HITAM, H, 0, 13, 9)
+            bulat(m, K(0.128 * d + 0.012 + 0.045 * lirik, 0.085, 0.438), s * V(0.019, 0.021 * t, 0.012), 89, H, 0, 9, 7)
     if mata_saja:
         return h, H
     bulat(m, K(0, -0.055 - 0.02 * mangap, 0.40), s * V(0.044, 0.088, 0.055), PARUH, H @ tilt(0.25), 0.012 * s, 11, 9)

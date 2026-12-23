@@ -23,7 +23,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
         col=g*(.62+.55*smoothstep(-.3,.7,nl))+.06*(a-.5);
     }
     if(k==47||k==44)col*=1.22;
-    if(k>=80&&k<=111){
+    if(k>=80&&k<=112){
         vec3 L=max((col-.067*grit)/ink,vec3(0.));
         vec3 c=vec3(.5);
         if(k<=83){
@@ -57,6 +57,7 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
             c=mix(vec3(.80,.47,.20),vec3(.98,.70,.34),smoothstep(-.4,.9,n.y));
         }
         if(k==109)c=mix(vec3(.46,.25,.14),vec3(.66,.40,.20),smoothstep(-.4,.9,n.y));
+        if(k==112)c=vec3(.30,.13,.12);
         if(k==87)c=vec3(.34,.36,.52);
         if(k==88)c=vec3(.84,.86,.98);
         if(k==110)c=vec3(.11,.17,.42);
@@ -75,5 +76,5 @@ void paint(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit){
     if(k==102)col=vec3(1.9,1.35,.30);            // mata menyala
     if(k==105)col=vec3(16.,14.2,9.5);            // bulan
     if(k==107)col=vec3(13.,13.5,15.);            // bintang
-    if(k==106)col=mix(vec3(3.4,1.1,.15),vec3(4.2,3.2,1.2),n.y*.5+.5);   // api
+    if(k==106)col=mix(vec3(2.6,.62,.06),vec3(3.2,1.9,.42),n.y*.5+.5);   // api
 }
