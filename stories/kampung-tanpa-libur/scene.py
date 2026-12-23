@@ -321,7 +321,7 @@ def busana(m, o, yaw, kepala, H, topi="caping", kain=SARUNG2, turun=0.0):
     """Sarung kotak-kotak dan tutup kepala. turun = seberapa rendah badan saat duduk."""
     R, f = rot(yaw), 1 - turun / 1.5
     dalam, o = 0.94 + 0.86 * turun, o + R @ V(0, 0, 0.20 * turun)
-    bentuk(m, o + up * 0.42 * f, [0.01, 0.475, 0.48, 0.47, 0.46, 0.455, 0.30], np.array([0, 0, 0.12, 0.5, 0.9, 1.13, 1.15]) * f,
+    bentuk(m, o + up * 0.42 * f, [0.01, 0.53, 0.535, 0.525, 0.505, 0.48, 0.30], np.array([0, 0, 0.12, 0.5, 0.9, 1.13, 1.15]) * f,
            kain, R, depth=dalam, garis=0.028)
     bentuk(m, o + up * (1.5 - turun), [0.40, 0.48, 0.488, 0.475, 0.36], [0, 0.015, 0.09, 0.16, 0.18], kain, R, depth=dalam, garis=0.024)
     if topi == "peci":
@@ -613,7 +613,7 @@ def a_subur(m, T):
         orang_umum(m, T + i, spec, q, 0.2 - 0.1 * dx, topi, tangan=[(-0.5, 1.6 + 0.9 * u, 0.6), (0.5, 1.7 + 0.3 * u, 0.6)], lean=0.1 * (1 - u), expression="smile")
         ikat_padi(m, q + V(-0.5, 1.35 + 0.9 * u, 0.7), 0.9)
     # pancuran bambu mengalir ke petak depan
-    a, b = V(x - 2.9, 1.75, 1.6), V(x - 1.75, 1.5, 2.2)
+    a, b = V(x - 2.2, 1.75, 1.6), V(x - 1.05, 1.5, 2.2)
     m.rod(a, b, 0.17, BAMBU, 0, 14)
     m.rod(a + V(0.35, -2, 0.1), a + V(0.35, 0.0, 0.1), 0.08, BAMBU, 0, 8)
     v = unit(V(1.15, 0, 0.6))
