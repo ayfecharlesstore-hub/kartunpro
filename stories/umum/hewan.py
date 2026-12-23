@@ -50,8 +50,8 @@ def burung_hantu(m, o, R=eye3, s=1.0, terbang=0.0, kepak=0.0, buka=0.0, kelopak=
     if not mata_saja:
         bulat(m, K(0, 0.04, -0.03), s * V(0.44, 0.41, 0.38), BULU, H, G, 25, 15)
         for d in (-1, 1):                            # wajah hati: dua bulatan pipi dan dagu
-            bulat(m, K(0.155 * d, 0.05, 0.225), s * V(0.215, 0.255, 0.15), WAJAH, H @ roll(-0.30 * d), 0.014 * s, 19, 11)
-        bulat(m, K(0, -0.11, 0.235), s * V(0.19, 0.20, 0.145), WAJAH, H, 0, 17, 9)
+            bulat(m, K(0.155 * d, 0.05, 0.225), s * V(0.215, 0.255, 0.15), WAJAH, H @ roll(-0.30 * d), 0.014 * s, 37, 21)
+        bulat(m, K(0, -0.11, 0.235), s * V(0.19, 0.20, 0.145), WAJAH, H, 0, 33, 19)
     for d in (-1, 1):
         t = max(0.05, 1 - kelopak)
         if mata_saja and kelopak > 0.9:
@@ -167,6 +167,11 @@ def _cetakan():
     return b, nb, triangles(7, 9), k, nk, telinga, np.r_[i8, i8 + 8], mata, np.r_[triangles(6, 9), triangles(6, 9) + 54], biji, np.r_[triangles(5, 8), triangles(5, 8) + 40], ekor, triangles(3, 2)
 
 
+@lru_cache(None)
+def _pusat_telinga():
+    return np.repeat(np.array([[-0.17, 0.66, 0.26], [0.17, 0.66, 0.26]]), 8, 0)
+
+
 def kawanan_tikus(m, p, s, yaw, t, fase, dekat=None):
     """Ratusan tikus: satu cetakan, masing-masing dengan langkah sendiri. dekat = tikus yang mendapat mata."""
     if not len(p):
@@ -190,6 +195,7 @@ def kawanan_tikus(m, p, s, yaw, t, fase, dekat=None):
     raw(m, put(k), arah(nk), TIKUS, ib)
     raw(m, put(b + 0.032 * nb), arah(nb), 3, ib)
     raw(m, put(k + 0.032 * nk), arah(nk), 3, ib)
+    raw(m, put((te - _pusat_telinga()) * 1.28 + _pusat_telinga() - V(0, 0, 0.022)), arah(np.broadcast_to(V(0, 0.6, -0.6), te.shape)), TIKUS, ite)
     raw(m, put(te), arah(np.broadcast_to(V(0, 0.2, 1), te.shape)), TELINGA, ite)
     raw(m, put(ek), arah(np.broadcast_to(up, ek.shape)), TELINGA, iek)
     if dekat is not None and dekat.any():

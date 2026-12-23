@@ -110,7 +110,12 @@ def lapang(c, tinggi_padi):
     k = lintasan_kamera()
     k = k[k[:, 1] < tinggi_padi + 1.0]
     for p in k[::3]:
-        aman &= np.hypot(x - p[0], z - p[2]) > 1.25
+        aman &= np.hypot(x - p[0], z - p[2]) > 1.5
+    for t in np.arange(27.0, 28.7, 0.1):                       # pandangan bersih saat burung menyambar
+        e, q = SHOT.spline(t - MULAI)[:3][[0, 2]], np.array([0.4, -13.8])
+        d = q - e
+        u = np.clip(((x - e[0]) * d[0] + (z - e[1]) * d[1]) / (d @ d), 0, 0.92)
+        aman &= np.hypot(x - e[0] - u * d[0], z - e[1] - u * d[1]) > 0.75
     return c[aman]
 
 
