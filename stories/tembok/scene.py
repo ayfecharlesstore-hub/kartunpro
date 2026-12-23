@@ -1319,10 +1319,23 @@ def animate(m, T):
 
 
 scene = Scene(
-    length=72.9, fps=30, audio_start=0, music=0.62, shots=SHOTS, world=dunia, animate=animate, cast=(kades, penjaga, ibu, pemilik, tani, warga1, warga2, brim, dew, ren), signs=(desa.TEKS, "KAFE", "15 CM"),
+    length=72.9, fps=30, audio_start=0, shots=SHOTS, world=dunia, animate=animate, cast=(kades, penjaga, ibu, pemilik, tani, warga1, warga2, brim, dew, ren), signs=(desa.TEKS, "KAFE", "15 CM"),
     shader=Path(__file__).with_name("laut.glsl").read_text(encoding="utf-8"),
-    cues=[(0.35, "click"), (0.75, "click"), (1.2, "pass"), (5.6, "ski"), (6.0, "pass"), (7.7, "ski"), (7.9, "rumble"), *[(8.0 + 0.17 * j, "step") for j in range(8)], (10.5, "chime"), (10.5, "chime"), (12.95, "click"), (12.95, "click"), (16.75, "click"), (16.98, "click"), (17.21, "click"),
-          (18.1, "pass"), (19.75, "chime"), (19.75, "chime"), (19.2, "ski"), *[(20.9 + 0.26 * j, "step") for j in range(6)], (24.0, "wind"), (24.0, "wind"), (27.66, "wind"), (27.66, "wind"), (31.15, "rumble"), (31.2, "rumble"), (31.32, "thump"), *[(32.0 + 0.09 * j, "click") for j in range(18)], (33.5, "ski"), (34.3, "ski"),
-          (36.0, "click"), *[(40.2 + 0.16 * j, "click") for j in range(7)], (41.14, "crack"), (41.9, "click"), (42.5, "pass"), (42.66, "thump"), (42.67, "thump"), (42.7, "rumble"), (42.3, "ski"), (43.48, "thump"), (43.1, "ski"), (43.95, "pass"), (44.0, "ski"), (46.62, "pass"), (46.66, "thump"), (48.7, "click"),
-          (49.05, "chime"), (49.05, "chime"), (50.0, "ski"), (50.7, "pass"), (54.3, "click"), (55.5, "pass"), (56.6, "ski"), (58.75, "ski"), (59.0, "wind"), (61.6, "chime"), (61.6, "chime"), (63.3, "click"), (63.5, "click"), (68.95, "click"), (69.93, "thump"), (69.93, "thump"), *[(70.55 + 0.1 * j, "click") for j in range(5)], (71.2, "chime"), (71.2, "chime")],
+    cues=[  # sembilan efek bawaan mesin, dipasang di detik kejadian dan dilapis seperti contoh avalanche
+        (0.35, "click"), (0.55, "thump"), (0.95, "click"), (1.35, "pass"), (2.35, "pass"), (3.0, "chime"),                                    # membangun, kamera naik
+        (3.6, "step"), (4.3, "step"), (5.62, "ski"), (5.75, "pass"), (6.3, "pass"), (7.15, "click"),                                       # laut surut
+        (7.85, "rumble"), (7.95, "ski"), *[(8.0 + 0.17 * j, "step") for j in range(8)], (9.1, "thump"),                                     # ombak, bocah lari
+        (10.45, "pass"), (10.62, "chime"), (12.85, "click"), (13.0, "chime"), (13.9, "click"),                                              # tangan naik, penggaris
+        (14.5, "step"), (14.75, "step"), (15.0, "step"), (15.6, "pass"), (16.72, "click"), (16.92, "click"), (17.12, "click"), (17.3, "click"),
+        (17.9, "pass"), (18.5, "wind"), (18.6, "pass"), (19.3, "ski"), (19.75, "chime"), *[(20.9 + 0.26 * j, "step") for j in range(6)],
+        (22.6, "wind"), (24.0, "wind"), (24.5, "click"), (26.0, "click"), (27.65, "pass"), (27.8, "wind"),                                  # jemuran, bangku kosong
+        (31.15, "crack"), (31.15, "thump"), (31.2, "rumble"), (31.45, "thump"), (31.75, "thump"), *[(32.0 + 0.09 * j, "click") for j in range(18)], (32.3, "pass"), (33.0, "pass"),
+        (33.5, "ski"), (33.7, "pass"), (34.35, "ski"), (35.2, "thump"),                                                                    # laut surut jauh, perahu kandas
+        (35.95, "click"), (36.3, "chime"), (37.0, "wind"), (39.45, "click"), *[(40.2 + 0.16 * j, "click") for j in range(6)], (41.2, "crack"), (41.22, "thump"), (42.0, "click"),
+        (42.4, "pass"), (42.66, "crack"), (42.66, "thump"), (42.8, "thump"), (42.9, "rumble"), (43.0, "ski"), (43.5, "crack"), (43.5, "thump"), (43.65, "thump"), (43.8, "pass"),
+        (44.2, "ski"), (44.9, "pass"), (45.5, "ski"), (46.3, "pass"), (46.62, "thump"), (46.7, "ski"), (47.4, "click"), (48.55, "click"), (48.7, "click"), (49.1, "chime"),
+        (50.4, "ski"), (50.9, "pass"), (54.3, "thump"), (55.45, "pass"), (56.1, "pass"), (56.9, "ski"), (58.2, "rumble"),                    # kolam contoh
+        (58.9, "ski"), (59.4, "thump"), (60.2, "pass"), (61.6, "chime"), (63.2, "click"), (63.4, "click"), (64.2, "wind"),
+        (68.6, "pass"), (68.95, "click"), (69.5, "pass"), (69.93, "thump"), (69.95, "click"), *[(70.55 + 0.1 * j, "click") for j in range(5)], (71.25, "chime"),
+    ],
 )
