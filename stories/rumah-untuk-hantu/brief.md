@@ -25,7 +25,7 @@ Aturan: kamera hanya bergerak jauh bila ada tokoh yang bergerak untuk diikuti. A
 
 ## Status
 - [x] Suara dan waktu per kata
-- [x] Video uji kejar-kejaran (run 51240112604), dua perbaikan sesudahnya belum dirender
+- [x] Video uji kejar-kejaran (run 51240112604)
 - [x] Kode semua adegan, diperiksa tanpa menggambar
-- [ ] Gambar cek semua adegan (menunggu izin render)
-- [ ] Video utuh 720p (menunggu izin render)
+- [x] Gambar cek semua adegan (run 51253846375, 51254455984, 51254679714)
+- [x] Video utuh 720p versi 1 (run 51254912336), 58,6 detik
