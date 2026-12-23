@@ -1,4 +1,5 @@
-"""A Quiet Holiday - cerita bawaan animation-engine, video utuh. Waktu = waktu narasi (T).
+"""A Quiet Holiday - cerita bawaan animation-engine, video utuh, narasi Indonesia.
+Waktu T di setiap adegan memakai jam cerita asli (suara Inggris); PADANAN menerjemahkannya ke waktu kata Indonesia.
 Adegan "flight" dan "freeze" berasal dari contoh repo (longsor.py, tidak diubah). Adegan lain dibuat di dunia yang sama."""
 
 import importlib.util
@@ -98,6 +99,34 @@ SHOTS = [
     bidik("kembali", [(61.95, J(-36.5, 3.5, 103.8), J(-37.0, 2.4, 94), 50), (63.85, J(-42.6, 3.4, 103.2), J(-43.0, 2.4, 94), 50)], "dawn", JEMBATAN, 26),
     bidik("tali", [(63.72, M(2.75, 1.45, 3.2), M(0.70, 1.12, 0.75), 40), (65.15, M(2.65, 1.45, 3.05), M(0.72, 1.18, 0.80), 40), (65.85, M(4.0, 2.55, 6.0), M(0.50, 2.05, 1.1), 48), (68.5, M(3.8, 2.55, 5.6), M(0.50, 2.1, 1.1), 47)], "dawn", M(0, -2, 0), 20),
 ]
+
+
+# ------------------------------------------------------------ jam cerita asli <-> waktu suara Indonesia
+PADANAN = np.array([
+    (-5.0, -5.0), (0.0, 0.0), (0.60, 0.52), (1.35, 1.20), (1.90, 2.02), (3.30, 3.34),                       # meriam, gunung, di atas desanya
+    (4.50, 4.05), (5.10, 4.70), (5.90, 5.75), (6.74, 6.75), (7.54, 7.70), (8.10, 8.40), (8.62, 9.20),       # lembah, dua desa, tiap sisi, turis, satu
+    (9.30, 10.15), (9.90, 11.08), (10.50, 11.55), (11.52, 12.62), (11.78, 13.02), (12.66, 13.90), (13.45, 15.06), (13.94, 15.58), (14.64, 16.36),
+    (15.18, 16.75), (15.90, 17.75), (16.46, 18.47), (17.62, 19.32), (18.26, 20.02), (18.98, 20.75), (19.88, 21.62),                       # Pak Kades, piyama, mengisi
+    (20.94, 22.56), (21.58, 23.15), (22.42, 24.12), (23.14, 24.60), (23.62, 25.08), (24.95, 26.52), (27.86, 28.85), (28.47, 29.54), (29.94, 30.90),
+    (30.66, 31.45), (31.94, 32.60), (32.60, 33.28), (32.96, 33.72), (33.66, 34.40), (34.60, 35.68),                                       # badai, menembak, diam
+    (38.10, 38.55), (41.06, 41.45), (43.30, 43.66),                       # belokan, gunung, turun, hotel, cerobong
+    (43.86, 44.20), (44.94, 45.30), (45.86, 46.10), (46.34, 46.75), (46.95, 47.72), (47.66, 48.36),                                       # lapisan, rapuh
+    (48.42, 49.12), (49.24, 49.98), (49.88, 50.52), (50.62, 51.12), (51.46, 51.88), (52.10, 52.40), (53.14, 53.62), (53.55, 54.10), (54.66, 55.00), (55.60, 55.78),
+    (55.97, 56.18), (57.90, 57.74), (59.30, 59.00), (60.34, 60.62), (61.14, 61.28), (61.94, 61.92),                                       # menabung, pemain ski, rem
+    (62.82, 63.05), (63.72, 63.84), (65.06, 64.94), (65.20, 65.12), (65.62, 65.90), (66.26, 66.86), (66.82, 67.38), (68.40, 69.00), (80.0, 80.6)])
+ke_id = PchipInterpolator(PADANAN[:, 0], PADANAN[:, 1])
+_halus = np.linspace(-5, 80, 85001)
+ke_asli = lambda t: float(np.interp(t, ke_id(_halus), _halus))
+
+
+def pindah_jam(shot):
+    p = lambda t: float(ke_id(t))
+    r = lambda q: tuple((p(a), p(b)) for a, b in q)
+    k = [(p(max(-4.9, x[0])), *x[1:]) for x in shot.keys]
+    return Shot(shot.name, p(shot.start), k, light=shot.light, shadow=shot.shadow, sd={"sungai": 0.30, "pindah": 0.30}.get(shot.name, shot.sd), fast=r(shot.fast), rush=r(shot.rush), rim=shot.rim)
+
+
+SHOTS = [pindah_jam(s) for s in SHOTS]
 
 
 # ------------------------------------------------------------ benda
@@ -758,7 +787,8 @@ ISI = dict(hook=hook, lembah=lembah, menara=menara, sungai=sungai, roti=roti, pi
            lapis=lapis, atap=atap, rem=rem, disapu=disapu, menabung=menabung, kembali=kembali, tali=tali)
 
 
-def animate(m, T):
+def animate(m, t):
+    T = ke_asli(t)
     if m.shot in ("flight", "freeze"):
         m.uniforms["tm"] = T - AWAL
         longsor.animate(m, T - AWAL)
@@ -769,13 +799,13 @@ def animate(m, T):
 
 
 scene = Scene(
-    length=68.4, fps=30, audio_start=0, shots=SHOTS, world=dunia, animate=animate, cast=(rider, guest, fur, gunner, mayor, owner, waiter, baker, driver),
-    signs=longsor.scene.signs, shader=longsor.scene.shader,
-    cues=[(0.60, "crack"), (0.62, "thump"), (0.95, "pass"), (1.32, "thump"), (1.5, "rumble"), (7.2, "step"), (7.5, "step"), (8.15, "chime"),
+    length=69.0, fps=30, audio_start=0, shots=SHOTS, world=dunia, animate=animate, cast=(rider, guest, fur, gunner, mayor, owner, waiter, baker, driver),
+    signs=(longsor.scene.signs[0], "SUNYI", "TOKO ROTI"), shader=longsor.scene.shader,
+    cues=sorted((float(ke_id(a)), c) for a, c in [(0.60, "crack"), (0.62, "thump"), (0.95, "pass"), (1.32, "thump"), (1.5, "rumble"), (7.2, "step"), (7.5, "step"), (8.15, "chime"),
           *[(8.70 + 0.22 * j, "step") for j in range(8)], (11.52, "crack"), (11.54, "thump"), (11.95, "ski"), (12.6, "ski"), (13.62, "thump"), (14.5, "click"),
           *[(14.75 + 0.19 * j, "step") for j in range(7)], (18.3, "click"), (19.02, "thump"), (21.6, "chime"), (23.14, "click"), *[(23.75 + 0.26 * j, "step") for j in range(5)], (24.98, "wind"), (28.8, "pass"),
           (30.0, "wind"), (31.2, "wind"), (31.94, "rumble"), (32.96, "crack"), (32.98, "thump"), (33.7, "wind"),
           *[(a + AWAL, c) for a, c in longsor.scene.cues],
           *[(t0, "thump") for t0, _, _ in LAPIS], (46.90, "crack"), (49.24, "ski"), (49.88, "ski"), (50.62, "click"), (51.9, "pass"), (53.16, "ski"), (53.7, "ski"), (54.30, "thump"), (55.0, "click"),
-          (55.97, "crack"), (55.99, "thump"), (56.5, "ski"), (60.35, "chime"), *[(62.05 + 0.26 * j, "step") for j in range(6)], (65.08, "click"), (65.20, "crack"), (65.22, "thump"), (66.8, "chime")],
+          (55.97, "crack"), (55.99, "thump"), (56.5, "ski"), (60.35, "chime"), *[(62.05 + 0.26 * j, "step") for j in range(6)], (65.08, "click"), (65.20, "crack"), (65.22, "thump"), (66.8, "chime")]),
 )

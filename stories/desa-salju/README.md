@@ -1,5 +1,5 @@
-# A Quiet Holiday (cerita bawaan animation-engine)
+# A Quiet Holiday (cerita bawaan animation-engine), narasi Indonesia
 
-Naskah, suara (`voice.mp3`), dan waktu kata (`words.json`) diambil dari `examples/avalanche` milik nocodehack/animation-engine (Apache 2.0), tanpa diubah.
-`longsor.py` dan `slope.glsl` juga salinan persis dari contoh itu; dipakai untuk adegan 34,6-44,9 detik.
-`scene.py` berisi 21 adegan lain yang dibuat untuk melengkapi cerita, mengikuti `story.md` dan contoh gambar `docs/img/tower.gif`.
+Ceritanya sama dengan `examples/avalanche` milik nocodehack/animation-engine (Apache 2.0, lihat `NOTICE`), diterjemahkan ke bahasa Indonesia (`script.txt`).
+`longsor.py` dan `slope.glsl` adalah salinan persis dari contoh itu, dipakai untuk adegan longsor dan reaksinya.
+`scene.py` berisi 21 adegan lain mengikuti `story.md` dan `docs/img/tower.gif`. Tabel `PADANAN` memindahkan jam cerita asli ke waktu suara Indonesia.
