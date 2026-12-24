@@ -133,6 +133,10 @@ def kisi(benih, x0, x1, z0, z1, dx=1.58, dz=1.78):
 ORANG = 1.28                                                                  # tinggi tahanan dibanding tokoh utama
 
 
+def sifat(benih, p, i):
+    return np.random.default_rng(benih).random((5, len(p)))[:, i]
+
+
 def massa(m, T, z0, z1, laju=1.0, t0=0.0, benih=1, buang=None, lepas=None, dongak=0, jalan=1.0, obor=0.16, x=4.75, api=1):
     """Iring-iringan ramai; mengembalikan letak orang."""
     p, r = kisi(benih, -x, x, z0, z1)
@@ -141,7 +145,7 @@ def massa(m, T, z0, z1, laju=1.0, t0=0.0, benih=1, buang=None, lepas=None, donga
     dekat = np.linalg.norm(p - m.eye * V(1, 0, 1), axis=1) > (2.0 if m.eye[1] < 4.0 else 0)
     i &= dekat
     lp = None if lepas is None else lepas(p[i], r[i])
-    ob = barisan(m, p[i], 0.10 * r[i] + 0.05 * np.sin(1.3 * T + 9 * r[i]), T, benih, jalan, dongak, lp, obor=obor, s=ORANG)
+    ob = barisan(m, p[i], 0.10 * r[i] + 0.05 * np.sin(1.3 * T + 9 * r[i]), T, benih, jalan, dongak, lp, obor=obor, s=ORANG, acak=sifat(benih, p, i))
     if len(ob):
         nyala(m, ob, 0.38, T, benih, warna=api)
     return p[i], r[i]
@@ -156,7 +160,7 @@ def kabut(m, T, z0, z1, n=30, benih=3, lebar=6.0, tebal=0.10):
 def lampion_terbang(m, T, z0, z1, n=26, benih=4, y0=7.0, y1=20.0, lebar=11.0):
     r = np.random.default_rng(benih).random((5, n))
     for j in range(n):
-        c = V((r[0, j] * 2 - 1) * lebar + 0.6 * sin(0.5 * T + 9 * r[3, j]), lerp(y0, y1, r[1, j]) + 0.35 * T * (0.5 + r[4, j]) % 3, lerp(z0, z1, r[2, j]))
+        c = V((r[0, j] * 2 - 1) * lebar + 0.6 * sin(0.5 * T + 9 * r[3, j]), lerp(y0, y1, r[1, j]) + 1.3 * sin(0.27 * T * (0.6 + r[4, j]) + 9 * r[2, j]), lerp(z0, z1, r[2, j]))
         if np.linalg.norm(c - m.eye) > 5:
             lampion(m, c, 0.26 + 0.16 * r[4, j], 0, False)
 
@@ -195,7 +199,7 @@ def hook(m, T):
     o, kaki, f = jejak(T, 9.0, 1.7, s)
     dekat = ease(3.3, 4.2, T)                                                  # cahaya obor menyinari wajah saat kamera mendekat
     suasana(m, T, pusat=o + up * 10 if T < 3.3 else PR + V(-1.6, 3.4, 3.2), cahaya=0.42 * (1 - ease(2.5, 3.3, T)) if T < 3.3 else 0.40 * dekat)
-    massa(m, T, 13, 54, 1.0, buang=lambda x, z: (z < o[2] + 4.5) | ((x > 2.4) & (z > 47.5)))
+    massa(m, T, 13, 54, 1.0, buang=lambda x, z: (z < o[2] + 4.5) | ((x > 2.4) & (z - T > 43.0)))
     kabut(m, T, 14, 50)
     lampion_terbang(m, T, -30, 34)
     bekas(m, T, 9.0, 1.7, s)
@@ -1041,7 +1045,7 @@ def cahaya_naik(m, T, p, t0, benih=0, besar=1.0, tinggi=9.0):
     bara(m, q[i], (besar * (0.055 + 0.05 * r[2]) * np.minimum(1, 4 * u))[i], 3)
 
 
-def topeng_lepas(m, T, p, t0, r, dekat=26.0):
+def topeng_lepas(m, T, p, t0, r, jenis, dekat=26.0):
     """Topeng yang sedang jatuh dan yang tergeletak."""
     for j in np.nonzero(T > t0)[0]:
         t = T - t0[j]
@@ -1049,7 +1053,7 @@ def topeng_lepas(m, T, p, t0, r, dekat=26.0):
         if q[1] < 0.10:
             q[1] = 0.10
         if np.linalg.norm(q - m.eye) < dekat and (t < 0.8 or np.linalg.norm(q - m.eye) < 13):
-            cetak_topeng(j % 5).taruh(m, q, 3 * r[j], ORANG) if q[1] <= 0.10 else taruh_bebas(m, cetak_topeng_tegak(j % 5), q, rot(2 * r[j] * t) @ tilt(3.4 * t), ORANG)
+            cetak_topeng(int(jenis[j])).taruh(m, q, 3 * r[j], ORANG) if q[1] <= 0.10 else taruh_bebas(m, cetak_topeng_tegak(int(jenis[j])), q, rot(2 * r[j] * t) @ tilt(3.4 * t), ORANG)
 
 
 @lru_cache(None)
@@ -1074,9 +1078,9 @@ def jatuh(m, T):
     lp = T > tt + 0.02
     dg = 5
     yaw = 0.25 * rr - 0.15 * pp[:, 0] / 5
-    ob = barisan(m, pp, yaw, T, 12, 0.0, dg, lp, obor=0.13, s=ORANG)
+    ob = barisan(m, pp, yaw, T, 12, 0.0, dg, lp, obor=0.13, s=ORANG, acak=sifat(12, p, ada))
     nyala(m, ob, 0.38, T, 12, warna=1) if len(ob) else None
-    topeng_lepas(m, T, pp, tt, rr)
+    topeng_lepas(m, T, pp, tt, rr, (sifat(12, p, ada)[0] * 5).astype(int))
     cahaya_naik(m, T, p, t0, 3, 1.9)
     cahaya_naik(m, T, p + V(0.5, 0, 0.4), t0 + 0.35, 5, 1.3)
     r2 = np.random.default_rng(8).random((4, 520))                              # butir cahaya tambahan
@@ -1160,9 +1164,9 @@ def balik(m, T):
     d = np.hypot(p[:, 0], p[:, 2] + 14.0)
     depan = (np.abs(p[:, 0]) < 1.2 + 0.24 * (p[:, 2] + 14)) & (p[:, 2] > -13)
     lega = np.hypot(p[:, 0] - m.eye[0], p[:, 2] - m.eye[2]) > (2.0 if m.eye[1] < 3.6 else 0)
-    i = (d > 4.4) & ~depan & ~((np.abs(p[:, 0]) < 3.2) & (p[:, 2] < -14) & (p[:, 2] > -18.2)) & lega & ((p[:, 2] > -13) | (s < 3.2))
+    i = (d > 6.0) & ~depan & ~((np.abs(p[:, 0]) < 3.2) & (p[:, 2] < -14) & (p[:, 2] > -18.2)) & lega
     yaw_ = np.arctan2(-p[i, 0], -14.0 - p[i, 2])
-    barisan(m, p[i], yaw_, T, 14, 0.0, 0, np.ones(i.sum(), bool), s=ORANG)
+    barisan(m, p[i], yaw_, T, 14, 0.0, 0, np.ones(i.sum(), bool), s=ORANG, acak=sifat(14, p, i))
     r2 = np.random.default_rng(18).random((4, 160))
     u = (0.10 * T + r2[3]) % 1
     bara(m, np.stack((-7 + 14 * r2[0], 1 + 14 * u, -34 + 40 * r2[1]), 1), 0.055 * np.sin(pi * u) * (0.6 + r2[2]), 3)
@@ -1193,7 +1197,7 @@ def akhir(m, T):
     p = p + V(0, 0, dz)
     lega = np.linalg.norm(p - m.eye * V(1, 0, 1), axis=1) > 2.2
     i = lega & (np.abs(p[:, 0]) > 2.7) & ((p[:, 0] < 0) | (p[:, 2] > 12.5 + dz))
-    barisan(m, p[i], 0.2 * r[i], T, 21, 1.0, 0, (np.arange(len(p)) % 3 != 0)[i], obor=0.0, s=ORANG)
+    barisan(m, p[i], 0.2 * r[i], T, 21, 1.0, 0, (np.arange(len(p)) % 3 != 0)[i], obor=0.0, s=ORANG, acak=sifat(21, p, i))
     kk = lambda x, z0, sk=1.0: steps(f, lambda j, d: V(x, 0, z0 + dz) + (V(x + 0.17 * d * sk, 0, z0 + (j + 0.5) * 0.55) - V(x, 0, z0 + dz)) / sk)
     lo = abs(sin(pi * f))
     z0 = 9.0

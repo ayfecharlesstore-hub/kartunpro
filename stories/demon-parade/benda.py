@@ -179,9 +179,10 @@ def cetak_pawai(jenis, fase, dongak, lepas, obor, mata=1.0):
     return Cetakan(lambda m: pawai(m, jenis, fase / 4, False, dongak / 10, lepas, 0.0, mata, obor, rambut=fase if lepas else 0))
 
 
-def barisan(m, p, yaw, T, benih=0, jalan=1.0, dongak=0, lepas=None, laju=2.2, obor=0.16, mata=1.0, s=1.0):
+def barisan(m, p, yaw, T, benih=0, jalan=1.0, dongak=0, lepas=None, laju=2.2, obor=0.16, mata=1.0, s=1.0, acak=None):
     """Banyak tahanan sekaligus. lepas = susunan bool: topengnya sudah jatuh. Mengembalikan letak obor."""
-    r = np.random.default_rng(benih).random((5, len(p)))
+    # acak = sifat tetap tiap orang; tanpa ini semua topeng teracak ulang saat jumlah orang berubah
+    r = np.random.default_rng(benih).random((5, len(p))) if acak is None else acak
     j = (r[0] * 5).astype(int)
     f = np.floor(4 * (laju * T + 0.35 * r[1])) % 8 if jalan else np.where(np.arange(len(p)) % 2, 0, 4) * 0
     f = np.broadcast_to(f, len(p)).astype(int)
