@@ -1789,7 +1789,7 @@ CUES_DUEL = [
     *[(DENTANG, k) for k in ("thump", "crack", "chime", "rumble")], (1.56, "click"), (1.64, "ski"), (1.74, "crack"), (1.86, "click"),                    # dentang
     (2.05, "ski"), (2.45, "pass"), (2.75, "wind"), (3.05, "crack"), (3.07, "rumble"), (3.10, "ski"), (3.35, "wind"), *[(round(2.80 + 0.14 * j, 2), "click") for j in range(7)], (3.70, "pass"),
     (3.98, "pass"), *[(TANCAP, k) for k in ("thump", "crack", "rumble")], (4.16, "ski"), *[(round(4.36 + 0.085 * j, 3), "step") for j in range(8)], (4.7, "crack"), (5.04, "pass"), (5.10, "wind"),
-    *[(PUKUL, k) for k in ("thump", "crack", "chime")], (5.50, "chime"), (5.62, "wind"), (TANGKAP, "thump"), (6.08, "click"), (6.35, "crack"), (6.37, "rumble"), (6.55, "wind"), (6.75, "rumble"), (6.95, "ski"), (7.15, "wind"),
+    *[(PUKUL, k) for k in ("thump", "crack", "chime")], (5.50, "chime"), (5.62, "wind"), (TANGKAP, "thump"), (6.08, "click"), (6.35, "crack"), (6.37, "rumble"), (6.55, "wind"), (6.75, "rumble"), (6.50, "thump"), (6.80, "thump"), (6.82, "rumble"), (6.95, "ski"), (7.06, "thump"), (7.08, "crack"), (7.10, "rumble"), (7.15, "wind"), (7.26, "thump"),
 ]
 
 
