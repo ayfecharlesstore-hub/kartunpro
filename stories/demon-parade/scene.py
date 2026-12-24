@@ -24,17 +24,43 @@ from engine.scene import Scene  # noqa: E402
 import tokoh as K_  # noqa: E402
 from benda import *  # noqa: E402,F403
 from tokoh import S, bicara, melangkah, panci, tokoh  # noqa: E402
+from scipy.interpolate import PchipInterpolator  # noqa: E402
 
 HALAMAN, BENGKEL = V(200.0, 0.0, 0.0), V(400.0, 0.0, 0.0)
 
 
-def bidik(nama, kunci, cahaya="night", pusat=(0, 0, 0), lebar=30, sd=0.22, fast=()):
-    """Kunci kamera; gerak diteruskan sedikit sebelum dan sesudah potongan supaya tidak tersentak di sambungan."""
-    k = [np.r_[t, e, q, f] for t, e, q, f in kunci]
+# Naskah lama tidak direkam ulang: dua ruang sunyi disisipkan untuk pertarungan. Fungsi adegan memakai jam lama (T);
+# GESER menyatakan berapa detik adegan itu mundur di video. Adegan baru memakai jam sendiri mulai dari 0.
+SISIP1, SISIP2 = 2.984, 10.384
+GESER = dict(perang=30.15, serbu2=SISIP1, duel=66.38 + SISIP1)
+SEBELUM = ("hook", "raja", "tunduk", "adik", "panci", "tetangga", "ksatria", "serbu")
+SESUDAH = ("jatuh", "balik", "akhir")
+
+
+def geser(nama):
+    return GESER.get(nama, 0.0 if nama in SEBELUM else SISIP2 if nama in SESUDAH else SISIP1)
+
+
+def bidik(nama, kunci, cahaya="night", pusat=(0, 0, 0), lebar=30, sd=0.22, fast=(), rush=()):
+    """Kunci kamera (detik, posisi, titik lihat, lensa[, miring]); gerak diteruskan sedikit sebelum dan sesudah potongan."""
+    k = [np.r_[t, e, q, f, (b[0] if b else 0.0)] for t, e, q, f, *b in kunci]
     for i, j, d in ((0, 1, -0.9), (-1, -2, 0.9)):
         laju = (k[j] - k[i]) / (k[j][0] - k[i][0])
         k.insert(0 if i == 0 else len(k), k[i] + laju * d)
-    return Shot(nama, max(0, kunci[0][0]), [(float(x[0]), tuple(x[1:4]), tuple(x[4:7]), float(x[7])) for x in k], light=cahaya, shadow=(tuple(map(float, pusat)), lebar), sd=sd, fast=fast)
+    g = geser(nama)
+    return Shot(nama, max(0, kunci[0][0] + g), [(float(x[0] + g), tuple(x[1:4]), tuple(x[4:7]), float(x[7]), float(x[8])) for x in k], light=cahaya, shadow=(tuple(map(float, pusat)), lebar), sd=sd, fast=tuple((a + g, b + g) for a, b in fast), rush=tuple((a + g, b + g) for a, b in rush))
+
+
+def busur(*kunci, langkah=0.12):
+    """Kamera mengitari pusat: (detik, pusat, sudut derajat, jarak, tinggi, titik lihat, lensa, miring). Sudut 0 = sisi +z."""
+    k = np.array([np.r_[t, p, a, r, y, q, f, b] for t, p, a, r, y, q, f, b in kunci], float)
+    h = PchipInterpolator(k[:, 0], k[:, 1:])
+    hasil = []
+    for t in np.linspace(k[0, 0], k[-1, 0], int((k[-1, 0] - k[0, 0]) / langkah) + 2):
+        x = h(t)
+        a = np.deg2rad(x[3])
+        hasil.append((t, (x[0] + x[4] * sin(a), x[5], x[2] + x[4] * cos(a)), tuple(x[6:9]), x[9], x[10]))
+    return hasil
 
 
 def denyut(a, b, T):
@@ -579,6 +605,404 @@ def serbu(m, T):
             bola(m, c + Q @ V(0, 0.42 + 0.16 * sin(pi * u * 0.9), 0.10 - 0.50 * u), V(0.085, 0.16, 0.13), CAT, Q, 0.028, MERAH, 11, 8)
 
 
+# ------------------------------------------------------------ perang ksatria (tanpa narasi, D = detik sejak adegan mulai)
+def kunci_waktu(D, *k):
+    """Nilai antara beberapa kunci (detik, vektor) dengan peralihan halus."""
+    if D <= k[0][0]:
+        return np.asarray(k[0][1], float)
+    for (a, p), (b, q) in zip(k, k[1:]):
+        if D < b:
+            return lerp(np.asarray(p, float), np.asarray(q, float), ease(a, b, D))
+    return np.asarray(k[-1][1], float)
+
+
+HANTAM = 1.30
+
+
+def maju_ksatria(D):
+    return float(np.interp(D, [-1, 0, HANTAM - 0.1, HANTAM + 0.25], [78, 57.5, 34.6, 31.6]))
+
+
+def perang(m, D):
+    s = 7.0
+    o = V(0, 0, ZR)
+    pukul = denyut(HANTAM, HANTAM + 0.45, D)
+    suasana(m, 30.2 + D, pusat=o + V(0, 5, 6), cahaya=0.40 + 0.5 * pukul)
+    zk = maju_ksatria(D)
+    sapu_lengan = ease(1.62, 2.02, D)
+    tkanan = kunci_waktu(D, (0.9, (0.95, 0.80, 0.35)), (1.55, (1.35, 1.05, 0.10)), (1.72, (0.95, 0.42, 0.80)), (1.98, (-0.75, 0.38, 0.85)), (2.4, (-0.85, 0.95, 0.55)))
+    tkiri = kunci_waktu(D, (1.2, (-0.95, 0.75, 0.35)), (2.2, (-1.15, 1.05, 0.10)))
+    lompat = float(np.clip((D - 1.62) / 1.36, 0, 1))
+    k = raja(m, 30.2 + D, o, 0.0, s, [tkiri, tkanan], [V(-0.29, 0, 0.02), V(0.29, 0, 0.05)], noleh=0.25 * denyut(1.4, 2.2, D), dongak=-0.18 * ease(1.0, 1.4, D) * (1 - ease(2.0, 2.4, D)), buka=0.35 + 0.25 * pukul + 0.55 * ease(2.45, 2.95, D),
+             lean=0.10 * denyut(1.5, 2.3, D), lirik=(0.0, -0.5 + 0.7 * lompat))
+    api_raja(m, 30.2 + D, k, 1.0 + 0.4 * ease(2.4, 2.9, D))
+    massa(m, 30.2 + D, -40, 17, 0.0, 28.0, 6, jalan=0.0)
+    kabut(m, 30.2 + D, 26, 62, 24)
+    # pasukan besar di belakang
+    p, r = pasukan()
+    q = p * V(0.42, 1, 1.0) + V(0, 0, zk + 13.5)
+    f = np.floor(6 * (2.2 * D + r[0])) % 6
+    w = (r[1] * 3).astype(int)
+    for a in range(6):
+        for b in range(3):
+            g = (f == a) & (w == b)
+            if g.any():
+                cetak_ksatria(a, 1.0, b).taruh(m, q[g], np.full(g.sum(), pi), 1.0)
+    # barisan depan digambar rinci
+    for j, (x, dz, bd) in enumerate(((0.0, 0.0, KERTAS), (2.3, 1.7, BULU_COKELAT), (4.4, 0.6, KERTAS), (3.5, 5.0, KREM))):
+        fase = 2.2 * D + 0.23 * j
+        t = D - (1.66 + 0.10 * (4.4 - x) / 4.4)                                # saat lengan raksasa menyapu mereka
+        if j == 0:
+            t = -1.0
+        g = V(x, 0, zk + dz)
+        if t < 0:
+            berhenti = ease(HANTAM - 0.1, HANTAM + 0.2, D)
+            R = rot(pi) @ tilt(-0.42 * berhenti * (j > 0 or D < 1.7) - 0.0)
+            P, _ = kuda(m, g, pi, 1.0, fase, 1.0 - 0.75 * berhenti, True, bd, R=R, dongak=0.3 * berhenti)
+            if j or D < 1.62:
+                ksatria(m, P(0, 1.86 + 0.10 * sin(2 * pi * fase) * (1 - berhenti), -0.08), R @ tilt(0.16), 1.0, True, True, [V(-0.30, 0.30, 0.45), V(0.46, 0.40, 0.35)], tombak=2 if D < HANTAM else False, T=D)
+        else:                                                                   # terlempar ke kiri
+            for c, (v, py, sp) in enumerate(((V(-7 - 2.5 * j, 8 + 2.2 * j, 7 + 1.5 * j), 2.6, 5.5), (V(-6 - 1.5 * j, 4.5 + j, 4.5), 1.4, 3.2))):
+                h = g + V(0, py, 0) + v * t - V(0, 9.5 * t * t, 0)
+                if h[1] > 0.4 and np.linalg.norm(h - m.eye) > 5.0:
+                    Q = roll(sp * t) @ rot(pi + 2.5 * t) @ tilt(2.0 * t)
+                    if c == 0:
+                        ksatria(m, h, Q, 1.0, True, False, [V(-0.75, 0.8, 0.1), V(0.75, 0.8, 0.1)], tombak=False)
+                    else:
+                        kuda(m, h - Q @ V(0, 1.4, 0), 0, 1.0, 0.3, 0.8, True, bd, R=Q)
+    # tombak pecah di tulang kering
+    for j, x in enumerate((-1.2, 1.7, 2.9)):
+        c = V(x, 2.7 + 0.5 * j, ZR + 2.6)
+        t = D - HANTAM - 0.05 * j
+        percik(m, c, t, 60, 10.0, 40 + j, 0, 0.8, 0.13, 9.0, (0, 1.0, 3.0))
+        rr = np.random.default_rng(50 + j).random((4, 9))
+        for i in range(9):
+            if 0 < t < 1.2:
+                h = c + V(8 * (rr[0, i] - 0.5), 3 + 6 * rr[1, i], 3 + 7 * rr[2, i]) * t - V(0, 10 * t * t, 0)
+                d = rot(9 * t + i) @ tilt(8 * t + i) @ V(0, 0.45 + 0.4 * rr[3, i], 0)
+                m.rod(h - d, h + d, 0.045, 44, 0.8, 7)
+    if 0 < D - HANTAM < 0.4:
+        gelang(m, V(0.8, 2.9, ZR + 2.8), tilt(pi / 2), 0.6 + 9 * (D - HANTAM), 0.12 * (1 - (D - HANTAM) / 0.4), PIJAR, 3)
+    # angin sihir dari sapuan lengan
+    t = D - 1.72
+    if 0 < t < 0.75:
+        th = np.linspace(1.15, -1.15, 21)
+        arah = np.stack((np.sin(th), 0 * th - 0.03, np.cos(th)), 1)
+        sabetan(m, o + V(0, 2.6, 0) + 8.4 * arah, 1.5 * np.stack((0 * th, 1 + 0 * th, 0 * th), 1), 0.52 + 0.46 * ease(0.05, 0.50, t), 1)
+        serpih(m, o + V(-1, 0.2, 7.5), t, 26, 7.0, 61, 0.35, ABU, 0.0, (-6, 0, 3))
+    # ksatria terakhir melompat ke arah wajah, gerak melambat di puncak
+    if D >= 1.62:
+        u = 1 - (1 - lompat) ** 2.2
+        a, b = V(0, 3.6, maju_ksatria(1.62) - 0.2), V(0.9, 13.6, ZR + 6.4)
+        h = lerp(a, b, u) + V(0, 2.3 * sin(pi * u) * 0.9, 0)
+        R = rot(pi) @ tilt(lerp(-0.35, 0.10, u))
+        ksatria(m, h, R, 1.0, True, False, [V(-0.62, 0.55, 0.15), V(0.42, 0.95, 0.25)], tombak=2, T=D)
+        if lompat > 0.55:
+            kilau(m, h + R @ V(0.42, 0.95, 0) + 2.45 * unit(R @ V(0, 0.10, 1.0)), 0.9 * denyut(2.45, 2.95, D), m.eye, D)
+        asap(m, lerp(a, b, np.linspace(max(0, u - 0.35), u, 5)[:, None]) - V(0, 0.6, 0), 0.30, np.linspace(0.9, 0.45, 5), 2, 3, D)
+
+
+# ------------------------------------------------------------ duel di puncak menara (tanpa narasi)
+AR = V(0.0, 11.0, -94.0)                                                       # tengah lantai menara
+SR = 8.5
+KR = V(0.0, 0.0, -83.2)                                                        # kaki Raja Iblis, menghadap -z ke menara
+DENTANG, TANCAP, PUKUL, TANGKAP = 1.52, 4.12, 5.46, 6.05
+
+
+def ke_raja(w, o):
+    """Letak dunia menjadi koordinat dasar Raja Iblis (yaw = pi)."""
+    return (rot(pi).T @ (np.asarray(w, float) - o)) / SR
+
+
+def tangan_pedang(D):
+    """Letak tangan kanan dan arah bilah, relatif terhadap lantai menara."""
+    h = kunci_waktu(D, (0.55, (5.0, 7.0, 7.5)), (1.10, (4.2, 14.5, 9.2)), (1.30, (4.0, 15.0, 9.0)), (DENTANG, (2.6, 7.6, 6.4)), (1.95, (2.6, 7.4, 6.4)), (2.45, (6.4, 2.6, 5.2)))
+    d = kunci_waktu(D, (0.55, (0.3, 1, 0.1)), (1.30, (0.25, 1, 0.45)), (DENTANG, (-0.34, -0.48, -0.85)), (1.95, (-0.34, -0.48, -0.85)), (2.45, (0.97, 0.02, -0.25)))
+    if D > 2.45:
+        f = np.deg2rad(float(np.interp(D, [2.45, 2.75, 3.60, 3.85], [76, 30, -30, -78])))
+        h, d = V(3.2 * sin(f) + 0.6, 2.35, 5.2), V(sin(f), -0.005, -cos(f))
+    if D > 3.85:
+        f = np.deg2rad(-78)
+        h = kunci_waktu(D, (3.85, (3.2 * sin(f) + 0.6, 2.35, 5.2)), (4.02, (1.5, 13.0, 8.5)), (TANCAP, (2.6, 7.0, 6.4)), (5.5, (2.6, 7.0, 6.4)), (6.2, (6.0, 2.0, 8.4)))
+        d = kunci_waktu(D, (3.85, (sin(f), -0.005, -cos(f))), (4.02, (0.1, 1, -0.3)), (TANCAP, (-0.09, -0.62, -0.80)), (5.5, (-0.09, -0.62, -0.80)), (6.2, (0.35, 0.9, 0.1)))
+    return h, unit(d)
+
+
+def titik_bilah(D, jauh):
+    h, d = tangan_pedang(D)
+    return AR + h + jauh * d
+
+
+def pahlawan(D):
+    """Letak kaki tukang sapu relatif lantai menara."""
+    if D < 0.34:
+        u = D / 0.34
+        return V(lerp(-4.6, -0.2, u), 2.6 * (1 - u * u), lerp(-2.4, -0.9, u))
+    if D < 2.45:
+        return V(-0.2 + 0.2 * ease(0.4, 1.2, D), 0, -0.9 - 0.55 * ease(DENTANG, DENTANG + 0.12, D) - 1.5 * ease(1.95, 2.45, D))
+    if D < 3.95:
+        return V(0, 0, lerp(-2.95, 2.3, float(S(2.45, 3.85, D))))
+    if D < 4.35:
+        return kunci_waktu(D, (3.95, (0, 0, 2.3)), (4.35, (1.55, 0.35, -1.9)))
+    if D < 5.02:                                                               # berlari naik di atas bilah
+        return titik_bilah(4.6, lerp(9.2, 1.0, (D - 4.35) / 0.67)) - AR + V(0, 0.25, 0)
+    a = titik_bilah(4.6, 1.0) - AR + V(0, 0.25, 0)
+    if D < TANGKAP:
+        u = (D - 5.02) / (TANGKAP - 5.02)
+        return lerp(a, tangan_kiri(TANGKAP) + PEGANG, u) + V(0, 4.9 * 4 * u * (1 - u) * 0.80, 0.9 * sin(pi * u))
+    return tangan_kiri(D) + PEGANG
+
+
+PEGANG = V(0.0, -1.55, -0.95)                                                  # kaki tukang sapu terhadap kepalan raksasa
+
+
+def tangan_kiri(D):
+    return kunci_waktu(D, (0.0, (-6.4, -4.0, 7.0)), (0.42, (-4.6, 5.0, 6.2)), (0.58, (-4.3, 0.9, 4.7)), (3.4, (-4.6, 0.9, 5.0)), (4.6, (-6.0, 1.6, 7.4)), (5.5, (-5.4, 3.0, 5.6)), (TANGKAP - 0.02, (-2.3, 4.0, 3.6)), (6.70, (-1.5, 2.0, 2.4)), (7.4, (-1.3, 2.2, 2.4)))
+
+
+def menara_duel(m, D):
+    """Menara dengan lantai melingkar; setelah tertebas, bagian atasnya miring dan runtuh."""
+    miring = 0.16 * ease(TANCAP, 5.0, D) + 0.20 * ease(5.4, 7.4, D)
+    turun = -1.2 * ease(TANCAP, 7.4, D)
+    R = roll(-miring) @ tilt(-0.35 * miring)
+    a = Mesh()
+    a.eye = m.eye
+    putar(a, V(0, 0, 0), [4.3, 4.3, 5.25, 5.35, 5.35, 0.02], [-4.0, -1.7, -0.7, -0.55, 0.0, 0.0], PAPAN_, ABU, garis=0.06, n=41)
+    for j, rr in enumerate((1.6, 3.2, 4.7)):                                    # alur batu lantai
+        gelang(a, V(0, 0.01, 0), eye3, rr, 0.035, HITAM, 0, 41)
+        n = (7, 13, 19)[j]
+        for i in range(n):
+            t = 2 * pi * (i + 0.3 * j) / n
+            r0, r1 = (0.1, 1.6, 3.2)[j], rr
+            m_ = V(sin(t), 0, cos(t))
+            a.rod(m_ * r0 + up * 0.01, m_ * r1 + up * 0.01, 0.032, HITAM, 0, 6)
+    N = 14
+    for j in range(N):                                                         # tembok tepi yang rendah
+        t = 2 * pi * (j + 0.5) / N
+        c = V(4.95 * sin(t), 0, 4.95 * cos(t))
+        sudut = (np.rad2deg(t) + 180) % 360 - 180
+        hancur = D > 0.58 and abs(sudut + 45) < 30
+        kotak(a, c + V(0, 0.15 if hancur else 0.38, 0), (1.25, 0.30 if hancur else 0.76, 0.6), PAPAN_, ABU, rot(t) @ roll(0.1 * sin(9 * j) * hancur), 0.04)
+    for j, sudut in enumerate((-70, 76)):                           # pilar berlampu, terpotong saat bilah lewat
+        t = np.deg2rad(sudut)
+        c = V(5.0 * sin(t), 0, 5.0 * cos(t))
+        tp = (3.70, 2.62)[j]
+        kotak(a, c + V(0, 1.0, 0), (0.62, 2.0, 0.62), PAPAN_, ABU, rot(t), 0.04)
+        u = D - tp
+        q, Q = c, rot(t)
+        if u >= 0:
+            q, Q = c + V(-5.0 * u, 4.2 * u - 8 * u * u, 2.0 * c[2] / 5 * u), rot(t) @ roll(3.4 * u) @ tilt(1.6 * u)
+            if u < 1.5:
+                kotak(a, c + V(0, 2.02, 0), (0.64, 0.07, 0.64), PIJAR, 0, rot(t), 0)
+        if u < 1.5:
+            kotak(a, q + up * 2.0 + Q @ V(0, 0.45, 0), (0.62, 0.90, 0.62), PAPAN_, ABU, Q, 0.04)
+            kotak(a, q + up * 2.0 + Q @ V(0, 1.0, 0), (0.86, 0.22, 0.86), PAPAN_, ABU, Q, 0.04)
+            bola(a, q + up * 2.0 + Q @ V(0, 1.42, 0), 0.30, LAMPION, garis=0.03, n=13, b=9)
+    tempel(m, a, AR + V(0.8 * miring * 5, turun, 0), R)
+    badan = Mesh()
+    putar(badan, V(0, 0, 0), [4.6, 4.2, 4.15], [-16, -10, -4.05], PAPAN_, ABU, garis=0.06, n=33)
+    for j in range(6):
+        t = j * pi / 3 + 0.3
+        badan.box(V(4.2 * sin(t), -7.0, 4.2 * cos(t)), (0.9, 1.9, 0.35), KACA, 1, rot(t))
+    tempel(m, badan, AR)
+    if D > TANCAP:                                                             # retakan bercahaya dan batu berguguran
+        for j in range(4):
+            retak(m, AR + V(1.55, turun + 0.05, -2.6) + 0.0 * up, 3.4 * min(1.0, 0.25 + 3 * (D - TANCAP)), 1.0, 5) if j == 0 else None
+        r = np.random.default_rng(71).random((5, 44))
+        for j in range(44):
+            t = D - TANCAP - 2.6 * r[0, j]
+            if 0 < t < 1.6:
+                b = 2 * pi * r[1, j]
+                q = AR + V((4.8 + 1.5 * t) * sin(b), turun - 1.0 - 9 * t * t, (4.8 + 1.5 * t) * cos(b))
+                kotak(m, q, 0.35 + 0.7 * r[2, j], PAPAN_, ABU, rot(4 * t + j) @ tilt(3 * t), 0.035)
+    return R, turun, miring
+
+
+def duel(m, D):
+    T = 66.4 + D
+    s = SR
+    naik = -9.0 * (1 - float(S(-0.1, 0.85, D)))
+    o = KR + V(0, naik, 0)
+    marah = 1 - ease(PUKUL, PUKUL + 0.08, D) + ease(6.05, 6.25, D)
+    dentang = denyut(DENTANG, DENTANG + 0.40, D)
+    mulut = ease(6.35, 7.2, D)
+    kilat = denyut(0.35, 0.75, D) + denyut(3.05, 3.4, D) + denyut(6.35, 6.7, D)
+    pusat = AR + (V(0, 4.0, 0) if D < 5.9 else V(-0.3, 3.0, 5.4))
+    suasana(m, T, pusat=pusat, cahaya=0.34 + 0.55 * dentang + 0.30 * kilat + 0.35 * mulut + 0.35 * denyut(TANCAP, TANCAP + 0.4, D), bln=(-0.52, 0.30, -0.80), rb=21.0)
+    h, d = tangan_pedang(D)
+    kiri = tangan_kiri(D)
+    getar = 0.05 * sin(70 * D) * dentang
+    condong = 0.16 * ease(0.9, 1.6, D) + 0.06 * ease(6.2, 7.0, D)
+    tegak = 0.24 * ease(5.7, 6.6, D)
+    k = raja(m, T, o, pi, s, [ke_raja(AR + kiri, o), ke_raja(AR + h + V(0, getar, 0), o)], None, genggam=D > 5.9, noleh=0.0 if D < 5.9 else 0.06 * sin(5 * D), dongak=lerp(-0.10, 0.18, denyut(PUKUL, 6.1, D)) - 0.16 * ease(6.2, 6.8, D), buka=0.35 + 0.45 * denyut(0.5, 1.3, D) + 0.35 * denyut(3.8, 4.5, D) + 0.62 * mulut,
+             lean=condong, bob=tegak, pedang=1.0, arah_pedang=rot(pi).T @ d, takut=0.0 if marah > 0.5 else 1.0, mahkota=D < PUKUL, lirik=(0.0, -0.4 if D < 5 else 0.3))
+    api_raja(m, T, k, 1.0 - 0.45 * ease(5.7, 6.4, D))
+    if D < 2.4 or D > 3.95:
+        api_pedang(m, T, k, 0.8 if D < 4 or D > 5.4 else 0.35)
+    else:
+        api_pedang(m, T, k, 0.22)
+    R, turun, miring = menara_duel(m, D)
+    # kota jauh di bawah, tetap berbaris
+    massa(m, T, -34, 44, 0.0, 60.0, 6, jalan=0.0, obor=0.3)
+    lampion_terbang(m, T, -120, -40, 26, 6, 8, 34, 34)
+    # tangan menghantam tepi menara
+    serpih(m, AR + V(-4.3, 0.8, 3.6), D - 0.58, 34, 6.5, 81, 0.45, ABU, None, (0, 2, -3))
+    for j in range(5):
+        if 0 < D - 0.58 < 0.9:
+            u = (D - 0.58) / 0.9
+            m.air.emit(AR + V(-4.3 + 2.4 * u * sin(2.2 * j), 0.6 + 1.6 * u, 3.6 + 2.2 * u * cos(2.2 * j)), 0.6 + 1.6 * u, 0.5 * (1 - u), 3, 0.2 * j)
+    # dentang: pedang ditahan panci
+    kontak = AR + pahlawan(1.6) + V(0, 3.55, 0.55)
+    for a, b, c in ((DENTANG, 150, 12.0), (DENTANG + 0.12, 60, 7.0), (1.74, 50, 6.0), (1.86, 40, 6.0)):
+        percik(m, kontak, D - a, b, c, int(100 * a), 0 if b != 60 else 3, 0.85, 0.095, 8.0, (0, 1.5, -1.0))
+    t = D - DENTANG
+    if 0 < t < 0.55:
+        gelang(m, kontak, tilt(0.35), 0.5 + 11 * t, 0.16 * (1 - t / 0.55), PIJAR, 3)
+        gelang(m, kontak, tilt(pi / 2), 0.4 + 8 * t, 0.10 * (1 - t / 0.55), PIJAR, 0)
+        kilau(m, kontak + 0.8 * unit(m.eye - kontak), 2.6 * (1 - t / 0.55) ** 0.5 * min(1, 14 * t), m.eye, 0.4)
+    retak(m, AR + pahlawan(1.6) * V(1, 0, 1) + V(0, 0.05, 0.1), 2.6 * min(1.0, 0.2 + 6 * max(0, t)), 0.95 * (t > 0) * (1 - ease(2.6, 3.4, D)), 2)
+    serpih(m, AR + pahlawan(1.6) * V(1, 0, 1), t, 26, 4.5, 82, 0.28, ABU, AR[1])
+    # busur tebasan mendatar
+    if 2.55 < D < 4.5:
+        f1 = float(np.interp(D, [2.45, 2.75, 3.60, 3.85], [76, 30, -30, -78]))
+        f0 = min(76.0, f1 + float(np.interp(D, [2.5, 2.9, 3.6, 3.9], [10, 40, 60, 110])))
+        th = np.deg2rad(np.linspace(f0, f1, 25))
+        arah = np.stack((np.sin(th), 0 * th, -np.cos(th)), 1)
+        asal = np.stack((3.2 * np.sin(th) + 0.6, 0 * th + 2.35, 0 * th + 5.2), 1)
+        sabetan(m, AR + asal + 7.2 * arah, 3.4 * arah, 0.42 + 0.55 * ease(3.5, 4.2, D), 0)
+    for j, sd in enumerate((52, 26, 0, -26, -52)):                              # bilah menggerus tembok tepi
+        t0 = 2.70 + 0.20 * j
+        b = AR + V(5.0 * sin(np.deg2rad(sd)), 0.9, -5.0 * cos(np.deg2rad(sd)))
+        if np.linalg.norm(b - m.eye) > 3.5:
+            percik(m, b, D - t0, 40, 6.5, 200 + j, 0, 0.8, 0.085, 8.0, (-4, 2, 0))
+            serpih(m, b, D - t0, 9, 5.0, 210 + j, 0.36, ABU, None, (-4, 1.5, 0))
+    # pedang menancap di lantai
+    tl = AR + V(1.55, 0.1, -2.6)
+    percik(m, tl, D - TANCAP, 90, 9.0, 84, 0, 0.9, 0.11, 9.0)
+    serpih(m, tl, D - TANCAP, 34, 6.0, 85, 0.42, ABU, None, (0, 2, 0))
+    if 0 < D - TANCAP < 0.5:
+        gelombang(m, tl, 0.5 + 9 * (D - TANCAP), 1.5, 0.2 + 1.5 * (D - TANCAP), 0, 41)
+    # petir di langit
+    for t0, a in ((0.35, V(-34, 70, -190)), (3.05, V(26, 74, -10)), (6.35, V(30, 70, 0))):
+        if t0 < D < t0 + 0.40:
+            petir(m, a, a * V(0.7, 0, 1) + V(4, 10, 0), 0.42 * (1 - ease(t0 + 0.2, t0 + 0.40, D)) + 0.02, int(10 * t0), 4)
+    # tukang sapu
+    c = AR + pahlawan(D)
+    if D < TANGKAP:
+        lantai = turun if 3.9 < D < 4.35 else 0.0
+        c = c + V(0, lantai, 0)
+    sikap = dict(tangan=None, lean=0.0, bob=0.0, yaw=0.0, feet=None)
+    kx = [(c + V(0.19 * j, 0, 0.0), None) for j in (-1, 1)]
+    panci_di, sapu_di, rasa = None, None, dict(mata=1.3, alis=0.8, buka=0.35, senyum=-0.3, sedih=0.2)
+    if D < 0.34:
+        tg = [(-0.95, 2.1, 0.2), (0.95, 2.3, 0.2)]
+        kx = [(c + V(0.25 * j, 0.10 + 0.25 * (j > 0), 0.35 * j), None) for j in (-1, 1)]
+        arg = dict(yaw=1.0, lean=0.15)
+    elif D < 1.98:                                                             # berputar menghadap raja, lalu menahan dengan panci
+        ang = ease(0.95, 1.38, D)
+        lutut = ease(DENTANG, DENTANG + 0.12, D)
+        yaw = 1.0 * (1 - ease(0.36, 0.62, D))
+        tg = [tuple(lerp(V(-0.62, 1.55, 0.40), V(-0.52, 3.35 - 0.45 * lutut, 0.32), ang)), tuple(lerp(V(0.62, 1.55, 0.40), V(0.52, 3.35 - 0.45 * lutut, 0.32), ang))]
+        kx = [(c + rot(yaw) @ V(0.26 * j, 0, 0.30 * j * lutut + 0.05 * j), None) for j in (-1, 1)]
+        arg = dict(yaw=yaw, bob=-0.42 * lutut + 0.03 * sin(60 * D) * dentang, lean=-0.10 * ang, nod=-0.30 * ang)
+        rasa = dict(mata=1.15 - 0.35 * lutut, alis=0.2, marah=0.8 * ang, buka=0.15 + 0.35 * lutut, senyum=-0.5, lirik=(0, 0.5))
+        panci_di = (c + rot(yaw) @ (V(0.75, 1.45, 0.45) * (1 - ang) + V(0.0, 3.75 - 0.45 * lutut, 0.42) * ang), rot(yaw) @ tilt(lerp(0.0, -0.95, ang)))
+    elif D < 3.95:                                                             # meluncur di bawah bilah
+        rebah = ease(2.0, 2.65, D) * (1 - ease(3.55, 3.92, D))
+        tg = [(-0.95, 1.55 - 0.55 * rebah, -0.35 * rebah), (0.95, 1.55 - 0.55 * rebah, -0.35 * rebah)]
+        kx = [(c + V(0.24 * j, 0.05 + 0.10 * (j > 0) * rebah, 1.05 * rebah + 0.12 * j), None) for j in (-1, 1)]
+        arg = dict(yaw=0.0, bob=-0.98 * rebah, lean=-1.02 * rebah, nod=0.25 * rebah)
+        rasa = dict(mata=1.45, alis=0.9, buka=0.45, senyum=-0.1, lirik=(0, 0.7))
+        panci_di = (c + V(0.95, 1.15 - 0.45 * rebah, -0.45 * rebah), rot(0.4) @ roll(-0.6))
+        for j in range(9):
+            u = (3.0 * D + j / 9) % 1
+            m.air.emit(c + V(0.5 * sin(7 * j), 0.12 + 0.5 * u, 0.9 - 2.2 * u), 0.14 + 0.4 * u, 0.55 * rebah * (1 - u), 3, j / 9)
+    elif D < 5.02:                                                             # lari di atas bilah
+        f = 7.2 * (D - 3.95)
+        ay = cos(pi * f)
+        yaw = float(lerp(2.6, 0.08, ease(4.0, 4.4, D)))
+        A = rot(yaw)
+        kx = [(c + A @ V(0.14 * j, 0.05 + 0.42 * max(0.0, sin(pi * f) * j), 0.42 * j * ay), None) for j in (-1, 1)]
+        tg = [(-0.62, 1.75 + 0.2 * ay, 0.40 * ay), (0.70, 1.95 + 0.6 * ease(4.6, 5.0, D), -0.35)]
+        arg = dict(yaw=yaw, lean=0.30, bob=0.10 * abs(sin(pi * f)))
+        rasa = dict(mata=1.05, alis=0.05, marah=0.9, buka=0.55, senyum=-0.4, lirik=(0, 0.4))
+    elif D < TANGKAP:                                                          # melompat dan mengayunkan sapu
+        ayun_ = ease(5.26, PUKUL + 0.04, D)
+        jatuh_ = ease(5.62, 5.95, D)
+        kx = [(c + V(0.22 * j, 0.25 + 0.35 * (j > 0) * (1 - jatuh_), -0.55 - 0.25 * j), None) for j in (-1, 1)]
+        tg = [tuple(kunci_waktu(D, (5.02, (0.25, 2.9, -0.55)), (5.24, (0.40, 3.35, -0.75)), (PUKUL + 0.04, (0.05, 2.3, 1.05)), (5.9, (-0.95, 2.7, 0.2)))), tuple(kunci_waktu(D, (5.02, (0.55, 2.7, -0.55)), (5.24, (0.65, 3.15, -0.80)), (PUKUL + 0.04, (0.30, 1.95, 0.95)), (5.9, (0.95, 2.7, 0.1))))]
+        arg = dict(yaw=0.10, lean=lerp(-0.25, 0.45, ayun_) * (1 - jatuh_) - 0.35 * jatuh_)
+        rasa = dict(mata=1.1, alis=0.1, marah=0.95 * (1 - jatuh_), buka=0.8, senyum=-0.2, lirik=(0, 0.2)) if jatuh_ < 0.5 else dict(mata=1.5, alis=1.0, buka=0.75, senyum=-0.2, sedih=0.4)
+    else:                                                                      # tertangkap
+        ge = 0.06 * sin(23 * D)
+        kx = [(c + V(0.17 * j, -0.10 + 0.16 * sin(15 * D + 2 * j), 0.10 * sin(13 * D + j)), None) for j in (-1, 1)]
+        tg = [(-0.72, 1.62 + ge, 0.42), (0.72, 1.62 - ge, 0.42)]
+        arg = dict(yaw=float(lerp(0.1, pi + 0.25, ease(6.05, 6.45, D))), turn=0.45 * denyut(6.45, 6.95, D) + 0.12 * sin(9 * D), nod=-0.10, lean=-0.06)
+        rasa = dict(mata=1.5, alis=0.95, sedih=0.7, buka=0.65 + 0.2 * sin(17 * D), senyum=-0.3, lirik=(0.4, 0.1))
+    yw = arg.pop("yaw")
+    kp, H = tokoh(m, T, "penyapu", c, yw, tg, feet=kx, id="pd", rasa=rasa, **arg)
+    A = rot(yw)
+    if panci_di is not None:
+        panci(m, *panci_di, sendok=1.0, s=1.0 if D > 0.9 else 0.85)
+    elif 3.95 <= D < 5.2:                                                      # panci dilempar ke samping
+        t = D - 3.95
+        q = AR + V(0.9 - 6 * t, 1.0 + 5 * t - 8 * t * t, 2.0 - 1.5 * t)
+        panci(m, q, rot(6 * t) @ roll(5 * t), sendok=1.0)
+    g0, g1 = c + A @ V(*tg[0]), c + A @ V(*tg[1])
+    if D < 2.0 or 2.0 <= D < 3.95:                                             # sapu di punggung
+        B = A @ tilt(arg.get("lean", 0.0))
+        p0 = kp - B @ V(0, 1.0, 0.45)
+        sapu_(m, p0 - B @ V(0.55, 0.75, 0.05), p0 + B @ V(0.45, 0.75, -0.05), 0.95)
+    elif D < 5.02:
+        sapu_(m, g1 + A @ V(-0.1, -0.7, -0.5), g1 + A @ V(0.15, 1.0, 0.1), 1.05)
+    elif D < PUKUL + 0.15:
+        d_ = unit(kunci_waktu(D, (5.02, (0.1, 0.8, -0.6)), (5.26, (0.1, 0.35, -1.0)), (PUKUL + 0.04, (-0.05, 0.42, 1.0))))
+        sapu_(m, (g0 + g1) / 2 - 0.8 * d_, (g0 + g1) / 2 + 1.1 * d_, 1.15)
+        if D > 5.30:
+            t = np.linspace(-1.0, 0.75, 13) * ease(5.30, PUKUL, D)
+            e = np.stack((0.0 * t - 0.05, np.cos(t), np.sin(t)), 1)
+            sabetan(m, c + V(0.2, 2.4, 0.3) + 2.6 * e, 1.2 * e, 0.45, 0)
+    elif D < 7.0:
+        t = D - PUKUL - 0.15
+        q = AR + V(1.6 + 3 * t, 11.0 + 3.5 * t - 9 * t * t, 5.4 - 3 * t)
+        d_ = roll(9 * t) @ V(0, 1, 0)
+        sapu_(m, q - d_, q + d_, 1.1)
+    # mahkota terpental
+    t = D - PUKUL
+    mk = k["kepala"] if t < 0 else None
+    if t >= 0:
+        q = AR + V(0.4, 5.9, 7.6) + V(4.5, 9.5, -3.5) * t - V(0, 7.0 * t * t, 0)
+        if t < 1.9 and np.linalg.norm(q - m.eye) > 2.5:
+            a = Mesh()
+            bentuk_mahkota(a, V(0, 0, 0), eye3, 0.012)
+            tempel(m, a, q, rot(pi) @ roll(-6 * t) @ tilt(4 * t), SR)
+        hit = AR + V(0.3, 8.6, 6.6)
+        percik(m, hit, t, 130, 13.0, 91, 3, 0.95, 0.13, 7.0, (0, 2, -2))
+        percik(m, hit, t, 70, 8.0, 92, 0, 0.8, 0.12, 7.0)
+        if t < 0.5:
+            kilau(m, hit + 1.6 * unit(m.eye - hit), 3.6 * (1 - t / 0.5) ** 0.5 * min(1, 14 * t), m.eye, 0.2)
+            gelang(m, hit, tilt(pi / 2 - 0.3), 0.8 + 15 * t, 0.20 * (1 - t / 0.5), PIJAR, 3)
+    if D > TANGKAP - 0.03:                                                     # jari raksasa melingkari badannya
+        g = AR + tangan_kiri(D)
+        poros = g + V(PEGANG[0], 0, PEGANG[2])
+        for j in range(4):
+            y = 0.62 - 0.40 * j if j < 3 else 0.30
+            a0, a1 = (0.35, 3.45) if j < 3 else (-0.35, -2.35)
+            p_ = [poros + V(-0.74 * sin(t), y - 0.05 * (j == 3), 0.74 * cos(t)) for t in np.linspace(a0, a1, 9)]
+            for i_, (u, w) in enumerate(zip(p_, p_[1:])):
+                m.rod(u, w, 0.215, LAVA, 1.0, 10)
+                m.rod(u, w, 0.250, 3, 0, 10)
+                m.ball(w, 0.215, LAVA, 1.0, n=10, m=7)
+            tanduk(m, p_[-1], unit(p_[-1] - p_[-2]), V(0, 0, 0), 0.40, 0.16, TULANG, 4, 8)
+    if mulut > 0:                                                              # napas api sebelum menelan
+        mm = k["K"](0, -0.20, 0.40)
+        r = np.random.default_rng(95).random((4, 60))
+        u = (1.4 * D + r[0]) % 1
+        tuju = AR + tangan_kiri(D) + V(0, 1.0, 0)
+        q = lerp(tuju + (r[1:4].T - 0.5) * V(5, 5, 4), np.broadcast_to(mm, (60, 3)), u[:, None])
+        bara(m, q, 0.075 * mulut * np.sin(pi * u), 0)
+
+
 # ------------------------------------------------------------ barisan belakang
 LAJU = 0.95
 Z0 = -4.0
@@ -905,7 +1329,7 @@ T1, T2 = 62.0, 66.45
 
 
 def lari_z(T):
-    return float(np.interp(T, [61.0, 62.0, 65.95, 66.25, 67.5], [-77.5, -68.3, -31.9, -30.6, -30.6]))
+    return float(np.interp(T, [61.0, 62.0, 65.95, 66.25, 67.5], [-77.5, -68.3, -31.9, -29.4, -22.0]))
 
 
 def atap_y(z):
@@ -966,9 +1390,12 @@ def kejar(m, T):
     lk = 1.32
     fr = (zr + 80) / lk
     c = V(XA, y, zr)
-    berhenti = ease(65.95, 66.2, T)
+    berhenti = 0.0
+    loncat = max(0.0, T - 66.0)
+    y += 7.5 * loncat - 7 * loncat**2
+    c = V(XA, y, zr)
     kr = steps(fr, lambda j, d: V(XA + 0.13 * d, atap_y(-80 + (j + 0.5) * lk), -80 + (j + 0.5) * lk), contact=0.69)
-    di_udara = y - atap_y(zr) > 0.45
+    di_udara = y - atap_y(zr) > 0.45 or loncat > 0
     if di_udara:
         kr = [(V(XA + 0.13 * d, y + 0.10 + 0.10 * d, zr + 0.62 * d), None) for d in (-1, 1)]
     ay = cos(pi * fr)
@@ -978,6 +1405,8 @@ def kejar(m, T):
                   rasa=dict(mata=1.35, alis=0.9, buka=0.55 + 0.2 * sin(13 * T), senyum=-0.1, sedih=0.3, lirik=(0.2, 0)))
     g = c + V(*tgn[1]) + V(0.05, -0.10, 0.10)
     panci(m, g + V(0.35, -0.10, 0), roll(-0.5) @ rot(0.4), s=0.80)
+    gs = c + V(*tgn[0])
+    sapu_(m, gs + V(0.05, -0.75, 0.35), gs + V(-0.10, 0.75, -0.45), 0.95)
     for j in range(5):                                                         # debu dan genting kecil dari injakan
         u = (fr - j * 0.5) % 2.5 / 2.5
         q = V(XA + 0.2 * sin(9 * j), 0, zr - 3.2 * u)
@@ -1070,7 +1499,7 @@ def jatuh(m, T):
     R = 0.0 if T < 68.84 else float(np.interp(T, [68.84, 69.3, 69.67, 70.4, 70.84, 72.2], [0.5, 3.5, 5.0, 7.0, 14, 62]))
     suasana(m, T, 1, 0.0 if T < 68.84 else 0.55 + 0.45 * ease(70.5, 71.4, T), R, PT + V(-0.8, 3.3, 2.8), 0.22 + 0.16 * ease(68.4, 68.8, T) - 0.38 * ease(70.0, 70.8, T))
     p, r = kisi(12, -4.7, 4.7, 0.0, 46)
-    i = ~((np.abs(p[:, 0] - PT[0]) < 1.45) & (np.abs(p[:, 2] - PT[2]) < 1.35)) & ~((np.abs(p[:, 0]) < 1.7) & (p[:, 2] > PT[2]) & (p[:, 2] < PT[2] + 7.5))
+    i = ~((np.abs(p[:, 0] - PT[0]) < 1.45) & (np.abs(p[:, 2] - PT[2]) < 1.35)) & ~((p[:, 0] < 1.7) & (p[:, 0] > -4.4) & (p[:, 2] > PT[2] + 0.6 * (p[:, 0] < -1.7)) & (p[:, 2] < PT[2] + 9.5))
     p, r = p[i], r[i]
     t0 = jatuh_t(p, r)
     ada = np.linalg.norm(p - m.eye * V(1, 0, 1), axis=1) > (1.5 if m.eye[1] < 3.4 else 0)
@@ -1117,9 +1546,26 @@ def jatuh(m, T):
     # Raja Iblis di ujung jalan, masih membelakangi
     s = 7.0
     if T > 69.8:
-        k = raja(m, T, V(0, 0, -14.0), pi - 0.35, s, [V(-0.95, 0.9, 0.35), V(1.0, 1.3, 0.35)], pedang=1.0)
+        k = raja(m, T, V(0, 0, -14.0), pi - 0.35, s, [V(-0.95, 0.9, 0.35), V(1.0, 1.3, 0.35)], pedang=1.0, mahkota=False)
         api_raja(m, T, k, belakang=0.0)
+        digenggam(m, T, k, pi - 0.35)
         api_pedang(m, T, k)
+
+
+TURUN = V(-1.20, 0, -15.35) - rot(1.0)[:, 2] * 4 * 0.80
+
+
+def digenggam(m, T, k, yaw, lepas_=0.0):
+    """Tukang sapu di genggaman tangan kiri Raja Iblis; lepas_ > 0 = sudah melompat turun ke TURUN."""
+    g = k["tangan"][0]
+    c = g + V(0, 0.15 * k["s"] - 1.1, 0)
+    if lepas_ > 0:
+        a, u = V(-4.6, 3.4, -11.6), float(np.clip((T - 73.45) / 0.58, 0, 1))
+        c = lerp(a, TURUN, u) + V(0, 1.6 * 4 * u * (1 - u), 0)
+        if T < 73.60:
+            c = lerp(g + V(0, 0.15 * k["s"] - 1.1, 0), c, lepas_)
+    kaki = [(c + V(0.18 * d, 0.05 * sin(13 * T + d) * (1 - lepas_), 0.08 * d), None) for d in (-1, 1)]
+    tokoh(m, T, "penyapu", c, lerp(yaw, 1.0, lepas_), [(-0.75, 1.75, 0.30), (0.75, 1.75, 0.30)], feet=kaki, id="pg", rasa=dict(mata=1.35, alis=0.8, buka=0.4, senyum=0.1))
 
 
 def mengecil(T):
@@ -1137,9 +1583,11 @@ def balik(m, T):
     lihat = ease(74.95, 75.2, T)
     naik = ease(75.55, 75.8, T)
     k = raja(m, T, o, yaw, s, [lerp(V(-0.95, 0.9, 0.35), V(-0.62, 0.62, 0.48), kecil), lerp(V(1.0, 1.3, 0.35), V(0.62, 0.62, 0.48), kecil)], noleh=0.30 * sin(3.2 * (T - 72.7)) * kaget * (1 - ease(74.3, 74.7, T)), dongak=lerp(-0.12, 0.10, kaget) * (1 - lihat) - 0.62 * lihat * (1 - naik) + 0.42 * naik,
-             buka=0.4 * (1 - kaget), takut=1.0 if T > 72.66 else 0.0, pedang=1.0 - ease(72.8, 73.3, T), bara_=1.0 - 0.88 * kecil, lirik=(0.5 * sin(5 * T) * kaget * (1 - lihat), -0.7 * lihat * (1 - naik) + 0.5 * naik))
+             buka=0.4 * (1 - kaget), takut=1.0 if T > 72.66 else 0.0, pedang=1.0 - ease(72.8, 73.3, T), bara_=1.0 - 0.88 * kecil, mahkota=False, lirik=(0.5 * sin(5 * T) * kaget * (1 - lihat), -0.7 * lihat * (1 - naik) + 0.5 * naik))
     api_raja(m, T, k, max(0.0, 1.0 - 1.05 * ease(72.7, 74.4, T)), belakang=0.0)
     api_pedang(m, T, k, 1 - ease(72.7, 73.1, T))
+    if T < 74.05:                                                              # genggamannya melemah, tukang sapu melompat turun
+        digenggam(m, T, k, yaw, ease(73.45, 73.60, T))
     n = 240                                                                    # cahaya berputar mengepung
     r = np.random.default_rng(15).random((5, n))
     u = np.clip((T - 71.6 - 0.9 * r[4]) / 1.3, 0, 1)
@@ -1172,7 +1620,9 @@ def balik(m, T):
     bara(m, np.stack((-7 + 14 * r2[0], 1 + 14 * u, -34 + 40 * r2[1]), 1), 0.055 * np.sin(pi * u) * (0.6 + r2[2]), 3)
     if T > 73.5:                                                               # mereka mendekat lalu menatap ke bawah
         for j, (nm, x, z, y_, sk, bj, n) in enumerate((("penyapu", -1.20, -15.35, 1.0, 1.0, None, 4), ("adik", 1.12, -15.25, -1.0, 0.80, "jubah", 4), ("petani", 2.35, -16.6, -1.0, 1.0, "jubah", 3), ("nenek", -2.45, -16.7, 1.0, 1.0, None, 3))):
-            f = n * float(np.interp(T, [73.75 + 0.05 * j, 74.95 + 0.05 * j], [0, 1]))
+            if j == 0 and T <= 74.05:
+                continue
+            f = n * float(np.interp(T, [73.75 + 0.05 * j + 0.30 * (j == 0), 74.95 + 0.05 * j], [0, 1]))
             L = 0.80 * sk
             p0 = V(x, 0, z) - rot(y_)[:, 2] * n * L
             sampai = ease(74.8, 75.1, T)
@@ -1216,7 +1666,7 @@ def akhir(m, T):
     fk = v * (T - 76.0) / 0.30
     kaki = [(q[0] - c) / 0.62 for q in steps(fk, lambda j, d: V(0.15 + 0.17 * d, 0, 1.6 + (j + 0.5) * 0.30))]
     keluh = ease(80.35, 80.6, T)
-    k = raja(m, T, c, 0.12, 0.62, [V(-0.30 + 0.16 * ay, 0.92, 0.62), V(0.12 + 0.22 * ay, 0.62, 0.70)], kaki, noleh=0.10 * ay * (1 - keluh), dongak=-0.22 + 0.42 * keluh, takut=1.0, bara_=0.35, sapu=False, lirik=(0.0, -0.7 + 1.3 * keluh), siang=True)
+    k = raja(m, T, c, 0.12, 0.62, [V(-0.30 + 0.16 * ay, 0.92, 0.62), V(0.12 + 0.22 * ay, 0.62, 0.70)], kaki, noleh=0.10 * ay * (1 - keluh), dongak=-0.22 + 0.42 * keluh, takut=1.0, bara_=0.35, sapu=False, mahkota=False, lirik=(0.0, -0.7 + 1.3 * keluh), siang=True)
     a, b = k["tangan"][0], k["tangan"][1]
     D = unit(b - a)
     ujung = c + V(0.45 * ay + 0.35, 0.40, 1.02)
@@ -1249,70 +1699,102 @@ def akhir(m, T):
 
 
 # ------------------------------------------------------------ kamera
-def kejar_kamera(t, c):
-    """Pandangan di tengah-tengah antara pelari dan Raja Iblis."""
+def kejar_kamera(t, sudut, r, y, w):
+    """Mengitari pelari; w = bagian pandangan yang diberikan kepada Raja Iblis."""
     zr = lari_z(t)
+    c = V(XA + r * sin(np.deg2rad(sudut)), y, zr + r * cos(np.deg2rad(sudut)))
     a, b = unit(V(XA, 13.0, zr) - c), unit(V(XK, 11.6, zr - 11.0) - c)
-    return tuple(c), tuple(c + 13 * unit(0.44 * a + 0.56 * b))
+    return tuple(c), tuple(c + 13 * unit((1 - w) * a + w * b))
 
 
 Z = lambda t, d=0.0: Z0 + LAJU * (t - 33.0) + d                                 # barisan belakang pada detik t
 H_ = HALAMAN
 B_ = BENGKEL
 SHOTS = [
-    bidik("hook", [(0, (1.3, 4.5, 36.2), (0.0, 6.7, 14.0), 57), (0.7, (1.5, 4.9, 37.0), (0.0, 6.8, 14.5), 57), (2.0, (2.4, 8.2, 45.0), (0.1, 6.6, 16.0), 56), (3.2, (3.2, 6.8, 54.6), (0.9, 4.9, 22.0), 55), (4.2, (4.5, 2.9, 58.0), (4.35, 3.0, 48.0), 52), (5.1, (4.75, 2.7, 57.8), (4.75, 2.85, 48.0), 50), (6.2, (4.9, 2.6, 57.4), (4.85, 2.8, 48.0), 49)], pusat=(0, 0, 25), lebar=48, sd=0.24, fast=((0.9, 3.8),)),
-    bidik("raja", [(6.1, (4.2, 15.6, 14.5), (0.2, 13.0, 0.4), 54), (7.3, (2.6, 14.6, 17.0), (0.0, 12.0, 1.0), 54), (8.1, (2.8, 8.4, 23.6), (-0.9, 7.0, 6.0), 55), (8.9, (2.2, 3.2, 25.4), (-1.5, 3.6, 14.0), 54), (9.65, (1.9, 2.7, 33.4), (-1.5, 3.1, 24.0), 54), (10.35, (1.7, 2.9, 42.2), (-1.7, 4.1, 32.0), 54), (11.3, (1.9, 3.1, 45.6), (-1.7, 4.4, 34.0), 54)], pusat=(0, 0, 18), lebar=42, fast=((7.6, 10.5),)),
+    bidik("hook", [(0, (1.3, 4.5, 36.2), (0.0, 6.7, 14.0), 57), (0.55, (0.6, 5.0, 37.0), (0.0, 6.8, 14.3), 57, 1), (1.25, (-4.2, 11.5, 39.5), (0.0, 6.6, 15.5), 57, 4), (1.95, (-7.6, 18.0, 43.0), (0.0, 5.4, 18.5), 57, 5), (2.65, (-3.0, 16.0, 53.0), (0.0, 4.6, 21.5), 56, -1), (3.35, (3.4, 7.8, 59.0), (1.6, 4.4, 33.0), 54, -4), (4.15, (4.5, 3.1, 58.2), (4.35, 3.0, 48.0), 52, -1), (5.1, (4.75, 2.7, 57.8), (4.75, 2.85, 48.0), 50), (6.2, (4.9, 2.6, 57.4), (4.85, 2.8, 48.0), 49)], pusat=(0, 0, 25), lebar=48, sd=0.22, fast=((0.6, 3.9),)),
+    bidik("raja", busur((6.1, (0, 0, 0.4), 84, 15.5, 17.0, (0, 13.4, 0.6), 54, -5), (6.7, (0, 0, 0.5), 46, 15.5, 16.2, (0, 13.2, 0.8), 54, -3), (7.3, (0, 0, 0.8), 12, 16.0, 14.6, (0, 12.0, 1.0), 54, 0)) + [(8.1, (2.8, 8.4, 23.6), (-0.9, 7.0, 6.0), 55, 2), (8.9, (2.2, 3.2, 25.4), (-1.5, 3.6, 14.0), 54), (9.65, (1.9, 2.7, 33.4), (-1.5, 3.1, 24.0), 54), (10.35, (1.7, 2.9, 42.2), (-1.7, 4.1, 32.0), 54), (11.3, (1.9, 3.1, 45.6), (-1.7, 4.4, 34.0), 54)], pusat=(0, 0, 18), lebar=42, sd=0.20, fast=((6.1, 10.5),)),
     bidik("tunduk", [(11.18, (2.55, 2.15, 3.9), (5.5, 1.95, -1.4), 50), (12.4, (2.35, 2.05, 3.5), (5.4, 2.25, -1.7), 51), (13.3, (2.35, 1.9, 2.6), (5.4, 1.85, -2.6), 51), (15.75, (2.45, 1.75, -1.6), (5.4, 1.75, -6.2), 50)], pusat=(3, 0, -4), lebar=24, sd=0.30),
     bidik("adik", [(15.68, (2.6, 2.3, 17.9), (4.7, 1.80, 12.0), 50), (16.7, (3.9, 2.05, 18.6), (4.4, 2.1, 12.0), 51), (17.8, (5.2, 1.85, 18.7), (4.0, 2.75, 11.8), 52)], pusat=(3, 0, 10), lebar=22, sd=0.34),
     bidik("panci", [(17.72, H_ + V(-2.6, 2.3, 6.2), H_ + V(-0.62, 2.45, 0.5), 47), (19.4, H_ + V(-0.7, 2.6, 5.7), H_ + V(-0.50, 2.66, 0.5), 45), (21.2, H_ + V(1.4, 2.9, 4.9), H_ + V(-0.42, 2.72, 0.5), 44)], "dusk", tuple(HALAMAN), 22, 0.48),
     bidik("tetangga", [(21.12, H_ + V(-1.7, 2.45, 7.1), H_ + V(0.42, 2.25, 0.4), 48), (22.9, H_ + V(0.0, 2.55, 6.7), H_ + V(0.55, 2.30, 0.4), 47), (24.7, H_ + V(1.8, 2.65, 6.3), H_ + V(0.45, 2.30, 0.4), 48)], "dusk", tuple(HALAMAN), 22, 0.45),
-    bidik("ksatria", [(24.62, (-3.6, 1.5, 91.4), (-0.4, 2.85, 98.0), 52), (26.2, (-1.2, 1.7, 90.6), (0.0, 2.9, 98.5), 52), (27.2, (1.4, 4.0, 88.4), (0.2, 3.0, 100.0), 53), (28.6, (2.8, 9.4, 84.6), (0.2, 2.2, 106.0), 54)], "dusk", (0, 0, 108), 36, 0.28),
-    bidik("serbu", [(28.52, (4.8, 6.2, 97.5), (0.0, 5.0, 50.0), 56), (29.4, (4.0, 6.6, 90.0), (0.0, 5.0, 40.0), 57), (30.2, (3.2, 9.6, 80.0), (0.0, 5.8, 30.0), 58), (30.95, (2.4, 12.6, 72.0), (0.0, 5.4, 26.0), 59), (31.55, (1.6, 11.2, 69.0), (0.1, 4.6, 32.0), 58), (32.2, (1.0, 3.4, 65.0), (0.15, 3.6, 40.0), 54), (33.35, (0.6, 1.70, 63.4), (0.15, 3.2, 42.0), 53)], pusat=(0, 0, 45), lebar=46, sd=0.22, fast=((28.8, 32.4),)),
+    bidik("ksatria", busur((24.62, (0, 0, 98.0), 222, 8.2, 1.5, (-0.2, 2.9, 98.0), 52, -3), (25.7, (0, 0, 98.0), 186, 8.0, 1.7, (0, 2.9, 98.3), 52, 0), (26.7, (0, 0, 98.5), 148, 9.5, 2.8, (0, 2.9, 99.5), 53, 3), (27.6, (0, 0, 100.0), 158, 14.5, 8.0, (0, 2.4, 104.0), 54, 1), (28.6, (0, 0, 102.0), 178, 19.0, 11.5, (0, 1.8, 107.0), 55, 0)), "dusk", (0, 0, 108), 36, 0.24, fast=((25.0, 28.0),)),
+    bidik("serbu", [(28.52, (4.8, 6.2, 97.5), (0.0, 5.0, 50.0), 56, 3), (29.3, (0.5, 7.0, 91.0), (0.0, 5.0, 40.0), 57, 0), (30.18, (-4.2, 9.6, 81.0), (0.0, 5.8, 30.0), 58, -4)], pusat=(0, 0, 45), lebar=46, sd=0.22, fast=((28.6, 30.2),)),
+    # perang: berputar dari depan pasukan ke samping, ke belakang, lalu naik mengikuti lompatan
+    bidik("perang", [(0.0, (-2.6, 1.5, 49.0), (0.3, 2.9, 57.5), 56, 5), (0.35, (-4.4, 1.6, 47.6), (0.4, 2.8, 51.0), 57, 6), (0.7, (-5.2, 1.9, 46.6), (0.6, 2.9, 43.6), 57, 2), (1.02, (-4.4, 2.5, 44.6), (0.6, 4.0, 35.0), 57, -3), (1.35, (-3.0, 2.9, 41.5), (0.6, 4.6, 28.0), 56, -5), (1.75, (0.8, 3.4, 40.4), (0.2, 5.4, 27.0), 57, -2),
+                      (2.1, (4.9, 7.0, 38.6), (0.2, 8.0, 26.5), 57, 4), (2.5, (6.6, 13.2, 36.0), (0.5, 12.4, 27.0), 56, 7), (3.0, (3.6, 15.8, 36.4), (0.4, 13.2, 27.0), 54, 4)], pusat=(0, 0, 40), lebar=34, sd=0.13, fast=((0.0, 2.98),), rush=((0.3, 1.1), (1.6, 2.2))),
+    bidik("serbu2", [(30.15, (-6.4, 14.5, 78.0), (0.0, 6.4, 27.0), 58, -5), (30.95, (0.6, 14.4, 71.5), (0.0, 5.6, 26.0), 59, 0), (31.55, (4.0, 11.6, 69.0), (0.1, 4.6, 32.0), 58, 4), (32.2, (1.6, 3.4, 65.0), (0.15, 3.6, 40.0), 54, 1), (33.35, (0.4, 1.70, 63.4), (0.15, 3.2, 42.0), 53, 0)], pusat=(0, 0, 45), lebar=46, sd=0.22, fast=((30.2, 32.4),)),
     bidik("barisan", [(33.25, (3.6, 2.7, Z(33.25, 8.6)), (2.3, 2.05, Z(33.25, -0.5)), 52), (34.7, (1.7, 2.55, Z(34.7, 7.4)), (0.35, 2.0, Z(34.7, -0.2)), 51), (36.45, (0.2, 2.45, Z(36.45, 7.0)), (-0.60, 2.0, Z(36.45)), 51)], pusat=(0, 0, 0), lebar=26, sd=0.28),
     bidik("gemetar", [(36.38, (-2.7, 2.35, Z(36.38, 7.2)), (-0.72, 2.05, Z(36.38)), 49), (38.2, (-1.9, 2.25, Z(38.2, 6.9)), (-0.74, 2.02, Z(38.2)), 49), (40.3, (-0.9, 2.2, Z(40.3, 6.6)), (-0.72, 2.0, Z(40.3)), 49)], pusat=(0, 0, 2), lebar=24, sd=0.34),
     bidik("topeng", [(40.22, (1.0, 2.35, Z(40.2, 6.2)), (-0.66, 2.20, Z(40.2)), 49), (41.9, (-0.6, 2.3, Z(40.2, 6.0)), (-0.64, 2.34, Z(40.2)), 49), (43.65, (-2.2, 2.25, Z(40.2, 5.7)), (-0.46, 2.50, Z(40.2)), 50)], pusat=(0, 0, 3), lebar=22, sd=0.45),
     bidik("tanya", [(43.58, (-4.5, 0.85, Z(43.58, 2.7)), (-3.1, 0.08, Z(43.58, 0.0)), 47), (45.1, (-1.25, 0.86, Z(45.1, 2.7)), (-0.4, 0.10, Z(45.1, 0.0)), 47), (46.65, (2.0, 0.90, Z(46.65, 2.7)), (2.3, 0.14, Z(46.65, 0.0)), 47)], pusat=(0, 0, 8), lebar=22, sd=0.60),
     bidik("bengkel", [(46.55, B_ + V(-4.8, 3.3, 10.2), B_ + V(-1.2, 3.1, 0.0), 53), (48.0, B_ + V(-1.6, 3.0, 9.4), B_ + V(-0.2, 3.0, 0.0), 53), (49.4, B_ + V(1.4, 2.8, 9.8), B_ + V(0.2, 3.3, -1.0), 53), (50.45, B_ + V(2.5, 2.7, 10.4), B_ + V(0.3, 3.4, -1.0), 53)], pusat=(400, 0, -3), lebar=24, sd=0.30),
-    bidik("sendiri", [(50.35, (0.75, 2.45, 34.9), (0.02, 1.95, 30.0), 45), (51.6, (0.25, 2.4, 35.1), (0.0, 1.75, 30.0), 45), (52.7, (0.4, 3.6, 38.2), (0.0, 1.9, 28.0), 49), (53.7, (1.6, 9.5, 42.0), (0.0, 2.2, 20.0), 55), (54.7, (1.4, 13.6, 36.0), (0.0, 6.4, 2.0), 55), (55.7, (0.9, 14.6, 22.0), (0.0, 12.2, -10.0), 53), (56.7, (0.3, 14.2, 11.8), (0.0, 12.8, -10.5), 51), (57.6, (0.0, 14.1, 9.4), (0.0, 12.8, -10.5), 50)], pusat=(0, 0, 12), lebar=40, sd=0.27, fast=((52.6, 56.6),)),
+    bidik("sendiri", busur((50.35, (0, 0, 30.0), 62, 5.4, 2.5, (0.0, 1.95, 30.0), 46, 4), (51.5, (0, 0, 30.0), 14, 5.3, 2.4, (0.0, 1.8, 30.0), 46, 1), (52.5, (0, 0, 29.0), -20, 7.0, 4.2, (0.0, 1.9, 28.5), 49, -3), (53.35, (0, 0, 24.0), -23, 13.5, 18.0, (0.6, 1.6, 20.0), 57, -2), (54.3, (0, 0, 14.0), -10, 24.0, 19.5, (0.6, 4.0, 8.0), 56, -1), (55.2, (0, 0, 0.0), 22, 28.0, 15.5, (0.0, 10.0, -6.0), 54, 3), (56.4, (0, 0, -10.5), 10, 23.0, 14.0, (0.0, 12.6, -10.5), 51, 1), (57.6, (0, 0, -10.5), 0, 19.5, 14.0, (0.0, 12.8, -10.5), 50, 0)), pusat=(0, 0, 12), lebar=40, sd=0.24, fast=((52.3, 56.4),)),
     bidik("lepas", [(57.52, (2.1, 2.0, ZL + 6.0), (-0.28, 2.45, ZL), 49), (58.5, (0.6, 1.88, ZL + 6.0), (-0.34, 2.54, ZL), 50), (59.45, (-0.9, 1.75, ZL + 5.9), (-0.38, 2.62, ZL), 50)], pusat=(0, 0, ZL - 6), lebar=24, sd=0.45),
-    bidik("raung", [(59.38, (4.4, 1.60, 23.8), (0.5, 7.4, 3.0), 59), (62.1, (-1.2, 2.10, 24.8), (-0.1, 8.6, 3.0), 61)], pusat=(0, 0, 4), lebar=30, sd=0.40),
-    bidik("kejar", [(t, *kejar_kamera(t, V(*c)), f) for t, c, f in ((61.98, (-17.8, 13.4, -58.6), 58), (62.7, (-16.6, 13.8, -51.2), 58), (63.5, (-15.4, 13.6, -43.8), 58), (64.4, (-14.4, 14.2, -35.6), 58), (65.2, (-13.4, 15.2, -28.0), 58), (66.0, (-12.8, 14.6, -20.6), 57), (66.5, (-12.6, 14.2, -20.0), 56))], pusat=(-4, 6, -46), lebar=42, sd=0.24, fast=((62.0, 66.0),)),
-    bidik("jatuh", [(66.38, (0.6, 10.4, 46.6), (0.0, 1.0, 32.0), 52), (67.4, (0.5, 4.8, 42.0), (0.0, 1.75, 33.6), 48), (68.3, (0.35, 2.55, 40.0), (0.0, 1.85, 34.0), 46), (69.2, (0.1, 2.4, 40.0), (0.0, 1.70, 34.0), 47), (69.9, (-0.4, 4.0, 41.8), (0.0, 1.6, 32.0), 50), (70.8, (-1.2, 9.6, 46.0), (0.0, 3.0, 20.0), 55), (72.0, (-1.2, 14.4, 45.0), (0.0, 6.4, 6.0), 56)], pusat=(0, 0, 25), lebar=36, sd=0.25, fast=((66.5, 68.0), (69.8, 71.6))),
-    bidik("balik", [(71.93, (2.2, 15.4, 5.5), (0.0, 12.6, -14.0), 53), (73.0, (1.0, 14.6, 4.2), (0.0, 12.2, -14.0), 52), (73.9, (0.4, 8.2, 1.4), (0.0, 5.4, -14.0), 52), (74.6, (0.1, 2.8, -5.6), (0.0, 0.95, -14.0), 51), (75.2, (-0.05, 1.85, -8.3), (0.0, 0.62, -14.0), 50), (76.15, (-0.15, 1.7, -8.8), (0.0, 0.60, -14.0), 49)], pusat=(0, 0, -10), lebar=34, sd=0.24, fast=((73.0, 74.8),)),
+    bidik("raung", [(59.38, (4.6, 1.55, 23.4), (0.6, 7.4, 3.0), 59, 4), (59.95, (1.6, 2.2, 24.0), (0.2, 8.0, 3.0), 60, 1), (60.6, (-5.0, 9.6, 23.5), (0.0, 11.0, 2.0), 60, -5), (61.2, (-12.0, 19.5, 17.0), (0.2, 12.6, 1.5), 60, -6), (61.65, (-8.0, 18.6, 20.0), (0.2, 14.0, 1.5), 60, -1), (62.1, (-1.0, 14.0, 23.0), (0.2, 14.6, 1.5), 60, 4)], pusat=(0, 0, 4), lebar=30, sd=0.20, fast=((59.9, 62.1),)),
+    bidik("kejar", [(t, *kejar_kamera(t, a, r, y, w), f, b) for t, a, r, y, w, f, b in ((61.98, -114, 8.8, 15.6, 0.17, 61, 6), (62.5, -86, 9.0, 15.4, 0.33, 60, 3), (63.0, -58, 9.6, 14.9, 0.50, 59, -2), (63.6, -32, 10.6, 14.4, 0.56, 58, -5), (64.2, -8, 11.2, 15.6, 0.52, 58, -2), (64.75, 8, 11.6, 17.2, 0.46, 58, 4), (65.3, -10, 11.0, 15.8, 0.52, 58, 5), (65.85, -34, 9.6, 14.0, 0.50, 58, 0), (66.42, -62, 8.4, 13.2, 0.28, 58, -5))], pusat=(-4, 6, -46), lebar=42, sd=0.17, fast=((61.98, 66.4),)),
+    # duel: mengitari menara mengikuti tiap serangan
+    bidik("duel", busur((0.0, AR + V(0, 0, -0.6), 122, 9.6, AR[1] + 3.0, AR + V(-1.0, 3.8, 0.6), 60, -6), (0.55, AR + V(0, 0, -0.6), 152, 9.8, AR[1] + 2.8, AR + V(-0.4, 5.0, 2.6), 61, -3), (1.15, AR + V(0, 0, -0.8), 198, 10.0, AR[1] + 2.5, AR + V(0.3, 6.6, 3.0), 62, 2), (1.52, AR + V(0, 0, -1.0), 240, 8.0, AR[1] + 3.0, AR + V(0.2, 3.9, 0.0), 57, 5), (1.95, AR + V(0, 0, -1.2), 254, 7.0, AR[1] + 3.3, AR + V(0.1, 3.6, -0.4), 54, 3),
+                          (2.5, AR + V(0, 0, -0.6), 230, 8.6, AR[1] + 4.8, AR + V(0, 3.0, 0.6), 58, -2), (3.1, AR + V(0, 0, 0.0), 178, 9.2, AR[1] + 5.2, AR + V(0, 2.8, 1.0), 60, -7), (3.65, AR + V(0, 0, 0.4), 124, 9.2, AR[1] + 4.8, AR + V(0, 2.8, 1.2), 59, -4), (4.12, AR + V(0.8, 0, -0.6), 108, 9.8, AR[1] + 4.4, AR + V(0.8, 3.2, 0.8), 59, 2),
+                          (4.6, AR + V(1.6, 0, 0.6), 134, 9.8, AR[1] + 6.0, AR + V(1.8, 5.0, 2.2), 59, 5), (5.05, AR + V(1.8, 0, 3.0), 168, 10.8, AR[1] + 9.0, AR + V(1.6, 8.0, 5.0), 59, 2), (5.5, AR + V(0.6, 0, 5.0), 206, 11.4, AR[1] + 11.0, AR + V(0.3, 8.4, 6.0), 58, -4), (5.95, AR + V(-0.6, 0, 4.6), 226, 10.6, AR[1] + 8.2, AR + V(-0.8, 5.8, 5.0), 58, -6),
+                          (6.5, AR + V(-0.6, 0, 3.0), 202, 9.2, AR[1] + 3.6, AR + V(-0.7, 4.6, 4.0), 57, -4), (7.45, AR + V(-0.6, 0, 2.6), 172, 7.4, AR[1] + 2.6, AR + V(-0.5, 4.7, 4.2), 55, 3)), pusat=tuple(AR), lebar=26, sd=0.13, fast=((0.0, 7.4),), rush=((0.9, 1.7), (3.7, 5.9))),
+    bidik("jatuh", [(66.38, (5.4, 10.8, 44.0), (0.0, 1.0, 32.0), 52, 5), (67.2, (3.2, 5.6, 42.0), (0.0, 1.7, 33.4), 49, 2), (68.2, (0.8, 2.6, 40.0), (0.0, 1.85, 34.0), 46), (69.2, (-0.4, 2.4, 40.0), (0.0, 1.70, 34.0), 47), (69.9, (-2.6, 4.6, 41.2), (0.0, 1.6, 32.0), 50, -2), (70.6, (-7.4, 17.0, 43.5), (0.0, 2.4, 22.0), 56, -6), (71.3, (-3.4, 17.2, 48.0), (0.0, 5.0, 10.0), 56, -1), (72.0, (4.5, 15.2, 44.5), (0.0, 6.8, 5.0), 56, 4)], pusat=(0, 0, 25), lebar=36, sd=0.23, fast=((66.5, 68.0), (69.8, 71.95))),
+    bidik("balik", busur((71.93, (0, 0, -14.0), 64, 19.0, 16.6, (0.0, 12.6, -14.0), 54, 5), (72.7, (0, 0, -14.0), 22, 18.6, 15.4, (0.0, 12.4, -14.0), 53, 2), (73.35, (0, 0, -14.0), -26, 18.8, 14.8, (0.0, 11.0, -14.0), 53, -4), (73.95, (0, 0, -14.0), -30, 13.5, 16.8, (0.0, 2.6, -14.0), 54, -6), (74.45, (0, 0, -14.0), -14, 10.0, 7.0, (0.0, -0.2, -14.0), 52, -2), (75.1, (0, 0, -14.0), 0, 5.9, 2.0, (0.0, 0.64, -14.0), 50, 0), (76.15, (0, 0, -14.0), 6, 5.2, 1.7, (0.0, 0.60, -14.0), 49, 0)), pusat=(0, 0, -10), lebar=34, sd=0.22, fast=((72.0, 74.9),)),
     bidik("akhir", [(76.08, (0.9, 3.3, 21.4), (-0.6, 2.9, 9.0), 55), (77.2, (1.5, 2.8, 18.4), (-0.3, 2.35, 9.8), 53), (78.0, (3.2, 2.5, 13.8), (0.6, 1.5, 5.8), 52), (78.8, (2.6, 1.9, 9.6), (0.35, 0.72, 4.2), 49), (80.0, (1.4, 1.6, 9.4), (0.30, 0.62, 5.1), 46), (81.8, (0.6, 1.5, 10.6), (0.28, 0.68, 6.4), 44)], "noon", (0, 0, 900), 10, 0.27),
 ]
-ISI = dict(hook=hook, raja=raja_, tunduk=tunduk, adik=adik_, panci=panci_, tetangga=tetangga, ksatria=ksatria_, serbu=serbu, barisan=barisan_, gemetar=gemetar, topeng=topeng_, tanya=tanya, bengkel=bengkel, sendiri=sendiri, lepas=lepas, raung=raung, kejar=kejar, jatuh=jatuh, balik=balik, akhir=akhir)
+ISI = dict(hook=hook, raja=raja_, tunduk=tunduk, adik=adik_, panci=panci_, tetangga=tetangga, ksatria=ksatria_, serbu=serbu, perang=perang, serbu2=serbu, duel=duel, barisan=barisan_, gemetar=gemetar, topeng=topeng_, tanya=tanya, bengkel=bengkel, sendiri=sendiri, lepas=lepas, raung=raung, kejar=kejar, jatuh=jatuh, balik=balik, akhir=akhir)
 
 
-def animate(m, T):
-    ISI[m.shot](m, T)
+def animate(m, t):
+    ISI[m.shot](m, t - geser(m.shot))
+
+
+CUES = [  # sembilan efek bawaan mesin, dipasang di detik kejadian
+    (0.05, "rumble"), *[(round(0.25 + 0.455 * j, 2), "step") for j in range(7)], (1.0, "pass"), (1.55, "thump"), (2.0, "wind"), (4.6, "pass"), (5.3, "thump"), (5.32, "chime"),                  # pawai, panci
+    (6.35, "rumble"), (7.0, "thump"), (7.9, "pass"), (8.95, "wind"), (9.02, "rumble"), *[(t, "thump") for t in (9.84, 10.07, 10.30, 10.53)], (10.42, "ski"), (10.45, "crack"),                  # terompet, genderang, api
+    (11.5, "click"), (12.05, "wind"), (12.28, "ski"), (12.34, "pass"), (12.45, "crack"), (13.45, "click"), (14.4, "thump"),                                                                        # diambil
+    (16.0, "wind"), (16.2, "ski"), (16.5, "pass"), (16.8, "rumble"),
+    (17.9, "click"), (18.3, "pass"), (18.9, "thump"), (18.93, "click"), *[(t, "ski") for t in (19.45, 19.7, 19.95, 20.2)], *[(round(20.3 + 0.09 * j, 2), "click") for j in range(6)], (20.98, "chime"),
+    (21.8, "click"), (24.05, "click"), (24.3, "chime"),
+    (24.75, "wind"), (25.4, "chime"), (26.6, "chime"), (26.95, "chime"), (27.25, "chime"), (27.5, "pass"),                                                                                        # ksatria
+    *[(round(28.75 + 0.12 * j, 2), "step") for j in range(18)], (28.8, "rumble"), (29.5, "pass"), (30.1, "wind"), (30.5, "ski"),
+    (30.97, "thump"), (30.97, "crack"), (30.98, "rumble"), (31.05, "pass"), (31.15, "ski"), *[(round(31.3 + 0.13 * j, 2), ("click", "thump", "crack")[j % 3]) for j in range(8)], (32.05, "click"), (32.25, "click"), (32.42, "click"),
+    *[(round(33.45 + 0.19 * j, 2), "click") for j in range(6)], *[(round(35.0 + 0.58 * j, 2), "step") for j in range(9)], (36.6, "wind"), *[(round(38.3 + 0.11 * j, 2), "click") for j in range(12)],     # menyelinap, gemetar
+    (40.6, "ski"), (40.75, "wind"), (41.1, "crack"), (42.3, "chime"), (42.6, "click"),                                                                                                             # topeng dibuka
+    *[(round(43.8 + 0.58 * j, 2), "step") for j in range(5)], (44.0, "wind"), (46.05, "chime"),
+    (46.7, "rumble"), *[(round(46.95 + 0.25 * j, 2), k) for j in range(5) for k in ("click", "thump")], (49.1, "wind"), (49.76, "thump"), (49.78, "step"), (49.8, "rumble"),
+    (50.7, "click"), (51.1, "click"), (51.9, "chime"), (52.9, "pass"), (53.4, "wind"), (55.6, "rumble"), (56.6, "thump"), (56.62, "crack"),                                                         # seribu orang, satu iblis
+    (58.1, "click"), (58.4, "pass"), (58.75, "chime"),
+    (59.8, "crack"), (59.85, "rumble"), (59.95, "wind"), (60.2, "ski"), (60.75, "rumble"), (60.95, "ski"), (61.35, "crack"), (61.45, "pass"),                                                      # raungan, pedang
+    *[(round(62.05 + 0.22 * j, 2), "step") for j in range(18)], (62.1, "rumble"), *[(round(a - 0.02, 2), "pass") for a, _, _ in TEBAS], *[(round(a + 0.05, 2), "ski") for a, _, _ in TEBAS],
+    *[(t, k) for t in (63.30, 64.30, 65.62) for k in ("crack", "thump")], (63.4, "rumble"), (64.70, "crack"), (64.72, "thump"), (64.75, "rumble"), (65.7, "rumble"), (66.2, "wind"),
+    (67.6, "click"), (68.1, "click"), (68.36, "ski"), (68.80, "thump"), (68.82, "click"), (69.0, "chime"), *[(round(69.72 + 0.045 * j, 2), "click") for j in range(10)], (70.2, "chime"),
+    (70.7, "pass"), *[(round(70.85 + 0.05 * j, 2), "click") for j in range(18)], (70.9, "ski"), (71.0, "chime"), (71.4, "chime"),                                                                 # topeng berjatuhan
+    (72.1, "rumble"), (72.6, "thump"), (73.0, "chime"), (73.4, "wind"), (73.45, "ski"), (73.9, "chime"), (74.7, "pass"), (74.85, "click"), (75.25, "chime"),
+    (76.15, "pass"), (76.3, "chime"), *[(round(76.4 + 0.30 * j, 2), "step") for j in range(6)], (77.6, "pass"), *[(round(78.35 + 0.56 * j, 2), "ski") for j in range(5)], (80.62, "chime"), (80.8, "wind"),
+]
+
+
+def jam_baru(t):
+    """Jam lama ke jam video setelah dua ruang sunyi disisipkan."""
+    return t if t < 30.15 else t + SISIP1 if t < 66.38 else t + SISIP2
+
+
+CUES_PERANG = [
+    *[(round(0.02 + 0.095 * j, 3), "step") for j in range(14)], (0.0, "rumble"), (0.35, "pass"), (0.75, "wind"), (1.05, "pass"),
+    *[(round(HANTAM + 0.05 * j, 2), k) for j in range(3) for k in ("crack", "thump")], (1.32, "rumble"), (1.45, "click"), (1.52, "click"),        # tombak pecah
+    (1.66, "wind"), (1.70, "ski"), (1.74, "pass"), (1.80, "thump"), (1.86, "crack"), (1.92, "thump"), (2.15, "wind"), (2.6, "chime"), (2.75, "wind"),
+]
+CUES_DUEL = [
+    (0.02, "wind"), (0.10, "rumble"), (0.34, "thump"), (0.36, "crack"), (0.58, "thump"), (0.59, "crack"), (0.62, "rumble"), (0.95, "wind"), (1.22, "ski"), (1.30, "pass"),
+    *[(DENTANG, k) for k in ("thump", "crack", "chime", "rumble")], (1.56, "click"), (1.64, "ski"), (1.74, "crack"), (1.86, "click"),                    # dentang
+    (2.05, "ski"), (2.45, "pass"), (2.75, "wind"), (3.05, "crack"), (3.07, "rumble"), (3.10, "ski"), (3.35, "wind"), *[(round(2.80 + 0.14 * j, 2), "click") for j in range(7)], (3.70, "pass"),
+    (3.98, "pass"), *[(TANCAP, k) for k in ("thump", "crack", "rumble")], (4.16, "ski"), *[(round(4.36 + 0.085 * j, 3), "step") for j in range(8)], (4.7, "crack"), (5.04, "pass"), (5.10, "wind"),
+    *[(PUKUL, k) for k in ("thump", "crack", "chime")], (5.50, "chime"), (5.62, "wind"), (TANGKAP, "thump"), (6.08, "click"), (6.35, "crack"), (6.37, "rumble"), (6.55, "wind"), (6.75, "rumble"), (6.95, "ski"), (7.15, "wind"),
+]
 
 
 scene = Scene(
-    length=81.6, fps=30, audio_start=0, shots=SHOTS, world=dunia, animate=animate, cast=tuple(K_.SPEC.values()), signs=(desa.TEKS, "DEMON PARADE", "SOUP"),
+    length=92.0, fps=30, audio_start=0, shots=SHOTS, world=dunia, animate=animate, cast=tuple(K_.SPEC.values()), signs=(desa.TEKS, "DEMON PARADE", "SOUP"),
     shader=Path(__file__).with_name("sihir.glsl").read_text(encoding="utf-8"),
-    cues=[  # sembilan efek bawaan mesin, dipasang di detik kejadian
-        (0.05, "rumble"), *[(round(0.25 + 0.455 * j, 2), "step") for j in range(7)], (1.0, "pass"), (1.55, "thump"), (2.0, "wind"), (4.6, "pass"), (5.3, "thump"), (5.32, "chime"),                  # pawai, panci
-        (6.35, "rumble"), (7.0, "thump"), (7.9, "pass"), (8.95, "wind"), (9.02, "rumble"), *[(t, "thump") for t in (9.84, 10.07, 10.30, 10.53)], (10.42, "ski"), (10.45, "crack"),                  # terompet, genderang, api
-        (11.5, "click"), (12.05, "wind"), (12.28, "ski"), (12.34, "pass"), (12.45, "crack"), (13.45, "click"), (14.4, "thump"),                                                                        # diambil
-        (16.0, "wind"), (16.2, "ski"), (16.5, "pass"), (16.8, "rumble"),
-        (17.9, "click"), (18.3, "pass"), (18.9, "thump"), (18.93, "click"), *[(t, "ski") for t in (19.45, 19.7, 19.95, 20.2)], *[(round(20.3 + 0.09 * j, 2), "click") for j in range(6)], (20.98, "chime"),
-        (21.8, "click"), (24.05, "click"), (24.3, "chime"),
-        (24.75, "wind"), (25.4, "chime"), (26.6, "chime"), (26.95, "chime"), (27.25, "chime"), (27.5, "pass"),                                                                                        # ksatria
-        *[(round(28.75 + 0.12 * j, 2), "step") for j in range(18)], (28.8, "rumble"), (29.5, "pass"), (30.1, "wind"), (30.5, "ski"),
-        (30.97, "thump"), (30.97, "crack"), (30.98, "rumble"), (31.05, "pass"), (31.15, "ski"), *[(round(31.3 + 0.13 * j, 2), ("click", "thump", "crack")[j % 3]) for j in range(8)], (32.05, "click"), (32.25, "click"), (32.42, "click"),
-        *[(round(33.45 + 0.19 * j, 2), "click") for j in range(6)], *[(round(35.0 + 0.58 * j, 2), "step") for j in range(9)], (36.6, "wind"), *[(round(38.3 + 0.11 * j, 2), "click") for j in range(12)],     # menyelinap, gemetar
-        (40.6, "ski"), (40.75, "wind"), (41.1, "crack"), (42.3, "chime"), (42.6, "click"),                                                                                                             # topeng dibuka
-        *[(round(43.8 + 0.58 * j, 2), "step") for j in range(5)], (44.0, "wind"), (46.05, "chime"),
-        (46.7, "rumble"), *[(round(46.95 + 0.25 * j, 2), k) for j in range(5) for k in ("click", "thump")], (49.1, "wind"), (49.76, "thump"), (49.78, "step"), (49.8, "rumble"),
-        (50.7, "click"), (51.1, "click"), (51.9, "chime"), (52.9, "pass"), (53.4, "wind"), (55.6, "rumble"), (56.6, "thump"), (56.62, "crack"),                                                         # seribu orang, satu iblis
-        (58.1, "click"), (58.4, "pass"), (58.75, "chime"),
-        (59.8, "crack"), (59.85, "rumble"), (59.95, "wind"), (60.2, "ski"), (60.75, "rumble"), (60.95, "ski"), (61.35, "crack"), (61.45, "pass"),                                                      # raungan, pedang
-        *[(round(62.05 + 0.22 * j, 2), "step") for j in range(18)], (62.1, "rumble"), *[(round(a - 0.02, 2), "pass") for a, _, _ in TEBAS], *[(round(a + 0.05, 2), "ski") for a, _, _ in TEBAS],
-        *[(t, k) for t in (63.30, 64.30, 65.62) for k in ("crack", "thump")], (63.4, "rumble"), (64.70, "crack"), (64.72, "thump"), (64.75, "rumble"), (65.7, "rumble"), (66.2, "wind"),
-        (67.6, "click"), (68.1, "click"), (68.36, "ski"), (68.80, "thump"), (68.82, "click"), (69.0, "chime"), *[(round(69.72 + 0.045 * j, 2), "click") for j in range(10)], (70.2, "chime"),
-        (70.7, "pass"), *[(round(70.85 + 0.05 * j, 2), "click") for j in range(18)], (70.9, "ski"), (71.0, "chime"), (71.4, "chime"),                                                                 # topeng berjatuhan
-        (72.1, "rumble"), (72.6, "thump"), (73.0, "chime"), (73.4, "wind"), (73.45, "ski"), (73.9, "chime"), (74.7, "pass"), (74.85, "click"), (75.25, "chime"),
-        (76.15, "pass"), (76.3, "chime"), *[(round(76.4 + 0.30 * j, 2), "step") for j in range(6)], (77.6, "pass"), *[(round(78.35 + 0.56 * j, 2), "ski") for j in range(5)], (80.62, "chime"), (80.8, "wind"),
-    ],
+    cues=[(round(jam_baru(t), 2), k) for t, k in CUES] + [(round(t + geser("perang"), 2), k) for t, k in CUES_PERANG] + [(round(t + geser("duel"), 2), k) for t, k in CUES_DUEL],
 )

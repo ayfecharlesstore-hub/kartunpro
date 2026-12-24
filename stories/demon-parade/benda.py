@@ -200,8 +200,18 @@ def barisan(m, p, yaw, T, benih=0, jalan=1.0, dongak=0, lepas=None, laju=2.2, ob
     return h[ob]
 
 
+def bentuk_mahkota(a, c, H, g):
+    """Mahkota emas berduri; c = tengah kepala."""
+    K = lambda x, y, z: c + H @ V(x, y, z)
+    for j in range(5):                                                         # mahkota
+        t = (j - 2) * 0.52
+        p = K(0.27 * sin(t), 0.27, 0.24 * cos(t) - 0.02)
+        tanduk(a, p, H @ V(0.35 * sin(t), 1, 0.35 * cos(t)), V(0, 0, 0), 0.22 if j != 2 else 0.30, 0.062, EMAS, 4, 8)
+    putar(a, c, [0.285, 0.315, 0.31, 0.27], [0.19, 0.20, 0.27, 0.28], CAT, EMAS, H, 0.94, g, 33)
+
+
 # ------------------------------------------------------------ Raja Iblis, tinggi dasar 2,3 (dikali s)
-def raja(m, T, o, yaw=0.0, s=1.0, tangan=None, kaki=None, noleh=0.0, dongak=0.0, buka=0.0, takut=0.0, pedang=0.0, bara_=1.0, lean=0.0, sapu=False, marah=1.0, lirik=(0.0, 0.0), arah_pedang=None, bob=0.0, siang=False):
+def raja(m, T, o, yaw=0.0, s=1.0, tangan=None, kaki=None, noleh=0.0, dongak=0.0, buka=0.0, takut=0.0, pedang=0.0, bara_=1.0, lean=0.0, sapu=False, marah=1.0, lirik=(0.0, 0.0), arah_pedang=None, bob=0.0, siang=False, mahkota=True, genggam=False):
     """tangan = [kiri, kanan] di koordinat dasar; kaki sama. Mengembalikan titik kepala dunia dan ukurannya."""
     a = Mesh()
     a.eye = m.eye
@@ -237,7 +247,7 @@ def raja(m, T, o, yaw=0.0, s=1.0, tangan=None, kaki=None, noleh=0.0, dongak=0.0,
     N = normals(q, False)
     if N[6, 9, 2] > 0:
         q, N = q[:, ::-1], -normals(q[:, ::-1], False) * -1
-    a.add(q, CAT, MERAH_IBLIS, N, q)
+    a.add(q, 175, 0, N, np.stack((u, w, 0 * u), 2) if q[0, 0, 0] * u[0, 0] > 0 else np.stack((-u, w, 0 * u), 2))
     a.add(q[:, ::-1] + V(0, 0, 0.02), CAT, MERAH, -N[:, ::-1], q[:, ::-1])
     # lengan
     tangan = tangan or [V(-0.95, 0.75, 0.25), V(0.95, 0.75, 0.25)]
@@ -250,7 +260,7 @@ def raja(m, T, o, yaw=0.0, s=1.0, tangan=None, kaki=None, noleh=0.0, dongak=0.0,
         A = align(arah)
         putar(a, t - 0.25 * arah, [0.13, 0.165, 0.17, 0.15], [0, 0.02, 0.14, 0.16], CAT, EMAS, A, garis=g, n=21)
         bola(a, t, 0.155, LAVA, eye3, g, L, 17, 11)
-        for i in range(4):                                                     # jari bercakar
+        for i in range(0 if genggam and d < 0 else 4):                         # jari bercakar
             v = unit(arah + 0.55 * (A @ V(cos(2.1 * i), 0, sin(2.1 * i)))) if d < 0 or not (pedang > 0 or sapu) else unit(V(0.4 * cos(1.6 * i), 0.1, 1))
             a.rod(t + 0.10 * v, t + 0.26 * v, 0.045, LAVA, L, 8)
             tanduk(a, t + 0.25 * v, v, V(0, -0.2, 0), 0.10, 0.045, TULANG, 4, 7)
@@ -263,11 +273,8 @@ def raja(m, T, o, yaw=0.0, s=1.0, tangan=None, kaki=None, noleh=0.0, dongak=0.0,
     for d in (-1, 1):
         ujung = tanduk(a, K(0.21 * d, 0.22, 0.02), H @ V(0.95 * d, 0.35, 0.05), H @ V(-0.25 * d, 0.95, 0.10), 0.62, 0.115, BESI, 9, 13, g)
         bola(a, K(0.36 * d, 0.02, -0.02), V(0.15, 0.06, 0.04), LAVA, H @ roll(0.55 * d), g, L * 0.5, 11, 7)
-    for j in range(5):                                                         # mahkota
-        t = (j - 2) * 0.52
-        p = K(0.27 * sin(t), 0.27, 0.24 * cos(t) - 0.02)
-        tanduk(a, p, H @ V(0.35 * sin(t), 1, 0.35 * cos(t)), V(0, 0, 0), 0.22 if j != 2 else 0.30, 0.062, EMAS, 4, 8)
-    putar(a, c, [0.285, 0.315, 0.31, 0.27], [0.19, 0.20, 0.27, 0.28], CAT, EMAS, H, 0.94, g, 33)
+    if mahkota:
+        bentuk_mahkota(a, c, H, g)
     for d in (-1, 1):
         e = V(0.135 * d, 0.035, 0.285)
         if takut < 0.5:
@@ -715,3 +722,31 @@ def langit(m, T):
 def bulan(m, arah=(-0.10, 0.36, -0.93), r=17.0):
     c = m.eye + 205 * unit(V(*arah))
     m.ball(c, r, BULAN, n=33, m=21)
+
+
+def percik(m, c, t, n=70, laju=9.0, benih=0, warna=0, umur=0.9, besar=0.10, berat=9.0, arah=None):
+    """Percikan api dari satu benturan; t = detik sejak benturan."""
+    if not 0 <= t < umur:
+        return
+    r = np.random.default_rng(benih).random((5, n))
+    v = unit(np.stack((r[0] * 2 - 1, r[1] * 1.6 - 0.45, r[2] * 2 - 1), 1)) * (laju * (0.35 + 0.9 * r[3]))[:, None]
+    if arah is not None:
+        v = v + np.asarray(arah, float)
+    for j in range(3):                                                         # ekor
+        u = max(0.0, t - 0.022 * j)
+        q = np.asarray(c, float) + v * u - np.array([0, berat, 0]) * u * u
+        bara(m, q, besar * (1 - 0.28 * j) * (0.5 + r[4]) * (1 - t / umur) ** 0.7, warna)
+
+
+def serpih(m, c, t, n=30, laju=8.0, benih=0, ukuran=0.4, warna=ABU, lantai=None, arah=(0, 0, 0)):
+    """Pecahan batu terlempar."""
+    if t < 0 or t > 2.2:
+        return
+    r = np.random.default_rng(benih).random((6, n))
+    for j in range(n):
+        v = laju * V(r[0, j] * 2 - 1, 0.3 + r[1, j], r[2, j] * 2 - 1) + np.asarray(arah, float)
+        q = np.asarray(c, float) + v * t - V(0, 10 * t * t, 0)
+        if lantai is not None and q[1] < lantai:
+            continue
+        if np.linalg.norm(q - m.eye) > 1.6:
+            kotak(m, q, ukuran * V(0.5 + r[3, j], 0.4 + 0.6 * r[4, j], 0.5 + r[5, j]), CAT, warna, rot(6 * t + j) @ tilt(7 * t + 2 * j), 0.025)

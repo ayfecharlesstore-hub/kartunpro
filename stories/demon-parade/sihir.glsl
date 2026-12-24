@@ -359,6 +359,24 @@ void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q
         c+=vec3(.42,.20,.05)*pow(1.-g,2.);
         col=c*mix(vec3(1.),vec3(.80,.66,.70)/vec3(.249,.363,.647),storm)+sinar(P,n)*.5/kaliMalam();
     }
+    if(k==175){                                 // jubah Raja Iblis: lambang tanduk emas dan ujung menyala
+        vec2 p=vec2(Q.x,(Q.y-.40)*1.55);
+        vec3 c=mix(vec3(.78,.10,.16),vec3(.46,.05,.14),smoothstep(.1,.9,Q.y));
+        float lipat=.5+.5*sin(Q.x*17.+2.*Q.y);c*=.80+.28*lipat;
+        float r=length(p),t=0.;
+        t=max(t,smoothstep(.035,.018,abs(r-.52)));
+        vec2 h=vec2(abs(p.x),p.y);
+        t=max(t,smoothstep(.02,.0,max(length(h-vec2(.10,-.06))-.27,-(length(h-vec2(.02,-.12))-.235)))*step(.05,h.x)*step(h.y,.10));
+        t=max(t,smoothstep(.02,.0,length(p*vec2(1.,.85)-vec2(0.,.12))-.17));
+        t*=1.-smoothstep(.0,.02,.045-length(h-vec2(.07,.11)))*1.;
+        t*=1.-smoothstep(.0,.015,.03-abs(p.y-.23))*step(abs(p.x),.07)*step(.5,fract(p.x*18.));
+        t=max(t,smoothstep(.93,.95,abs(Q.x)));
+        c=mix(c,vec3(1.15,.74,.20),t);
+        float api_=Q.y-.86+.07*abs(sin(Q.x*13.))+.02*sin(tm*5.+Q.x*9.);
+        c=mix(c,vec3(1.3,.52,.10),smoothstep(.0,.03,api_));c=mix(c,vec3(1.5,1.1,.4),smoothstep(.07,.10,api_));
+        col=c*mix(vec3(1.),vec3(.86,.70,.78)/vec3(.249,.363,.647),storm)*(.72+.35*smoothstep(-.4,.7,nl));
+        col+=.35*sinar(P,n)/kaliMalam();
+    }
     if(k==172)col=pancar(mix(vec3(1.5,.62,.10),vec3(1.7,1.3,.5),smoothstep(.5,.0,length(Q.xy))),P);
     if(k==173)col=pancar(vec3(1.45,.80,.26)*(v<.5?1.:.8),P);                          // lampion
     if(k==174){float g=.5+.5*sin(Q.x*9.);col=mix(vec3(1.02,.62,.30),vec3(.70,.33,.15),smoothstep(.6,-.4,nl+.2*n.y));col+=vec3(.45,.32,.22)*smoothstep(.02,.0,abs(fract(Q.x*.16+.1)-.18)-.035)+vec3(.05)*g;col*=mix(vec3(1.),vec3(.80,.74,.60)/vec3(.249,.363,.647),storm);col+=.4*sinar(P,n)/kaliMalam();} // panci tembaga
