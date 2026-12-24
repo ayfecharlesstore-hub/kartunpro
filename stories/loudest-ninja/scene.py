@@ -957,10 +957,10 @@ def genderang_bambu(m, T):
     for x, z, r, h_ in ((-2.5, -1.6, 1.15, 1.05), (0.3, -1.6, 1.05, 1.15)):
         tunggul(m, HT + V(x, 0, z), r, h_, x)
     irama(m, T, HT + V(-1.0, 0.2, -1.2))
-    P = BARISAN * V(1.25, 1, -1.0) + V(0, 0, -2.0) - V(0, 0, 0.9 * (T - 73.3))
+    P = BARISAN * V(0.85, 1, 0.75) + V(-0.6, 0, -1.6) + V(0, 0, 0.7 * (T - 73.3))   # barisan maju di belakang Dru, terlihat kamera
     mati = np.full(len(P), 99.0)
     mati[[0, 1]], mati[[2, 3]], mati[[4, 5]] = TB[2], TB[3], TB[4]
-    pasukan(m, T, HT + P, pi, np.floor(4 * (1.8 * T + np.arange(len(P)) * 0.3)).astype(int) % 4, mati, padat_ketuk(lalu_ketuk(T)), 80, 1.05)
+    pasukan(m, T, HT + P, 0.0, np.floor(4 * (1.8 * T + np.arange(len(P)) * 0.3)).astype(int) % 4, mati, padat_ketuk(lalu_ketuk(T)), 80, 1.05)
     for j, i in enumerate((0, 1, 2, 3, 4, 5)):                                 # ninja menyambar tepat di ketukan
         u = np.clip((T - mati[i] + 0.35) / 0.55, 0, 1.6)
         if 0 < u < 1.6:
@@ -1247,6 +1247,22 @@ def gong_kena(m, T):
 TELAN2 = 109.35
 
 
+TOPI = KG_(2.9, 0, 1.9)                                                        # tempat topi Dru jatuh
+
+
+def topi_jatuh(m, T):
+    """Topi terlepas saat Dru dihantam, berputar di udara, lalu tergeletak di lantai sampai akhir."""
+    t = T - 111.16
+    if t <= 0 or T > 124.0:                                                    # sejak "bebas" letaknya di luar bingkai
+        return
+    u = min(1.0, t / 0.86)
+    p = lerp(KG_(1.6, 3.0, -2.6), TOPI + V(0, 0.54, 0), u) + V(0, 2.6 * 4 * u * (1 - u), 0)
+    v = max(0.0, t - 0.86)
+    if 0 < v < 0.3:
+        p = p + V(0, 0.45 * sin(pi * v / 0.3), 0)
+    K_.topi_band(m, p, rot(0.6 + 5.0 * u) @ roll(1.50 * u + 2 * pi * u), 0.0)
+
+
 def telan_gong(m, T):
     """Bunyi terbesar di dunia pun ditelannya."""
     hutan_malam(m, T, KG_(0, 5, 2), 0.14 * (1 - 0.5 * ease(109.6, 110.2, T)))
@@ -1271,7 +1287,8 @@ def telan_gong(m, T):
     if t <= 0:
         dru(m, T, o, 0.35, (-0.60, 1.30, 0.40), (0.60, 1.30, 0.40), stik_=False, nod=-0.35 * kaget, lean=-0.05, rasa=dict(mata=1.1 + 0.4 * kaget, alis=0.8, sedih=0.7 * kaget, senyum=0.4 - 0.9 * kaget))
     else:
-        dru(m, T, o, 0.35, (-0.9, 2.2, 0.2), (0.9, 2.3, 0.2), stik_=False, lean=-0.95 * ease(0, 0.4, t), nod=-0.4, feet=[(o + V(-0.3, 0.5 * (o[1] > 0.1), 0.9), None), (o + V(0.3, 0.3 * (o[1] > 0.1), 0.9), None)], rasa=dict(mata=0.3, senyum=-0.6, buka=0.6))
+        topi_jatuh(m, T)
+        dru(m, T, o, 0.35, (-0.9, 2.2, 0.2), (0.9, 2.3, 0.2), stik_=False, baju="polos", lean=-0.95 * ease(0, 0.4, t), nod=-0.4, feet=[(o + V(-0.3, 0.5 * (o[1] > 0.1), 0.9), None), (o + V(0.3, 0.3 * (o[1] > 0.1), 0.9), None)], rasa=dict(mata=0.3, senyum=-0.6, buka=0.6))
 
 
 # ------------------------------------------------------------ satu bunyi yang tersisa
@@ -1286,7 +1303,8 @@ def lalu_jantung(T):
 
 
 def terbaring(m, T, rasa, **a):
-    """Dru telentang, kepala ke arah gong."""
+    """Dru telentang, kepala ke arah gong; topinya tergeletak di dekatnya."""
+    topi_jatuh(m, T)
     o = BARING
     a.setdefault("kiri", (-0.95, 0.35, -0.75))
     a.setdefault("kanan", (0.95, 0.35, -0.75))
@@ -1575,7 +1593,7 @@ def puncak(m, T):
             suara_lepas(m, T, p0 - V(0, 3, 0), t0, 5, 660 + i, laju=14)
 
 
-def bulan_(m, arah=(0.10, 0.42, 0.90), r=26.0):
+def bulan_(m, arah=(0.10, 0.42, 0.90), r=38.0):
     c = m.eye + 260 * unit(V(*arah))
     m.ball(c, r, 183, 0.0, n=41, m=27)
 

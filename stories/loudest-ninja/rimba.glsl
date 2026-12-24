@@ -416,7 +416,7 @@ void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q
                 if(bulanRetak(q,r)>.5)c=vec3(.20,.16,.34);
                 float d=telapak(q.xy);if(d<0.)c=mix(vec3(.34,.28,.50),vec3(.52,.46,.66),smoothstep(-.06,0.,d));else if(d<.022)c=vec3(.18,.14,.30);
             }
-            col=mix(c,air,.10);
+            col=pancar(c*.93,P);                 // tanpa kabut, supaya bulan tetap terang
         }
         if(k==184){                             // pulau melayang: rumput di atas, batu berlapis di bawah
             float g=smoothstep(.55,.78,n.y);
