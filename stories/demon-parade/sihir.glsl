@@ -1,0 +1,371 @@
+void deform(inout vec3 p,inout vec3 n){}
+vec3 palet(float v){
+    vec3 w[46]=vec3[46](vec3(.90,.20,.16),vec3(.12,.42,.78),vec3(1.,.74,.16),vec3(.16,.62,.36),vec3(1.02,.98,.90),vec3(.10,.66,.68),vec3(1.,.50,.14),vec3(.96,.50,.58),vec3(.52,.32,.20),vec3(.70,.30,.20),
+        vec3(.78,.64,.40),vec3(.14,.20,.40),vec3(.52,.54,.60),vec3(.16,.11,.14),vec3(.40,.22,.13),vec3(1.02,1.,1.),vec3(.26,.44,.70),vec3(.52,.34,.72),vec3(.40,.06,.11),vec3(1.,.46,.45),vec3(.95,.80,.56),vec3(.10,.07,.12),
+        vec3(.27,.47,.20),vec3(.56,.62,.34),vec3(.52,.74,.88),vec3(.99,.86,.50),vec3(.74,.31,.23),vec3(.30,.32,.43),vec3(.82,.86,.93),vec3(.17,.17,.21),vec3(.68,.57,.85),vec3(.66,.43,.26),vec3(.33,.23,.20),vec3(1.,.77,.18),vec3(1.04,1.01,.93),vec3(.45,.68,.58),
+        vec3(.30,.16,.46),vec3(.50,.14,.24),vec3(.15,.33,.42),vec3(.94,.50,.26),vec3(1.05,.98,.84),vec3(.62,.24,.82),vec3(.20,.62,.40),vec3(.23,.21,.33),vec3(.92,.16,.20),vec3(.34,.30,.44));
+    return w[int(v+.5)];
+}
+vec3 bunga(vec3 Q,vec3 dasar,vec3 kelopak){
+    vec2 p=vec2(atan(Q.x,Q.z)*1.15,Q.y*2.6);p.x+=.5*mod(floor(p.y*1.35),2.);p*=vec2(1.35);
+    vec2 f=fract(p)-.5,i=floor(p);
+    float h=hash(i),a=atan(f.x,f.y)+h*6.;
+    float r=length(f);
+    vec3 c=dasar;
+    if(r<.23+.09*cos(5.*a))c=kelopak;
+    if(r<.09)c=vec3(1.,.76,.18);
+    return c;
+}
+// ---- sihir: warna pijar 0 api, 1 ungu, 2 merah gelap, 3 emas, 4 biru petir
+vec3 pijar(float v){return v<.5?vec3(1.40,.62,.10):v<1.5?vec3(.86,.22,1.55):v<2.5?vec3(1.20,.12,.10):v<3.5?vec3(1.42,.98,.30):vec3(.70,.88,1.70);}
+vec3 kaliMalam(){return mix(vec3(1.),vec3(.249,.363,.647),storm);}
+vec3 kabutMesin(){return mix(mix(air,vec3(1.,.745,.671),dawn*.69),vec3(.157,.261,.489),storm);}
+float tebalKabut(vec3 P){float d=length(eye-P);return mix(1.-exp(-mix(.0068,.00153,wide)*max(0.,d-6.)),1.-exp(-.014*d),storm);}
+vec3 pancar(vec3 c,vec3 P){float f=tebalKabut(P);return ((c-kabutMesin()*f)/max(1.-f,.004))/kaliMalam();}
+float garisLingkar(float r,float a,float w){return smoothstep(w,w*.4,abs(r-a));}
+float rune(vec2 p,float ph){                  // 1 = garis bercahaya lingkaran sihir
+    float r=length(p),a=atan(p.x,p.y);
+    float g=max(garisLingkar(r,.965,.034),max(garisLingkar(r,.80,.024),max(garisLingkar(r,.44,.024),garisLingkar(r,.13,.05))));
+    float b=a+ph;
+    vec2 q=r*vec2(sin(b),cos(b));
+    for(int i=0;i<6;i++){float t=float(i)*1.04719755;vec2 d=vec2(cos(t),sin(t));if(i<3||r<.80)g=max(g,smoothstep(.026,.010,abs(dot(q,d)-.40))*step(r,.80));}
+    float c=a*18./6.2831853-ph*2.8;
+    vec2 u=vec2(fract(c)-.5,(r-.885)/.055);
+    float h=hash(vec2(floor(c),3.));
+    if(abs(u.y)<1.&&abs(u.x)<.34){
+        float s=min(abs(u.x-.18*sin(9.*h)),min(abs(u.y-(h*1.6-.8))*.5,abs(u.x*1.6+u.y*(h-.5))));
+        g=max(g,smoothstep(.16,.07,s));
+    }
+    float c2=a*10./6.2831853+ph*1.6;
+    vec2 w=vec2(fract(c2)-.5,(r-.62)/.10);
+    if(length(w)<.62&&length(w)>.42)g=max(g,1.);
+    if(length(w)<.18)g=max(g,1.);
+    return g;
+}
+bool lenyap(int k,vec3 Q,float v){
+    if(k==163)return noise(Q.xy*.085+Q.z*.07+v*.03)<fract(v)*.92+.06;               // gumpalan asap ungu yang larut
+    if(k==164){float r=length(Q.xy);if(r>1.||r>Q.z-floor(Q.z/10.)*10.)return true;return rune(Q.xy,floor(Q.z/10.)*.01)<.5;}
+    if(k==165){float t=Q.y,n=noise(vec2(Q.x*.30,t*.18-tm*.35))*.6+noise(vec2(Q.x*.9,t*.5-tm*.8))*.4;return n<.22+.62*t+.55*fract(v);}
+    if(k==166){float n=noise(vec2(Q.x*.55-tm*.5,Q.y*.33));return n<.16+.75*fract(v)+.5*abs(Q.y-.5)*(1.-Q.x*.3)-.12;}
+    if(k==172){float n=abs(noise(Q.xy*.17+v)-.5)+.5*abs(noise(Q.xy*.41+v)-.5);return length(Q.xy)>1.||n*2.2+.35*length(Q.xy)>Q.z*.42;}
+    return false;
+}
+// cahaya setempat di malam hari: iring-iringan ungu, lampion jalan, gelombang sihir
+vec3 sinar(vec3 P,vec3 n){
+    if(storm<.5)return vec3(0.);
+    float ragam=floor(glint/200000.),B=floor(mod(glint,200000.)/1000.)*.01,R=mod(glint,1000.)*.2;
+    vec3 s=vec3(0.);
+    if(glint<0.){ragam=0.;B=0.;}
+    if(abs(P.x)<60.){
+        float ax=abs(P.x),jalan=exp(-max(0.,ax-5.)*.22)*exp(-max(0.,P.y-1.)*.17)*smoothstep(78.,60.,P.z)*smoothstep(-100.,-60.,P.z);
+        float mati=ragam>.5?1.-smoothstep(R+5.,R-3.,length(P.xz-burst.xz)):1.;
+        s+=vec3(.52,.12,.86)*jalan*(.30+.42*noise(P.xz*.045+vec2(0.,tm*.030)))*mati;
+        float z=mod(P.z+6.,12.)-6.;
+        float d=length(vec3(ax-6.3,P.y-3.6,z));
+        s+=vec3(1.35,.62,.20)*.62*exp(-d*.50)*(.85+.15*sin(tm*7.+floor((P.z+6.)/12.)*2.1));
+    }
+    float r=length(P.xz-burst.xz);
+    if(ragam<.5)s+=vec3(1.05,.30,1.45)*B*1.2*exp(-abs(r-R)*.42)*exp(-P.y*.10);
+    else s+=vec3(1.30,.86,.30)*B*.75*smoothstep(R+4.,R-5.,r)*exp(-P.y*.055)*(.72+.45*noise(P.xz*.05+tm*.02));
+    return s;
+}
+void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q,float v){
+    if(k==20){
+        float lit=smoothstep(.42,1.02,col.r);
+        vec3 L=mix(vec3(.50,.46,.70),vec3(1.12,1.04,.94),lit);
+        vec2 p=P.xz*vec2(1.75,2.5);
+        p.x+=.5*mod(floor(p.y),2.);
+        vec2 f=abs(fract(p)-.5),i=floor(p);
+        float h=hash(i),tepi=max(f.x,f.y)+.07*(noise(P.xz*.6)-.5);
+        vec3 c=mix(vec3(.40,.38,.50),vec3(.66,.61,.70),h*.8+.2*a);
+        c*=1.-.55*smoothstep(.40,.47,tepi);
+        c*=.86+.28*noise(P.xz*.035);
+        float trotoar=smoothstep(6.4,6.6,abs(P.x))*step(abs(P.x),60.);
+        c=mix(c,c*vec3(.92,.90,.86)*1.12,trotoar);
+        if(P.x>100.&&P.x<300.){                 // halaman rumah tukang sapu: tanah dan rumput
+            float g=smoothstep(.42,.60,noise(P.xz*.05+.2));
+            c=mix(vec3(.72,.54,.40)*(.9+.2*a),vec3(.34,.52,.24)*(.85+.3*a),g);
+        }
+        c*=mix(vec3(1.),vec3(.40,.36,.52)/vec3(.249,.363,.647),storm*step(P.x,300.));
+        col=c*L+.04*grit;
+        // batu basah memantulkan cahaya
+        col+=storm*.10*vec3(.5,.35,.9)*smoothstep(.55,.75,noise(P.xz*.09))*(1.-smoothstep(.36,.44,tepi));
+    }
+    if(k==21){
+        vec3 g=mix(vec3(.34,.30,.48),vec3(.46,.42,.62),smoothstep(-2.,40.,P.y));
+        col=g*(.62+.55*smoothstep(-.3,.7,nl))+.06*(a-.5);
+    }
+    if(k==47||k==44)col*=1.22;
+    if(k>=80&&k<=160){
+        vec3 L=max((col-.067*grit)/ink,vec3(0.));
+        vec3 c=vec3(.5);
+        if(k<=83){
+            float t=smoothstep(.1,1.7,P.y);
+            c=k==80?mix(vec3(.19,.50,.11),vec3(.56,.85,.22),t)
+             :k==81?mix(vec3(.09,.36,.13),vec3(.30,.70,.17),t)
+             :k==82?mix(vec3(.38,.48,.10),vec3(.95,.78,.20),t)
+             :vec3(1.,.74,.23);
+            L=mix(L,vec3(.95,.93,.9),.25);
+        }
+        if(k==84)c=mix(vec3(.60,.41,.20),vec3(.93,.72,.40),.5+.35*sin(P.y*31.+4.*sin(P.x*7.+P.z*5.))+.4*(a-.5));
+        if(k==85)c=vec3(.13,.11,.20);
+        if(k==86||k==92||k==98){
+            vec2 q=vec2(atan(n.x,n.z)*.6121,P.y);
+            c=vec3(.13,.40,.42);
+            if(abs(fract(q.x*2.6)-.5)<.13)c=vec3(.08,.22,.31);
+            if(abs(fract(q.y*2.6)-.5)<.13)c*=.62;
+            if(abs(fract(q.x*2.6)-.5)<.025||abs(fract(q.y*2.6)-.5)<.025)c=vec3(.98,.86,.55);
+        }
+        if(k==92)c=c.grb*vec3(1.35,.62,.9);
+        if(k==98)c=c.bbr*vec3(1.75,1.25,.75);
+        if(k==89)c=vec3(1.05);
+        if(k==90)c=mix(vec3(.10,.40,.16),vec3(.40,.72,.20),smoothstep(-.3,.8,n.y));
+        if(k==91)c=mix(vec3(.80,.62,.33),vec3(.95,.80,.48),.5+.5*sin(P.y*9.));
+        if(k==93)c=mix(vec3(.55,.37,.17),vec3(.93,.74,.36),smoothstep(.0,.6,P.y));
+        if(k==94)c=mix(vec3(.42,.47,.58),vec3(.90,.95,1.02),smoothstep(-.5,.8,nl+.3*n.y));
+        if(k==95)c=mix(vec3(.80,.62,.38),vec3(.95,.80,.55),.5+.5*sin(P.y*40.)*sin(P.x*40.));
+        if(k==96)c=vec3(1.,.55,.10);
+        if(k==97)c=mix(vec3(.16,.48,.52),vec3(.24,.62,.63),.5+.5*sin(P.y*29.));
+        if(k==100){                             // bulu serak: cokelat emas, ujung sayap bergaris
+            c=mix(vec3(.80,.47,.20),vec3(.98,.70,.34),smoothstep(-.4,.9,n.y));
+        }
+        if(k==109)c=mix(vec3(.46,.25,.14),vec3(.66,.40,.20),smoothstep(-.4,.9,n.y));
+        if(k==113)c=mix(vec3(.50,.48,.58),vec3(.86,.83,.86),smoothstep(-.6,.8,n.y));
+        if(k==112)c=vec3(.30,.13,.12);
+        if(k==87)c=vec3(.34,.36,.52);
+        if(k==88)c=vec3(.84,.86,.98);
+        if(k==110)c=vec3(.11,.17,.42);
+        if(k==111)c=mix(vec3(.86,.12,.12),vec3(1.,.27,.18),smoothstep(-.5,.8,nl));
+        if(k==101)c=vec3(1.04,.97,.86);
+        if(k==103)c=mix(vec3(.60,.50,.47),vec3(.82,.70,.62),smoothstep(-.5,.8,n.y));
+        if(k==104)c=vec3(1.,.63,.60);
+        if(k==108)c=vec3(1.,.74,.34);
+        if(k==95||k==101||k==103||k==100||k==109)L=mix(L,vec3(1.,.97,.92),.45);
+        if(k==120||k==121||k==130){
+            float d=Q.x;
+            float r1=noise(vec2(P.x*.012+tm*.008,P.z*.036-tm*.014));
+            float r2=noise(vec2(P.x*.028-tm*.010,P.z*.075+tm*.009));
+            c=mix(vec3(.24,.78,.80),vec3(.03,.36,.64),smoothstep(0.,4.5,d));
+            c=mix(c,vec3(.05,.30,.58),v);
+            c+=vec3(.05,.09,.09)*smoothstep(.56,.66,r1)*(1.-smoothstep(.70,.80,r1));
+            c+=vec3(.30,.32,.30)*smoothstep(.70,.75,r2)*smoothstep(.50,.62,r1)*(1.-smoothstep(60.,220.,length(eye-P)));
+            if(k==120){
+                float g=d+.07*sin(P.x*.23+tm*.9)+.035*sin(P.x*.71-tm*.6);
+                float buih=1.-smoothstep(.10,.30,g);
+                float g2=abs(g-(.62+.22*sin(tm*.8)));
+                buih=max(buih,.75*(1.-smoothstep(.03,.12,g2)));
+                buih=max(buih,Q.z*smoothstep(.35,.62,noise(P.xz*.034+vec2(tm*.03,-tm*.05))));
+                c=mix(c,vec3(1.04),buih);
+            }
+            if(k==121){                         // muka ombak besar: alur air ke atas dan bibir berbuih
+                float s=Q.x,h=Q.y;
+                c=mix(vec3(.02,.27,.52),vec3(.12,.66,.78),smoothstep(.05,.95,h));
+                float alur=sin(P.x*1.35+1.6*sin(h*5.+P.x*.31)-2.*h);
+                c+=vec3(.10,.17,.17)*smoothstep(.35,.95,alur);
+                c-=vec3(.02,.08,.09)*smoothstep(.45,.98,-alur);
+                float tepi=.085+.05*sin(P.x*.9+tm*2.)+.045*sin(P.x*2.3-tm*3.);
+                tepi=max(tepi,.03);
+                float buih=1.-smoothstep(tepi*.55,tepi,abs(s-.5)-.02);
+                buih=max(buih,.9*(1.-smoothstep(.03,.10,s))*smoothstep(.30,.55,noise(vec2(P.x*.08,tm*.3))));
+                buih=max(buih,.8*step(.55,s)*smoothstep(.52,.64,noise(vec2(P.x*.04,P.z*.03-tm*.05))));
+                c=mix(c,vec3(1.05),clamp(buih,0.,1.));
+                L=mix(L,vec3(1.,.99,.97),.45);
+            }
+            if(k==130){                         // potongan samping kolam contoh
+                c=mix(vec3(.03,.30,.60),vec3(.20,.72,.84),smoothstep(-2.6,.6,Q.y));
+                if(Q.z>-.10)c=vec3(1.05);
+                L=mix(L,vec3(1.),.7);
+            }else L=mix(L,vec3(1.03,1.,.97),.55);
+        }
+        if(k==122){                             // beton
+            c=mix(vec3(.66,.65,.68),vec3(.84,.81,.78),a);
+            if(abs(n.y)<.5){
+                float u=abs(n.z)>.5?P.x:P.z;
+                float g=min(abs(fract(u/4.)-.5)*4.,abs(fract(P.y/2.5)-.5)*2.5);
+                c*=1.-.30*(1.-smoothstep(.02,.06,.5*min(2.-abs(fract(u/4.)-.5)*4.,1.25-abs(fract(P.y/2.5)-.5)*2.5)));
+                c*=1.-.10*smoothstep(.55,.85,noise(vec2(u*.08,P.y*.011)));
+                if(v>0.)c*=mix(vec3(1.),vec3(.52,.58,.68),smoothstep(v+.4,v-.4,P.y+.5*noise(vec2(u*.07,.3)))*step(n.z,-.5));
+            }
+        }
+        if(k==123)c=mix(vec3(.80,.12,.06),vec3(1.05,.36,.14),smoothstep(-.4,.9,n.y));
+        if(k==124){                             // penggaris
+            c=vec3(1.,.79,.17);
+            float y=Q.y*v;                      // v = garis per satuan
+            float t=abs(fract(y)-.5);
+            float panjang=mod(floor(y)+30.,5.)<.5?.24:.42;
+            if(t>.38&&Q.x>.17-panjang&&abs(n.z)>.5)c=vec3(.16,.10,.16);
+        }
+        if(k==125)c=mix(vec3(.45,.55,.68),vec3(.93,.92,.90),smoothstep(-.5,.7,nl));
+        if(k==126){                             // daun pintu baja
+            c=mix(vec3(.12,.36,.42),vec3(.18,.47,.50),a);
+            if(abs(n.z)>.5){
+                if(Q.y<-2.75)c=fract((Q.x+Q.y)*.55)<.5?vec3(1.,.74,.10):vec3(.13,.11,.17);
+                else if(abs(fract(Q.y*.45)-.5)>.45||abs(fract(Q.x*.34+.5)-.5)>.46)c*=.6;
+            }
+        }
+        if(k==127)c=mix(vec3(.60,.60,.68),vec3(.84,.83,.86),a+.2*n.y);
+        if(k==128){float g=atan(Q.x,Q.z)*8./6.2832;c=fract(g)<.5?vec3(1.05,.98,.88):(v==0.?vec3(1.,.33,.24):v==1.?vec3(.08,.66,.70):vec3(1.,.68,.12));}
+        if(k==129)c=palet(v);
+        if(k==129&&v<9.5)c*=.95+.05*sin(P.y*11.);
+        if(k==131)c=mix(vec3(.62,.44,.26),vec3(.96,.78,.50),smoothstep(-3.,0.,Q.y)+.12*sin(Q.y*9.));
+        if(k==132)c=v==0.?vec3(1.10,.16,.10):vec3(1.15,.55,.06);
+        if(k==134){                             // rompi proyek
+            c=vec3(1.,.42,.08);
+            if(abs(Q.y-.40)<.050||abs(Q.y-.70)<.050)c=vec3(.93,.95,.72);
+            if(abs(Q.x)<.050&&Q.z>0.)c=palet(1.);
+            if(abs(abs(Q.x)-.055)<.008&&Q.z>0.)c=ink*1.6;
+        }
+        if(k==135)c=v<.5?bunga(Q,vec3(.86,.22,.42),vec3(1.,.90,.80)):v<1.5?bunga(Q,vec3(.06,.52,.62),vec3(1.,.62,.36)):bunga(Q,vec3(1.,.80,.30),vec3(.95,.34,.40));
+        if(k==136)c=v<.5?(fract(Q.y*5.2)<.5?palet(0.):palet(4.)):(fract(Q.y*6.)<.42?palet(3.):palet(4.));
+        if(k==138){                             // seragam dinas
+            c=palet(10.)*1.06;
+            if(v<.5&&Q.z>0.){
+                float x=abs(Q.x);
+                if(x<.011)c*=.62;
+                if(x<.022&&abs(fract(Q.y*5.5)-.5)<.075)c=vec3(.45,.32,.18);
+                vec2 s_=vec2(x-.175,Q.y-.69);
+                float kotak=max(abs(s_.x)/.082,abs(s_.y)/.082);
+                if(kotak<1.&&(kotak>.86||abs(s_.y-.040)<.007))c*=.62;
+                if(abs(Q.x+.175)<.055&&abs(Q.y-.835)<.022)c=Q.y>.835?vec3(.9,.12,.12):vec3(1.);
+            }
+            if(abs(Q.y-.245)<.030&&v<.5)c=vec3(.28,.17,.12);
+        }
+        if(k>=134&&k<=138)L=mix(L,vec3(1.,.98,.95),.25);
+        if(k==129&&(v>17.5&&v<19.5||v>14.5&&v<15.5))L=mix(L,vec3(1.,.98,.95),.5);
+        if(k==125||k==123||k==132)L=mix(L,vec3(1.,.98,.95),k==132?.8:.35);
+        if(k==141){                             // cat truk yang mengilap
+            c=v==0.?vec3(.90,.07,.07):vec3(1.,.97,.90);
+            float g=fract((Q.x+Q.y*1.1+Q.z*.55)*.42+.12);
+            c+=vec3(.50,.40,.40)*smoothstep(.0,.03,g)*(1.-smoothstep(.10,.13,g))+vec3(.32,.26,.26)*smoothstep(.17,.19,g)*(1.-smoothstep(.21,.23,g));
+            L=mix(L,vec3(1.),.35);
+        }
+        if(k==142){                             // kaca
+            float g=fract((Q.x+Q.y)*.55);
+            c=mix(vec3(.16,.30,.46),vec3(.50,.76,.92),smoothstep(-.5,.6,Q.y));
+            if(g<.16||(g>.24&&g<.29))c+=vec3(.35);
+            
+            L=mix(L,vec3(1.),.5);
+        }
+        if(k==145){                             // kemeja kotak-kotak
+            vec2 q=vec2(atan(Q.x,Q.z)*2.2,Q.y*4.6);
+            float g=step(.5,fract(q.x*1.2))+step(.5,fract(q.y));
+            c=g<.5?vec3(.86,.16,.13):g<1.5?vec3(.60,.08,.10):vec3(.24,.06,.10);
+        }
+        if(k==146){                             // jaket pemadam
+            c=v<.5?vec3(.78,.60,.34):vec3(.20,.20,.27);
+            if(abs(Q.y-.36)<.060||abs(Q.y-.74)<.060)c=abs(Q.y-.36)<.030||abs(Q.y-.74)<.030?vec3(.93,.96,1.):vec3(.90,1.,.18);
+            if(abs(Q.x)<.012&&Q.z>0.)c*=.5;
+        }
+        if(k==148){                             // papan bahaya api
+            c=Q.x<.2?vec3(.25,.70,.28):Q.x<.4?vec3(.16,.48,.84):Q.x<.6?vec3(1.,.84,.18):Q.x<.8?vec3(1.,.50,.10):vec3(.92,.12,.10);
+            if(abs(fract(Q.x*5.+.5)-.5)<.035)c=ink;
+            L=mix(L,vec3(1.),.5);
+        }
+        if(k==149){                             // domino
+            c=vec3(1.04,1.,.92);
+            if((v<.5&&abs(Q.z)>.16)||(v>.5&&abs(Q.x)>.16)){
+                vec2 q=vec2(v>.5?Q.z:Q.x,Q.y);
+                if(abs(q.y)<.025)c=ink*1.5;
+                vec2 t=vec2(abs(q.x)-.26,abs(abs(q.y)-.55)-.27);
+                if(length(t)<.095)c=ink*1.4;
+                if(q.y>0.&&length(vec2(q.x,q.y-.55))<.095)c=ink*1.4;
+            }
+            L=mix(L,vec3(1.),.35);
+        }
+        if(k==150){                             // bulu kambing
+            c=palet(v)*(.97+.05*smoothstep(.45,.6,noise(Q.xy*.9+Q.zx*.7)));
+            if(v>33.5)L=mix(L,vec3(1.,.97,.93),.45);
+        }
+        if(k==151)c=mix(vec3(.62,.66,.76),vec3(1.10,1.12,1.16),smoothstep(-.5,.8,nl))+.35*step(.62,fract((Q.x+Q.y)*1.3)); // krom
+        if(k==152){vec2 q=vec2(atan(Q.x,Q.z)*4.,Q.y*9.);c=v<.5?vec3(.60,.50,.80):palet(v);if(v<.5&&abs(fract(q.x+q.y*.5)-.5)+abs(fract(q.y*.5)-.5)<.32)c=vec3(.98,.90,.62);}
+        if(k==153){c=palet(v)*(.93+.09*step(.5,fract(P.y*1.7)));}            // papan kayu dinding
+        if(k==154){float g=step(.5,fract(Q.x*1.15));c=mix(palet(v),palet(34.),g);}      // tenda bergaris
+        if(k==155)c=palet(v)*(.88+.16*step(.5,fract(P.y*2.4+.5*floor(P.x+P.z))));   // atap sirap
+        if(k==145||k==146||k==152||k==155)L=mix(L,vec3(1.,.98,.95),.25);
+        if(k==133)c=vec3(.72,.92,.98);
+        if(k==133)L=mix(L,vec3(1.),.7);
+        if(k==89||k==103||k==104)L=mix(L,vec3(1.,.97,.95),k==89?.75:.35);
+        if(k==113)L=mix(L,vec3(1.,.97,.95),.7);
+        if((k==129||k==153)&&(v>3.5&&v<4.5||v>33.5))L=mix(L,vec3(1.,.97,.92),.45);
+        col=c*L+.03*grit;
+        col*=mix(vec3(1.),(k==153||k==155||k==122?vec3(.46,.38,.62):k==129||k==133||k==150||k==154?vec3(.66,.60,.74):vec3(.58,.54,.68))/vec3(.249,.363,.647),storm);
+        if(k==120){                             // laut jauh: kabut mesin diimbangi supaya warnanya menyatu dengan langit
+            float jauh=length(eye-P),f=1.-exp(-mix(.0068,.00153,wide)*max(0.,jauh-6.));
+            col*=mix(vec3(1.),vec3(.80,.66,.74),dawn);
+            vec3 kabut=mix(air,vec3(1.,.745,.671),dawn*.69),laut_=mix(vec3(.50,.76,.96),vec3(.93,.60,.50),dawn);
+            vec3 mau=mix(col,laut_,.80*f);
+            col=(mau-kabut*f)/max(1.-f,.004);
+        }
+    }
+    if(k==50||k==51||k==37)col*=1.25;
+    if(k>=20&&k!=21&&k<161)col+=(.35+.65*min(col*1.6,vec3(1.)))*sinar(P,n)*(.62+.38*n.y)/kaliMalam()*.85;
+    if(k==142&&v>.5&&storm>.5)col=pancar(mix(vec3(1.22,.70,.20),vec3(1.30,.98,.42),smoothstep(-.5,.5,Q.y))*(.75+.3*hash(floor(P.xz*.5))),P);
+    if(k==105){                                 // bulan
+        vec3 q=normalize(Q);float b=noise(q.xy*.30+.4)*.6+noise(q.xy*.8)*.4;
+        col=pancar(mix(vec3(1.12,.84,.98),vec3(.86,.58,.86),smoothstep(.45,.60,b)),P);
+    }
+    if(k==161){                                 // api berwarna: v 0 api, 1 ungu, 2 merah gelap, 3 emas
+        float nv=clamp(dot(n,normalize(eye-P)),0.,1.),t=Q.y+.10*sin(Q.x*9.+tm*6.);
+        vec3 inti=v<.5?vec3(1.55,1.22,.46):v<1.5?vec3(1.10,.80,1.70):v<2.5?vec3(1.50,.60,.14):vec3(1.62,1.40,.74);
+        vec3 badan=v<.5?vec3(1.40,.60,.08):v<1.5?vec3(.78,.18,1.35):v<2.5?vec3(1.10,.13,.06):vec3(1.40,.86,.18);
+        vec3 ujung=v<.5?vec3(1.05,.20,.05):v<1.5?vec3(.36,.07,.86):v<2.5?vec3(.16,.02,.06):vec3(1.15,.55,.08);
+        vec3 c=mix(inti,badan,smoothstep(.10,.45,t));
+        c=mix(c,ujung,smoothstep(.45,.95,t));
+        c=mix(ujung,c,smoothstep(.15,.55,nv));
+        c=mix(c,inti,smoothstep(.72,.92,nv)*(1.-smoothstep(.20,.55,t)));
+        col=pancar(c,P);
+    }
+    if(k==162)col=pancar(pijar(v),P);
+    if(k==163){
+        float nv=clamp(dot(n,normalize(eye-P)),0.,1.),w=floor(v);
+        vec3 g=w<.5?vec3(.24,.07,.44):w<1.5?vec3(.10,.03,.12):vec3(1.10,.70,.20),t=w<.5?vec3(.86,.34,1.36):w<1.5?vec3(.95,.18,.12):vec3(1.5,1.2,.6);
+        float s=noise(Q.xy*.16+Q.z*.11+tm*.03);
+        float d=noise(Q.xy*.085+Q.z*.07+v*.03)-(fract(v)*.92+.06);
+        vec3 c=mix(g,t,clamp(.10+.62*smoothstep(-.35,.85,n.y+.9*(s-.5))+.25*smoothstep(.45,.1,nv),0.,1.));
+        c=mix(vec3(1.05,.55,1.55)*(w<.5?1.:.8),c,smoothstep(.0,.045,d));
+        col=pancar(c,P);
+    }
+    if(k==164)col=pancar(pijar(v)*1.12*(.9+.15*sin(tm*9.)),P);
+    if(k==165){float t=Q.y;col=pancar(mix(pijar(floor(v))*1.25,floor(v)>.5&&floor(v)<1.5?vec3(.30,.06,.85):vec3(1.,.16,.05),smoothstep(.05,.7,t)),P);}
+    if(k==166){float t=abs(Q.y-.5)*2.;col=pancar(mix(vec3(1.6,1.35,.75),v>=1.&&v<2.?vec3(.80,.2,1.4):vec3(1.32,.30,.06),smoothstep(.05,.75,t)),P);}
+    if(k==167){                                 // kulit Raja Iblis: arang dengan retakan lava
+        vec3 q=Q*2.3;
+        float n1=abs(noise(q.xy*.13+q.z*.05)-.5),n2=abs(noise(q.zy*.21+q.x*.07+.3)-.5);
+        float r=min(n1*1.1,n2*1.5+.01);
+        float nv=clamp(dot(n,normalize(eye-P)),0.,1.);
+        vec3 batu=mix(vec3(.13,.07,.12),vec3(.34,.15,.20),smoothstep(-.4,.8,nl+.3*n.y));
+        batu+=vec3(.55,.10,.22)*pow(1.-nv,2.5)*(.4+.6*v);
+        float panas=smoothstep(.034+.02*sin(tm*3.+q.y),.0,r)*v;
+        vec3 c=mix(batu,mix(vec3(1.25,.26,.05),vec3(1.65,1.05,.32),smoothstep(.5,1.,panas)),smoothstep(.12,.6,panas));
+        col=pancar(c,P);
+    }
+    if(k==168)col=pancar(v<.5?vec3(1.35,1.02,.30):v<1.5?vec3(1.05,.62,1.60):v<2.5?vec3(.75,1.25,1.15):v<3.5?vec3(1.62,1.38,.55):vec3(1.5,.32,.12),P);
+    if(k==169){                                 // kubah langit malam negeri iblis
+        vec3 d=normalize(Q);float h=d.y;
+        vec2 p=d.xz/max(h+.22,.08);
+        float s=noise(p*.055+vec2(tm*.0030,tm*.0016)),s2=noise(p*.15+s*.35-vec2(tm*.004,0.)),aw=s*.62+s2*.38;
+        vec3 c=mix(vec3(.62,.17,.46),vec3(.27,.09,.45),smoothstep(-.02,.20,h));
+        c=mix(c,vec3(.055,.035,.17),smoothstep(.14,.72,h));
+        c=mix(c,mix(vec3(.38,.12,.52),vec3(.92,.36,.72),smoothstep(.55,.72,aw)),smoothstep(.47,.66,aw)*.62*smoothstep(.0,.16,h)*(1.-.5*smoothstep(.5,.9,h)));
+        vec2 g=vec2(atan(d.x,d.z)*26.,h*46.),gi=floor(g),gf=fract(g)-.5;float hs=hash(gi);
+        if(hs>.80)c+=vec3(1.05,.95,1.15)*exp(-dot(gf,gf)*(60.+140.*fract(hs*37.)))*(.6+.4*sin(tm*2.+hs*90.))*smoothstep(.05,.25,h)*(1.-smoothstep(.46,.60,aw));
+        col=pancar(c,P);
+    }
+    if(k==170)col=pancar(vec3(1.25,1.10,1.75),P);
+    if(k==171){                                 // emas zirah
+        float g=clamp(dot(n,normalize(eye-P)),0.,1.);
+        vec3 c=mix(vec3(.52,.24,.07),vec3(1.12,.72,.18),smoothstep(-.6,.5,nl+.25*n.y));
+        c=mix(c,vec3(1.5,1.24,.62),smoothstep(.80,.96,dot(n,normalize(light+vec3(0.,.5,0.)+normalize(eye-P)))));
+        c+=vec3(.42,.20,.05)*pow(1.-g,2.);
+        col=c*mix(vec3(1.),vec3(.80,.66,.70)/vec3(.249,.363,.647),storm)+sinar(P,n)*.5/kaliMalam();
+    }
+    if(k==172)col=pancar(mix(vec3(1.5,.62,.10),vec3(1.7,1.3,.5),smoothstep(.5,.0,length(Q.xy))),P);
+    if(k==173)col=pancar(vec3(1.45,.80,.26)*(v<.5?1.:.8),P);                          // lampion
+    if(k==174){float g=.5+.5*sin(Q.x*9.);col=mix(vec3(1.02,.62,.30),vec3(.70,.33,.15),smoothstep(.6,-.4,nl+.2*n.y));col+=vec3(.45,.32,.22)*smoothstep(.02,.0,abs(fract(Q.x*.16+.1)-.18)-.035)+vec3(.05)*g;col*=mix(vec3(1.),vec3(.80,.74,.60)/vec3(.249,.363,.647),storm);col+=.4*sinar(P,n)/kaliMalam();} // panci tembaga
+    if(flash>0.&&(P.x<300.||k>=161)){                        // benda yang sangat dekat sumber cahaya tidak ikut silau
+        float r=length(P-burst);
+        col-=vec3(2.61,1.22,.243)*flash*exp(-r*.174)*(.79+.61*sat(dot(n,normalize(burst-P))))*(k>=161&&k!=171&&k!=174?1.:smoothstep(15.,8.,r)*.86)/kaliMalam()*(1.-.0*v);
+    }
+}
+// Mesin memanggil paint(...) di tempat Q dan v sudah dikenal; makro ini meneruskannya.
+#define paint(col,k,P,n,nl,a,grit) {if(lenyap(k,Q,v))discard;lukis(col,k,P,n,nl,a,grit,Q,v);}
