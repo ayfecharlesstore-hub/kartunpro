@@ -1,0 +1,46 @@
+name: Ganti suara saja
+
+# Hanya jalan jika ditekan manual. Mengambil video yang sudah jadi lalu memasang suara terbaru; gambarnya tidak digambar ulang.
+on:
+  workflow_dispatch:
+    inputs:
+      cerita: { description: "Nama folder di stories/", type: string, required: true }
+      render: { description: "Nomor render yang videonya dipakai", type: string, required: true }
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  CERITA: ${{ inputs.cerita }}
+
+jobs:
+  suara:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: proyek, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with:
+          repository: nocodehack/animation-engine
+          ref: 6f317821e63c1afcaac873d3973aebe5cab3b87d
+          path: mesin
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { name: video-720p, path: lama, run-id: "${{ inputs.render }}", github-token: "${{ github.token }}" }
+      - name: Pasang suara
+        run: |
+          [[ "$CERITA" =~ ^[a-z0-9-]+$ ]]
+          pip install -q -r mesin/requirements.txt
+          command -v ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends ffmpeg; }
+          V=$(find "$PWD/lama" -name video-720p.mp4 | head -1)
+          cd mesin && python ../proyek/tools/render720.py suara "../proyek/stories/$CERITA" "$V"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-720p
+          path: proyek/stories/*/out/video-720p.mp4
+          if-no-files-found: error
+          retention-days: 30

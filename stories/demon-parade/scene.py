@@ -1750,16 +1750,16 @@ def animate(m, t):
 
 CUES = [  # sembilan efek bawaan mesin, dipasang di detik kejadian
     (0.05, "rumble"), *[(round(0.25 + 0.455 * j, 2), "step") for j in range(7)], (1.0, "pass"), (1.55, "thump"), (2.0, "wind"), (4.6, "pass"), (5.3, "thump"), (5.32, "chime"),                  # pawai, panci
-    (6.35, "rumble"), (7.0, "thump"), (7.9, "pass"), (8.95, "wind"), (9.02, "rumble"), *[(t, "thump") for t in (9.84, 10.07, 10.30, 10.53)], (10.42, "ski"), (10.45, "crack"),                  # terompet, genderang, api
-    (11.5, "click"), (12.05, "wind"), (12.28, "ski"), (12.34, "pass"), (12.45, "crack"), (13.45, "click"), (14.4, "thump"),                                                                        # diambil
+    (6.35, "rumble"), (7.0, "thump"), (7.9, "pass"), (8.95, "wind"), (9.02, "rumble"), *[(t, "thump") for t in (9.84, 10.07, 10.30, 10.53)], (10.42, "ski"),                  # terompet, genderang, api
+    (11.5, "click"), (12.05, "wind"), (12.28, "ski"), (12.34, "pass"), (13.45, "click"), (14.4, "thump"),                                                                        # diambil
     (16.0, "wind"), (16.2, "ski"), (16.5, "pass"), (16.8, "rumble"),
     (17.9, "click"), (18.3, "pass"), (18.9, "thump"), (18.93, "click"), *[(t, "ski") for t in (18.3, 18.6)], *[(round(20.3 + 0.09 * j, 2), "click") for j in range(6)], (20.98, "chime"),
     (21.8, "click"), (24.05, "click"), (24.3, "chime"),
     (24.75, "wind"), (25.4, "chime"), (26.6, "chime"), (26.95, "chime"), (27.25, "chime"), (27.5, "pass"),                                                                                        # ksatria
     *[(round(28.75 + 0.12 * j, 2), "step") for j in range(18)], (28.8, "rumble"), (29.5, "pass"), (30.1, "wind"), (30.5, "ski"),
-    (30.97, "thump"), (30.97, "crack"), (30.98, "rumble"), (31.05, "pass"), (31.15, "ski"), *[(round(31.3 + 0.13 * j, 2), ("click", "thump", "crack")[j % 3]) for j in range(8)], (32.05, "click"), (32.25, "click"), (32.42, "click"),
+    (30.97, "thump"), (30.97, "crack"), (30.98, "rumble"), (31.05, "pass"), (31.15, "ski"), *[(round(31.3 + 0.13 * j, 2), ("click", "thump", "click")[j % 3]) for j in range(8)], (32.05, "click"), (32.25, "click"), (32.42, "click"),
     *[(round(33.45 + 0.19 * j, 2), "click") for j in range(6)], *[(round(35.0 + 0.58 * j, 2), "step") for j in range(9)], (36.6, "wind"), *[(round(38.3 + 0.11 * j, 2), "click") for j in range(12)],     # menyelinap, gemetar
-    (40.6, "ski"), (40.75, "wind"), (41.1, "crack"), (42.3, "chime"), (42.6, "click"),                                                                                                             # topeng dibuka
+    (40.6, "ski"), (40.75, "wind"), (42.3, "chime"), (42.6, "click"),                                                                                                             # topeng dibuka
     *[(round(43.8 + 0.58 * j, 2), "step") for j in range(5)], (44.0, "wind"), (46.05, "chime"),
     (46.7, "rumble"), *[(round(46.95 + 0.25 * j, 2), k) for j in range(5) for k in ("click", "thump")], (49.1, "wind"), (49.76, "thump"), (49.78, "step"), (49.8, "rumble"),
     (50.7, "click"), (51.1, "click"), (51.9, "chime"), (52.9, "pass"), (53.4, "wind"), (55.6, "rumble"), (56.6, "thump"), (56.62, "crack"),                                                         # seribu orang, satu iblis
@@ -1779,7 +1779,7 @@ def jam_baru(t):
     return t if t < 30.15 else t + SISIP1 if t < 66.38 else t + SISIP2
 
 
-DESIS = ("ski", "wind", "rumble")                                                # di pertarungan diganti rekaman pada suara.json
+DESIS = ("ski", "wind", "rumble")                                                # desis panjang seperti ombak, mengganggu; tidak dipakai di cerita ini
 CUES_PERANG = [
     *[(round(0.02 + 0.095 * j, 3), "step") for j in range(14)], (0.0, "rumble"), (0.35, "pass"), (0.75, "wind"), (1.05, "pass"),
     *[(round(HANTAM + 0.05 * j, 2), k) for j in range(3) for k in ("crack", "thump")], (1.32, "rumble"), (1.45, "click"), (1.52, "click"),        # tombak pecah
@@ -1797,6 +1797,6 @@ CUES_DUEL = [
 scene = Scene(
     length=92.0, fps=30, music=0.0, audio_start=0, shots=SHOTS, world=dunia, animate=animate, cast=tuple(K_.SPEC.values()), signs=(desa.TEKS, "DEMON PARADE", "SOUP"),
     shader=Path(__file__).with_name("sihir.glsl").read_text(encoding="utf-8"),
-    cues=[(round(jam_baru(t), 2), k) for t, k in CUES if not (k in DESIS and 59.8 < t < 66.38)] + [(round(t + geser("perang"), 2), k) for t, k in CUES_PERANG if k not in DESIS]
+    cues=[(round(jam_baru(t), 2), k) for t, k in CUES if k not in DESIS] + [(round(t + geser("perang"), 2), k) for t, k in CUES_PERANG if k not in DESIS]
     + [(round(t + geser("duel"), 2), k) for t, k in CUES_DUEL if k not in DESIS],
 )

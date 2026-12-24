@@ -2,7 +2,7 @@
   gambar FOLDER DETIK...          gambar diam + grid.jpg
   potong FOLDER NOMOR JUMLAH      satu potongan video tanpa suara
   gabung FOLDER JUMLAH            sambung potongan dan tambahkan suara
-  suara FOLDER                    suara utuh saja (out/mix.wav)
+  suara FOLDER [VIDEO]            suara utuh saja (out/mix.wav); dengan VIDEO: ganti suaranya tanpa menggambar ulang
 Jalankan dari folder mesin."""
 import json, runpy, subprocess, sys, time
 from pathlib import Path
@@ -120,3 +120,6 @@ elif mode == "gabung":
                     "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(out / "video-720p.mp4")], check=True)
 elif mode == "suara":
     mix(scene, narasi(), scene.frames(), out / "mix.wav")
+    if arg:                              # pasang ke video yang sudah jadi, gambarnya disalin utuh
+        subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", arg[0], "-i", str(out / "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                        "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(out / "video-720p.mp4")], check=True)
