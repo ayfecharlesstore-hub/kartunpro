@@ -49,10 +49,14 @@ def narasi():
     # musik cerita: 18 dB di bawah narasi saat narator bicara, 9 dB di bawahnya saat ia diam
     from scipy.ndimage import gaussian_filter1d, maximum_filter1d
     from scipy.signal import butter, sosfilt
-    bicara = np.zeros(len(a) // n + 1)
-    bicara[:len(k)] = k > k.max() * 0.08
+    bicara, lirih = np.zeros(len(a) // n + 1), np.zeros(len(a) // n + 1)
+    for w in words:
+        i, j = int(w["s"] * 10), int(w["e"] * 10) + 1
+        bicara[i:j] = 1
+        lirih[i:j] = np.clip(20 * np.log10(acuan / max(1e-5, k[i:j].max(initial=0))), 0, 10)      # kata yang dibisikkan
     bicara = gaussian_filter1d(maximum_filter1d(bicara, 7), 2.0)
-    turun = np.interp(np.arange(len(a)) / n, np.arange(len(bicara)) + 0.5, -9.0 - 9.0 * bicara)
+    lirih = gaussian_filter1d(maximum_filter1d(lirih, 5), 1.5)
+    turun = np.interp(np.arange(len(a)) / n, np.arange(len(bicara)) + 0.5, -9.0 - 9.0 * bicara - lirih)
     for t, nama, db, selesai in json.loads(berkas.read_text(encoding="utf-8")).get("musik", ()):
         x = baca(folder / "musik" / f"{nama}.mp3")
         i = round(t * sr)
