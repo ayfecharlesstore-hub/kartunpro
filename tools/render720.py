@@ -46,6 +46,22 @@ def narasi():
         i = round((t - pas + mulai) * sr)
         x = x[max(0, -i):][:len(a) - max(0, i)]
         a[max(0, i):max(0, i) + len(x)] += x * acuan / 0.1 * 10 ** (db / 20)
+    # musik cerita: 18 dB di bawah narasi saat narator bicara, 9 dB di bawahnya saat ia diam
+    from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+    from scipy.signal import butter, sosfilt
+    bicara = np.zeros(len(a) // n + 1)
+    bicara[:len(k)] = k > k.max() * 0.08
+    bicara = gaussian_filter1d(maximum_filter1d(bicara, 7), 2.0)
+    turun = np.interp(np.arange(len(a)) / n, np.arange(len(bicara)) + 0.5, -9.0 - 9.0 * bicara)
+    for t, nama, db, selesai in json.loads(berkas.read_text(encoding="utf-8")).get("musik", ()):
+        x = baca(folder / "musik" / f"{nama}.mp3")
+        i = round(t * sr)
+        x = x[:min(len(a), round(selesai * sr)) - i].copy()
+        s = sosfilt(butter(4, 300, fs=sr, btype="high", output="sos"), x)
+        q = np.sqrt((s[:len(s) // n * n].reshape(-1, n) ** 2).mean(1))
+        h = min(len(x) // 3, round(0.8 * sr))
+        x[-h:] *= np.linspace(1, 0, h) ** 2
+        a[i:i + len(x)] += x * acuan / np.sqrt((q[q > q.max() * 0.1] ** 2).mean()) * 10 ** ((db + turun[i:i + len(x)]) / 20)
     write(out / "narasi.wav", sr, a.astype("<f4"))
     return out / "narasi.wav"
 

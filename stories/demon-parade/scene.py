@@ -1795,7 +1795,7 @@ CUES_DUEL = [
 
 
 scene = Scene(
-    length=92.0, fps=30, audio_start=0, shots=SHOTS, world=dunia, animate=animate, cast=tuple(K_.SPEC.values()), signs=(desa.TEKS, "DEMON PARADE", "SOUP"),
+    length=92.0, fps=30, music=0.0, audio_start=0, shots=SHOTS, world=dunia, animate=animate, cast=tuple(K_.SPEC.values()), signs=(desa.TEKS, "DEMON PARADE", "SOUP"),
     shader=Path(__file__).with_name("sihir.glsl").read_text(encoding="utf-8"),
     cues=[(round(jam_baru(t), 2), k) for t, k in CUES if not (k in DESIS and 59.8 < t < 66.38)] + [(round(t + geser("perang"), 2), k) for t, k in CUES_PERANG if k not in DESIS]
     + [(round(t + geser("duel"), 2), k) for t, k in CUES_DUEL if k not in DESIS],
