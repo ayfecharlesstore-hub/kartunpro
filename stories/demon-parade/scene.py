@@ -1769,7 +1769,7 @@ CUES = [  # sembilan efek bawaan mesin, dipasang di detik kejadian
     *[(t, k) for t in (63.30, 64.30, 65.62) for k in ("crack", "thump")], (63.4, "rumble"), (64.70, "crack"), (64.72, "thump"), (64.75, "rumble"), (65.7, "rumble"), (66.2, "wind"),
     (67.6, "click"), (68.1, "click"), (68.36, "ski"), (68.80, "thump"), (68.82, "click"), (69.0, "chime"), *[(round(69.72 + 0.045 * j, 2), "click") for j in range(10)], (70.2, "chime"),
     (70.7, "pass"), *[(round(70.85 + 0.05 * j, 2), "click") for j in range(18)], (70.9, "ski"), (71.0, "chime"), (71.4, "chime"),                                                                 # topeng berjatuhan
-    (72.1, "rumble"), (72.6, "thump"), (73.0, "chime"), (73.4, "wind"), (73.9, "chime"), (74.7, "pass"), (74.85, "click"), (75.25, "chime"),
+    (72.6, "thump"), (73.0, "chime"), (73.4, "wind"), (73.9, "chime"), (74.85, "click"), (75.25, "chime"),
     (76.15, "pass"), (76.3, "chime"), *[(round(76.4 + 0.30 * j, 2), "step") for j in range(6)], (77.6, "pass"), *[(round(78.35 + 0.56 * j, 2), "ski") for j in range(5)], (80.62, "chime"), (80.8, "wind"),
 ]
 
