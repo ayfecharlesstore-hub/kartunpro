@@ -862,6 +862,15 @@ def tabrak(m, T):
     suasana(m, T, CZ + V(0, 6, -18), 0.30 * denyut(TB, TB + 0.6, T))
     dinding(m, 1.0 if t < 0 else 0.0, t)
     singgasana(m, CZ + V(4.6, 0, 7.4), pi)
+    if t < 0:                                                                  # dinding bergetar sebelum ditabrak
+        r = np.random.default_rng(91).random((5, 26))
+        for j in range(26):
+            u = T - 50.45 - 0.55 * r[0, j]
+            if u > 0:
+                y = max(0.12, 12.6 * (0.35 + 0.65 * r[2, j]) - 8 * u * u)
+                kotak(m, CZ + V(15 * (r[1, j] - 0.5), y, -21.3 + 1.2 * r[3, j] + 1.5 * u), 0.22 + 0.35 * r[4, j], BATU, 1, rot(5 * u + j) @ tilt(4 * u), 0.03)
+        for j in range(5):
+            debu(m, CZ + V(3.0 * (j - 2), 11.5 - 2 * (j % 2), -21.2), T - 50.5 - 0.10 * j, 1.8, 6, 0.8, 0.5)
     s = 1.25
     u = np.linspace(-0.05, 0.45, 40)
     f = lambda a: CZ + np.stack((0.6 + 0 * a, 6.2 + 9.5 * np.maximum(0, a - TB - 0.12) ** 1.5 * 2.2, -23 + 44 * (a - TB) - 3.0), -1)
@@ -973,7 +982,7 @@ BENTUR = 64.05
 def duel(m, T):
     suasana(m, T, CZ + V(0, 4, 0), 0.10 + 0.30 * sum(denyut(h, h + 0.3, T) for h in HANTAM) + 0.55 * denyut(BENTUR, BENTUR + 0.55, T))
     reruntuh_dinding(m)
-    singgasana(m, SG + V(3, 0, 3), pi)
+    singgasana(m, SG + V(4, 0, 8.5), pi)
     # pusat bergerak mundur ke arah dinding, lalu keduanya bertumbukan
     zh = kw(T, (61.4, -1.0), (61.95, -3.2), (62.55, -5.4), (63.15, -7.2), (63.5, -7.6), (BENTUR, -1.6), (64.4, -4.6), (65.1, -5.2))
     xh = kw(T, (61.4, -0.6), (61.95, -1.8), (62.55, 1.4), (63.15, -0.4), (63.5, 0.2), (BENTUR, 0.0), (65.1, -0.2))
@@ -1310,9 +1319,9 @@ def marah(m, T):
     suasana(m, T, RJ + V(0, 6, -4), 0.10)
     reruntuh_dinding(m)
     singgasana(m, SG + V(3, 0, 3), pi)
-    lapar = ease(92.9, 93.2, T)
+    lapar = ease(92.80, 93.25, T)
     g = 0.02 * sin(48 * T) * (1 - lapar)
-    raja_kaca(m, T, RJ + V(g, 0, 0), pi, SR, [V(-0.62, 0.95, 0.40), V(0.62, 0.95, 0.40)] if lapar < 0.5 else [V(-0.14, 0.92, 0.42), V(0.14, 0.88, 0.42)], dongak=-0.32 - 0.12 * lapar, lean=0.18, mata=0.0 if lapar < 0.5 else 1.2, buka=0.85 * (1 - lapar), lirik=(0, -0.8))
+    raja_kaca(m, T, RJ + V(g, 0, 0), pi, SR, [lerp(V(-0.62, 0.95, 0.40), V(-0.14, 0.92, 0.42), lapar), lerp(V(0.62, 0.95, 0.40), V(0.14, 0.88, 0.42), lapar)], dongak=-0.32 - 0.12 * lapar, lean=0.18, mata=0.0 if lapar < 0.5 else 1.2, buka=0.85 * (1 - lapar), lirik=(0, -0.8))
 
 
 # ------------------------------------------------------------ 14. diperbaiki
