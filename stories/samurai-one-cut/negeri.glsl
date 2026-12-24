@@ -525,7 +525,7 @@ void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q
             c=mix(c,pagi*(.80+.45*smoothstep(.40,.62,aw)),ufuk);
             c+=vec3(.34,.20,.16)*v*smoothstep(.62,.78,aw)*smoothstep(-.4,.8,-d.x);
             if(glint>0.){
-                float w=glint,x=abs(d.z+.05*(a2-.5)*w)-w*(.28+.9*max(h,0.));
+                float w=glint,x=abs(.995*d.z+.099*d.x+.05*(a2-.5)*w)-w*(.28+.9*max(h,0.));
                 vec3 biru=mix(vec3(1.18,.86,.66),vec3(.42,.68,1.02),smoothstep(.02,.55,h));
                 c=mix(biru,c,smoothstep(-.004,.004,x)*1.);
                 c=mix(c,vec3(1.6,1.30,.70),smoothstep(.030,.0,abs(x))*step(-.03,h));
