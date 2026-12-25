@@ -1066,7 +1066,7 @@ def tabrak(m, T):
         zz = np.where(depan & (zz > -5), np.where(zz > 3.5, zz + 9, zz - 9), zz)                           # ruang untuk pertarungan utama
         tiba = x[i] - maju < .9 + 2.4 * r[2][i]
         jenis = np.where(tiba, np.where(r[3][i] > .5, "tebas", "tusuk"), "serbu")
-        massa(m, g, DN + np.stack((s * xx, 0 * xx, zz), 1), -s * pi / 2, jenis, T, 51 + (s > 0))
+        massa(m, g, DN + np.stack((s * xx, 0 * xx, zz), 1), -s * pi / 2, jenis, T, 51 + (s > 0), sela=5.5)
     for d in _duel_prajurit():
         d.gambar(m, T, DN, 1.0, sabet, lebar=.34)
     for j, (x, z, q, w, s) in enumerate(((0, -5.0, BENTUR, 0, 1.6), (2.4, -9, 55.3, 4, 1.7), (-6, -8, 55.75, 4, 1.3), (6.5, -6, 56.1, 0, 1.4), (-1.5, -12, 56.5, 0, 1.8), (-8.5, -13, 56.8, 4, 1.7), (4, -4.4, 57.0, 4, 1.0))):
@@ -1613,9 +1613,9 @@ def oni_(m, T):
     c, H = biksu(m, T, DN + BUKIT, .08, 1.0, toleh=.12 * sin(1.4 * T) * (1 - u), tunduk=lerp(.12, -.14, u), senyum=1.2 + .25 * u, mata=.45 * (1 - ease(106.2, 106.4, T)) + .05, topi=lepas < .02)
     if 0.02 <= lepas:
         t = T - 105.46
-        o = c + V(.9 * t, .55 + 2.4 * t - 2.6 * t * t, -2.6 * t)
+        o = c + H @ V(0, .14, 0) + V(1.6 * t * t, 2.6 * t - 1.6 * t * t, -4.0 * t * t)
         if o[1] > BUKIT[1] + .1:
-            R = roll(-1.4 * t) @ tilt(-2.2 * t)
+            R = H @ tilt(.10) @ roll(-4.0 * t * t) @ tilt(-5.0 * t * t)
             putar(m, o, [.02, 1.06, 1.10, .60, .06, .02], [.0, -.12, -.08, .28, .60, .61], CAT, KHEKI, R, 1.0, .034, 37)
     _retak_wajah(m, c, H, ease(105.7, 107.0, T))
     _mata_oni(m, c, H, ease(106.3, 106.6, T))
