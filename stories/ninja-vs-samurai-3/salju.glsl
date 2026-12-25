@@ -732,7 +732,11 @@ void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q
         if(k==240){                             // robekan langit: Q.x -1..1 dari tepi ke tepi, Q.y sepanjang; v = kuat
             float x=abs(Q.x),s1=noise(vec2(Q.z*2.0+tm*.35,Q.y*.9-tm*.9)),s2=noise(vec2(Q.z*4.2-tm*.5,Q.y*2.+tm*1.2));
             vec3 c=mix(vec3(.10,.01,.05),vec3(.78,.14,.05),smoothstep(.35,.70,s1));c=mix(c,vec3(1.7,.80,.22),smoothstep(.60,.80,s1*.6+s2*.4));
-            c=mix(c,vec3(2.0,1.35,.55),smoothstep(.74,.96,x+.18*(s2-.5)));col=pancar(c*v,P);
+            c=mix(c,vec3(2.0,1.35,.55),smoothstep(.74,.96,x+.18*(s2-.5)));if(v>2.5){                              // dilihat dari dunia iblis: dunia manusia yang bersalju
+                float a1=noise(vec2(Q.z*.10+tm*.02,Q.y*.05-tm*.04)),a2=noise(vec2(Q.z*.22-tm*.03,Q.y*.12+tm*.05));
+                c=mix(vec3(.16,.42,.70),vec3(.55,.88,1.05),smoothstep(-.9,1.4,Q.y*.5+a1));c=mix(c,vec3(1.15,1.28,1.32),smoothstep(.50,.85,a1*.6+a2*.4)*.8);
+                c=mix(c,vec3(1.8,1.55,1.0),smoothstep(.86,1.0,x+.08*(a2-.5)));col=pancar(c*(v-2.),P);}
+            else col=pancar(c*v,P);
         }
         if(k==241){                             // tanah dunia iblis: batu hitam bersela lava
             float n1=noise(P.xz*.060),n2=noise(P.xz*.21+3.),n3=noise(P.xz*.8+7.);float r=min(abs(n1-.5)*1.0,abs(n2-.5)*1.7);

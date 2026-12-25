@@ -899,7 +899,76 @@ def iblis(m, p, yaw, T, benih=0, laju=2.4, diam=False, s=1.0, sela=10.0):
         gerombolan(m, "oni", p[ok], yaw[ok], T, benih, laju, diam, s=s)
 
 
+ROBEK = 240
+def robekan(m, c, h, w, u, T, kuat=1.0, benih=1, kasar=.55, api=.11):
+    """Celah bergerigi yang terbuka di langit; di baliknya dunia yang terbakar."""
+    if u < .01:
+        return
+    y = np.linspace(-1, 1, 49)
+    r = np.random.default_rng(benih).random((2, 49))
+    buka = np.clip(1 - np.abs(y) ** 1.6, 0, 1) * np.clip(u * 1.5 - .5 * np.abs(y), 0, 1)
+    gigi = 1 + kasar * (r - .5) * np.where(np.arange(49) % 2, 1, -1)[None]
+    kiri, kanan = -w * buka * gigi[0], w * buka * gigi[1]
+    tengah = .10 * w * np.sin(4.2 * y + .6)
+    x = np.linspace(0, 1, 13)
+    z = unit(m.eye * V(1, 0, 1) - c * V(1, 0, 1))
+    s = np.cross(up, z)
+    def lembar(k, dz, bahan, v):
+        X = (kiri[:, None] * (1 - x) + kanan[:, None] * x) * k + tengah[:, None]
+        q = c + X[..., None] * s + (h * y * min(1, 1.3 * u))[:, None, None] * up + dz * z
+        Q = np.stack((np.broadcast_to(2 * x - 1, X.shape), np.broadcast_to((3.2 * y)[:, None], X.shape), X / w), 2)
+        n = np.broadcast_to(z, q.shape)
+        b = np.dot(np.cross(q[25, 6] - q[24, 6], q[24, 7] - q[24, 6]), z) > 0
+        m.add(q[:, ::-1] if b else q, bahan, v, n, Q[:, ::-1] if b else Q, False)
+        return q
+    lembar(1.16, -.5, PIJAR, 7)
+    lembar(1.08, -.2, PIJAR, 0)
+    q = lembar(1.0, .1, ROBEK, 1.15 * kuat)
+    for j in range(2, 47, 3):
+        for e, d in ((0, -1), (-1, 1)):
+            nyala(m, q[j, e], api * h * (.5 + .5 * r[0, j]) * u, T, j, condong=tuple(1.2 * d * s), warna=0)
+    for j in range(5):                                                         # retakan petir di sekitar tepinya
+        a = q[8 + 8 * j, 0 if j % 2 else -1]
+        for i in range(5):
+            b = a + (1.5 + 2 * r[1, i + 5 * j]) * ((1 if not j % 2 else -1) * s) + V(0, 3 * (r[0, i + 5 * j] - .5), 0)
+            m.rod(a, b, .22 * (1 - i / 6) * u, PIJAR, 7 if int(9 * T + j) % 3 else 0, 5)
+            a = b
+
+
 # ============================================================ 1. masuk ke dunia iblis
+def gerbang_langit(m, T):
+    """Robekan langit dari Part 2, dilihat dari dalam dunia iblis: pasukan keluar dari sana."""
+    robekan(m, DM + V(0, 14, 36), 34, 25, 1.0, T, 2.6, 3, .20, .075)
+
+
+def _keluar(m, T):
+    """Barisan yang sudah melewati robekan; yang belum, masih di dunia manusia."""
+    p, w = _barisan(760, 0, -9.5, 0, 5, 3.0 * T)
+    p = p[(p[:, 2] < 35) & (np.linalg.norm(DM + p + V(0, 2, 0) - m.eye, axis=1) > 3.0)]
+    prajurit(m, DM + p, pi, "serbu", T, 5, np.where(p[:, 0] < 0, .9, .1))
+
+
+def masuk_(m, T):
+    """Dari robekan langit, dua klan melangkah masuk ke dunia iblis."""
+    langit_iblis(m, T, DM + V(0, 24, 26), .30)
+    gerbang_langit(m, T)
+    z = -14 - 3.0 * T
+    for i, (g, d) in enumerate((("ren", -1), ("kaito", 1))):
+        o = DM + V(1.15 * d, 0, z)
+        v = SIKAP["tegak"].copy()
+        for e, k in ((-1, 6), (1, 9)):
+            a = 2 * pi * (1.25 * T) + (e > 0) * pi + .3 * i
+            v[k:k + 3] = (.17 * e, .34 * max(0, sin(a)), .46 * cos(a))
+        v[18:21] = (.35 * d, -.55, -.75)
+        sosok(m, T, g, o, pi, v, 1.0, 0, 0, 1.2, dict(BANGKIT[i], marah=.6), (0, .1, -.9))
+        aura(m, T, o, (0, 4)[i], .55)
+    _keluar(m, T)
+    for j in range(8):
+        c = DM + V((-9.5, 9.5)[j % 2] * (1 + .5 * (j // 4)), 0, -8 + 11 * (j // 2) - 3.0 * T)
+        panji_klan(m, c, T, j % 2, 9.5, 1.4, j, pi)
+    bara_api(m, T, DM + V(0, 0, -16 - 3 * T), 18, 90, 16, .4, 8, 0, .08)
+
+
 def pawai_(m, T):
     """Dua puluh ribu prajurit masuk ke dunia iblis; di ujungnya, sebuah takhta."""
     langit_iblis(m, T, DM + TAKHTA + V(0, 26, 12), .16)
@@ -926,6 +995,7 @@ def pawai_(m, T):
 def awal_(m, T):
     """Hanya dua dari mereka yang akan keluar hidup-hidup."""
     langit_iblis(m, T, DM + V(0, 5, -16), .20)
+    gerbang_langit(m, T)
     z = -14 - 3.0 * T
     for i, (g, d) in enumerate((("ren", -1), ("kaito", 1))):
         o = DM + V(1.05 * d, 0, z)
@@ -938,7 +1008,7 @@ def awal_(m, T):
         t = ease(4.5, 5.0, T) * (1 - ease(5.5, 5.9, T))
         sosok(m, T, g, o, pi, v, 1.0, 0, 0, 1.2, dict(BANGKIT[i], marah=.7, toleh=-.55 * d * t), (0, .1, -.9))
         aura(m, T, o, (0, 4)[i], .5)
-    pasukan_maju(m, T, -9.5, 420, 5, 3.0, "serbu")
+    _keluar(m, T)
     bara_api(m, T, DM + V(0, 0, z), 12, 100, 12, .4, 8, 0, .08)
 
 
@@ -1981,14 +2051,31 @@ def satu3_(m, T):
 LAMBAT.update(satu3_=((89.9, 1), (91.55, 1), (91.68, .40), (92.3, .40), (92.5, 1.0), (94.2, 1.0)))
 
 
+GERBANG_K = KL + V(0, 2.75, 22.6)
+
+
 def seratus_(m, T):
-    """Seratus hari di gunung."""
+    """Seratus hari di gunung; lalu gerbang terbuka dan mereka bertiga melangkah masuk."""
     langit_kuil(m, T, KL, .0)
     awan_(m, 4 * T, 14, 40, 90, -13)
-    u = (T - 93.9) / 1.5
+    u = min(1.0, (T - 93.35) / 1.25)
     matahari_(m, T, KL + V(lerp(74, -40, u), lerp(58, 92, sin(pi * min(1, .15 + .8 * u))), 215), 13.0)
+    r = 2.75 * ease(94.15, 94.50, T)
+    if r > .05:
+        taiji(m, GERBANG_K, V(0, 0, -1), r, 2, .5)
+    if r > .3:
+        pusaran(m, 1.5 * T, GERBANG_K, V(0, 0, -1), r, 50, 1.0, 5)
+    jalan = ease(94.48, 94.62, T)
+    z = 19.6 + 4.6 * max(0, T - 94.52) ** 1.25
     for i, (g, x, y) in enumerate((("ren", 1.5, 0), ("lin", 0.0, 0), ("kaito", -1.5, 0))):
-        sosok(m, T, g, KL + V(x, 0, 19.6), y, "tegak", (1.0, .94, 1.0)[i], 0, 0, (0, 1.0, 0)[i], dict() if g == "lin" else dict(tali=0), (.4, .3, -1.0))
+        q = z - (0, .55, .1)[i] * jalan
+        if q > 22.75:                                                              # sudah melewati gerbang
+            continue
+        v = SIKAP["tegak"].copy()
+        for e, k in ((-1, 6), (1, 9)):
+            a = 2 * pi * (2.0 * T) + (e > 0) * pi + .4 * i
+            v[k:k + 3] = lerp(v[k:k + 3], np.array([.17 * e, .38 * max(0, sin(a)), .60 * cos(a)]), jalan)
+        sosok(m, T, g, KL + V(x * (1 - .28 * jalan), 0, q), y, v, (1.0, .94, 1.0)[i], 0, 0, (0, 1.0, 0)[i], dict() if g == "lin" else dict(tali=0), (.4, .3, -1.0))
     bangau(m, T - 93, KL + V(-14, 11, 44))
 
 
@@ -2266,7 +2353,8 @@ def akhir2_(m, T):
     """Kekuatan mereka menyala bersama di hadapan sang raja dan para jenderalnya."""
     akhir_(m, T)
 SHOTS = (
-    bidik("pawai_", di(DM, (0, (0.4, 3.0, -1.0), (np.float64(0.31), np.float64(7.29), np.float64(-14.33)), 64, 0), (1.4, (3.4, 5.2, 3.0), (np.float64(2.45), np.float64(9.05), np.float64(-14.56)), 64, 1), (2.6, (9, 16, 16), (np.float64(1.6), np.float64(7.86), np.float64(-22.46)), 62, 2), (3.7, (15, 28, 28), (np.float64(0.42), np.float64(5.32), np.float64(-14.11)), 60, 3)), "neraka", tuple(DM + V(0, 0, -20)), 80, .10, ((1.4, 3.4),)),
+    bidik("masuk_", busur((0, DM + V(0, 0, -14), 164, 8.6, 2.9, DM + V(0, 3.6, -8), 66, 3), (.8, DM + V(0, 0, -16.4), 178, 7.8, 3.0, DM + V(0, 3.2, -10.4), 65, 0), (1.55, DM + V(0, 0, -18.6), 194, 6.8, 3.1, DM + V(0, 2.9, -12.8), 63, -3)), "neraka_", tuple(DM + V(0, 0, -14)), 50, .05),
+    bidik("pawai_", di(DM, (1.5, (3.4, 5.2, 3.0), (np.float64(2.45), np.float64(9.05), np.float64(-14.56)), 64, 1), (2.6, (9, 16, 16), (np.float64(1.6), np.float64(7.86), np.float64(-22.46)), 62, 2), (3.7, (15, 28, 28), (np.float64(0.42), np.float64(5.32), np.float64(-14.11)), 60, 3)), "neraka", tuple(DM + V(0, 0, -20)), 80, .10, ((1.4, 3.4),)),
     bidik("awal_", [(t, (x + 0, y, -14 - 3.0 * t + z), (qx, qy, -14 - 3.0 * t + qz), f, b) for t, x, y, z, qx, qy, qz, f, b in ((3.65, 5.2, 1.5, -5.4, 0, 2.2, 0, 50, -4), (4.4, 2.6, 1.7, -6.0, 0, 2.25, 0, 47, -1), (5.2, -1.0, 2.1, -5.9, 0, 2.3, 0, 45, 1), (6.02, -4.4, 2.9, -5.2, 0, 2.3, 0, 48, 4))], "neraka_", tuple(DM + V(0, 0, -30)), 34, .24),
     bidik("menang_", busur((6.0, DM + V(0, 0, -4), 24, 34, 34, DM + V(0, 0, -6), 60, 5), (7.0, DM + V(0, 0, -6), 0, 26, 20, DM + V(0, 1, -8), 60, 0), (8.0, DM + V(0, 0, -6), -42, 20, 11.0, DM + V(0, 2, -9), 60, -3), (9.05, DM + V(0, 0, -6), -100, 21, 8.5, DM + V(0, 2.4, -7), 60, -5)), "neraka", tuple(DM + V(0, 0, -4)), 60, .12, ((6.2, 8.8),)),
     bidik("naga0_", pantau(KepalaN(_naga_a()), DM, (9.0, -36, 17, 4.0, 1.2, 60, -4), (10.0, -104, 15, 2.6, .8, 60, 0), (11.0, -190, 17, 3.0, -.5, 60, 4), (12.0, -262, 18, 5.0, 0, 60, 0), (12.9, -318, 22, 6.0, -1, 60, -4), berat=.92, naik=1.0), "neraka", tuple(DM), 60, .16, ((9.2, 12.7),)),
@@ -2300,7 +2388,7 @@ SHOTS = (
     bidik("serpih_", busur((82.75, KL + V(-1.2, 0, .8), -36, 3.2, 3.6, KL + V(-1.2, 2.55, .75), 44, -4), (84.4, KL + V(-1.2, 0, .8), -6, 2.6, 2.9, KL + V(-1.2, 2.35, .75), 43, 0), (86.55, KL + V(-1.2, 0, .8), 28, 2.2, 2.6, KL + V(-1.2, 2.38, .70), 44, 3)), "kuil", tuple(KL + V(-1.2, 0, 0)), 8, .34),
     bidik("percik_", busur((86.5, KL + V(1.2, 0, .8), 34, 2.3, 2.7, KL + V(1.2, 2.38, .70), 44, 3), (88.2, KL + V(1.2, 0, .8), 4, 2.6, 2.9, KL + V(1.2, 2.38, .75), 43, 0), (90.15, KL + V(1.2, 0, .8), -30, 3.2, 3.2, KL + V(1.2, 2.42, .75), 45, -3)), "kuil", tuple(KL + V(1.2, 0, 0)), 8, .34),
     bidik("satu3_", busur((90.1, KL, -34, 5.2, 1.6, KL + V(0, 2.2, 0), 50, -3), (91.2, KL, 16, 5.0, 1.8, KL + V(0, 2.8, 0), 52, 0), (92.3, KL, 62, 9.0, 3.4, KL + V(0, 3.8, 0), 57, 3), (94.0, KL, 14, 30, 15, KL + V(0, 5.5, 0), 58, 4)), "kuil", tuple(KL), 26, .08, ((91.6, 93.6),), ((91.62, 92.1),)),
-    bidik("seratus_", di(KL, (93.9, (-1.5, 2.4, 10.4), (-.25, 3.5, 19.6), 56, 2), (94.7, (0, 3.0, 11.0), (0, 3.9, 19.6), 55, 0), (95.45, (1.5, 3.6, 11.6), (.25, 4.3, 19.6), 55, -2)), "kuil_", tuple(KL + V(0, 0, 18)), 20, .05),
+    bidik("seratus_", di(KL, (93.35, (-1.5, 2.4, 10.4), (-.25, 3.5, 19.6), 56, 2), (94.4, (0, 2.9, 11.0), (0, 3.7, 19.6), 55, 0), (95.4, (.7, 2.5, 13.2), (.1, 2.9, 22), 54, -2)), "kuil_", tuple(KL + V(0, 0, 18)), 20, .05),
     bidik("malam_", busur((95.35, AB + V(0, 0, 0), 40, 62, 34, AB + V(0, 9, -26), 60, 4), (96.4, AB + V(0, 0, 0), 20, 50, 20, AB + V(0, 12, -32), 60, 0), (97.35, AB + V(0, 0, 0), 5, 42, 8.5, AB + V(0, 15, -36), 60, -2)), "abu", tuple(AB), 70, .04, ((95.5, 97.2),)),
     bidik("tiga_", busur((97.25, AB + V(0, 0, 30), 210, 9.0, 1.5, AB + V(0, 2.5, 31.5), 58, -3), (98.6, AB + V(0, 0, 29), 186, 9.8, 1.8, AB + V(0, 2.4, 29.5), 56, 0), (99.8, AB + V(0, 0, 27.6), 164, 9.0, 1.9, AB + V(0, 2.2, 27.4), 54, 3)), "abu_", tuple(AB + V(0, 0, 29)), 20, .12),
     bidik("henti_", busur((99.7, AB + V(0, 0, 27), 160, 7.0, 2.1, AB + V(0, 2.2, 27.1), 45, 2), (100.4, AB + V(0, 0, 27), 176, 6.4, 2.2, AB + V(0, 2.3, 27.1), 44, 0), (101.0, AB + V(0, 0, 27), 190, 6.0, 2.3, AB + V(0, 2.3, 27.1), 44, -2)), "abu_", tuple(AB + V(0, 0, 27)), 14, .14),
@@ -2328,8 +2416,9 @@ CUES = [                                                                       #
     (43.6, "thump"), (49.42, "chime"), (57.02, "chime"), (57.02, "thump"), (63.98, "thump"), (68.9, "click"), (70.75, "step"), (71.35, "step"),
     (72.5, "pass"), (72.85, "pass"), (73.2, "pass"), (73.6, "pass"), (73.95, "pass"), (74.86, "thump"), (75.28, "thump"), (75.72, "thump"),
     (76.47, "thump"), (77.14, "thump"), (80.85, "step"), (81.3, "step"), (81.7, "step"), (85.15, "chime"), (86.95, "chime"), (91.63, "crack"),
-    (91.63, "thump"), (98.0, "step"), (98.4, "step"), (98.8, "step"), (99.2, "step"), (99.6, "step"), (106.4, "click"), (110.1, "click"),
-    (116.4, "crack"), (116.4, "thump"), (116.75, "thump"), (116.99, "thump"), (117.23, "thump"), (117.47, "thump"), (117.71, "thump"),
+    (91.63, "thump"), (94.6, "step"), (94.85, "step"), (95.1, "step"), (98.0, "step"), (98.4, "step"), (98.8, "step"), (99.2, "step"),
+    (99.6, "step"), (106.4, "click"), (110.1, "click"), (116.4, "crack"), (116.4, "thump"), (116.75, "thump"), (116.99, "thump"), (117.23, "thump"),
+    (117.47, "thump"), (117.71, "thump"),
 ]
 
 
