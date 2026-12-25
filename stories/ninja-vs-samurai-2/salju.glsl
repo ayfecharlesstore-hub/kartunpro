@@ -318,10 +318,11 @@ void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q
     if(k==163){
         float nv=clamp(dot(n,normalize(eye-P)),0.,1.),w=floor(v);
         vec3 g=w<.5?vec3(.24,.07,.44):w<1.5?vec3(.13,.10,.19):w<2.5?vec3(1.10,.70,.20):vec3(.62,.70,.84),t=w<.5?vec3(.86,.34,1.36):w<1.5?vec3(.50,.42,.62):w<2.5?vec3(1.5,1.2,.6):vec3(1.12,1.16,1.22);
+        if(w>3.5){g=vec3(.20,.18,.20);t=vec3(.60,.55,.55);}
         float s=noise(Q.xy*.16+Q.z*.11+tm*.03);
         float d=noise(Q.xy*.085+Q.z*.07+v*.03)-(fract(v)*.92+.06);
         vec3 c=mix(g,t,clamp(.10+.62*smoothstep(-.35,.85,n.y+.9*(s-.5))+.25*smoothstep(.45,.1,nv),0.,1.));
-        c=mix(w>.5&&w<1.5?vec3(.62,.52,.74):w>2.5?vec3(.95,1.02,1.12):vec3(1.05,.55,1.55)*(w<.5?1.:.8),c,smoothstep(.0,.045,d));
+        c=mix(w>.5&&w<1.5?vec3(.62,.52,.74):w>3.5?vec3(.95,.55,.32):w>2.5?vec3(.95,1.02,1.12):vec3(1.05,.55,1.55)*(w<.5?1.:.8),c,smoothstep(.0,.045,d));
         col=pancar(c,P);
     }
     if(k==164)col=pancar(pijar(v)*1.12*(.9+.15*sin(tm*9.)),P);
@@ -738,5 +739,7 @@ void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q
         col-=vec3(2.61,1.22,.243)*flash*exp(-r*.174)*(.79+.61*sat(dot(n,normalize(burst-P))))*(k>=161&&k!=171&&k!=174?1.:smoothstep(15.,8.,r)*.86)/kaliMalam()*(1.-.0*v);
     }
 }
+// tubuh yang luruh menjadi abu dari atas ke bawah; kemajuan 0..1 dititipkan pada v (lihat luruh() di scene.py)
+float sisaLuruh(vec3 P,float u){float n=noise(vec2(P.x*.060+P.z*.033,P.y*.057))*.62+noise(vec2(P.z*.16-P.x*.19,P.y*.18)+5.)*.38;return (1.-P.y/32.)*.80+.36*n-1.22*u+.06;}   // di bawah 0: sudah menjadi abu
 // Mesin memanggil paint(...) di tempat Q dan v sudah dikenal; makro ini meneruskannya.
-#define paint(col,k,P,n,nl,a,grit) {if(lenyap(k,k==205?P-1000.*floor(P/1000.+.5):Q,v))discard;segiN=(k==180||k==205)?normalize(cross(dFdx(P),dFdy(P))):n;lukis(col,k,P,n,nl,a,grit,Q,v);}
+#define paint(col,k,P,n,nl,a,grit) {float lr=9.;if(v>99.5){float q_=floor((v+.5)/100.);v-=100.*q_;lr=sisaLuruh(P,(q_-1.)/200.);if(lr<0.||(k==242&&gl_FrontFacing))discard;}if(lenyap(k,k==205?P-1000.*floor(P/1000.+.5):Q,v))discard;segiN=(k==180||k==205)?normalize(cross(dFdx(P),dFdy(P))):n;lukis(col,k,P,n,nl,a,grit,Q,v);if(lr<1.&&k!=242){col=mix(col,vec3(.17,.15,.17)+.10*nl,smoothstep(.16,.05,lr)*.85);col=mix(col,vec3(1.7,.74,.20),smoothstep(.034,.012,lr));}}

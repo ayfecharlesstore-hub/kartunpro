@@ -1716,7 +1716,7 @@ def senyum_retak_(m, T):
     k = ease(85.9, 87.6, T)
     g = .05 * sin(38 * T) * ease(85.4, 86.2, T)
     r = dict(beku=.99, salju=1.0) if k < .02 else dict(retak=k, salju=1.0)
-    sosok(m, T, "oni", ON + V(g, 0, 3.4), .02 * sin(31 * T) * s, "tegak", BESAR, 0, 0, 0.0, dict(r, senyum_retak=s, mata=lerp(.6, 1.35, ease(85.4, 85.9, T)), buka=.0 + .22 * k))
+    sosok(m, T, "oni", ON + V(g, 0, 3.4), .02 * sin(31 * T) * s, "tegak", BESAR, 0, 0, 0.0, dict(r, senyum_retak=s, mata=lerp(.6, 1.35, ease(85.4, 85.9, T)), buka=.05 * k))
     c = ON + V(0, 20.2, 8.6)
     for q in (85.4, 85.75, 86.05, 86.6, 87.1):
         if 0 < T - q < .7:
@@ -2119,15 +2119,77 @@ from ninja import PASIR_ as PASIR_K  # noqa: E402
 INTAI = DN + PUNCAK + V(-3.0, 23.6, -3.0)
 
 
+LURUH = (113.60, 117.25)
+
+
+def _oni_akhir(m, T, mata=.3, tunduk=0.0):
+    sosok(m, T, "oni", ON, 0, "lutut2", BESAR, 0, 0, 0.0, dict(pecah=.98, patah=1, mata=mata, tunduk=tunduk))
+
+
+@lru_cache(None)
+def _butir_abu(n=5200):
+    """Titik-titik di permukaan tubuh oni; tiap butir abu lepas saat tepi luruh melewatinya."""
+    from engine.core import Mesh
+    s = Mesh()
+    s.eye = V(0, 12, 60.0)
+    _oni_akhir(s, 0.0, .1, .22)
+    q = s.pack()[0][:, :3].astype(float)
+    r = np.random.default_rng(77)
+    p = q[r.integers(0, len(q), n)]
+    y = p[:, 1]
+    u = ((1 - y / 32) * .80 + .18 + .06) / 1.22                                # sama dengan sisaLuruh() dengan nilai acak tengah
+    return p, np.interp(np.clip(u, 0, 1), *_kemajuan()), r.random((5, n))
+
+
+def _kemajuan():
+    t = np.linspace(*LURUH, 60)
+    return np.linspace(0, 1, 60), t
+
+
+@lru_cache(None)
+def _serpih_abu(w):
+    return Cetakan(lambda m: bola(m, V(0, 0, 0), V(.5, .34, .42), CAT, tilt(.4), 0, w, 6, 5))
+
+
+def jenderal_menjadi_abu(m, T):
+    """Tubuh yang kalah luruh perlahan dari tanduk sampai kaki; abunya terbang terbawa angin."""
+    a, b = LURUH
+    u = min(1.0, max(0.0, (T - a) / (b - a)))
+    if u < 1:
+        n0 = len(m.v)
+        _oni_akhir(m, T, .3 * (1 - ease(114.3, 114.9, T)) + .02, .22 * ease(114.3, 115.2, T))
+        if u > 0:
+            for i in range(n0, len(m.v)):
+                z = m.v[i] = np.array(m.v[i], "f4")
+                if z[0, 9] == 3:                                               # garis tepi ikut luruh
+                    z[:, 9] = 242
+                z[:, 10] += 100.0 * (1 + round(200 * u))
+    p, lahir, r = _butir_abu()
+    umur = 1.0 + 1.5 * r[0]
+    t = (T - lahir - .25 * (r[1] - .5)) / umur
+    ok = (t > 0) & (t < 1)
+    if ok.any():
+        w, s = t[ok], (t * umur)[ok]
+        angin = np.stack((5.5 * s + 1.6 * s * s, 1.0 * s + 1.5 * s * s * r[2][ok], -1.0 * s), 1)
+        olak = np.stack((np.sin(3.1 * s + 9 * r[3][ok]), np.cos(2.7 * s + 7 * r[4][ok]), np.sin(2.3 * s + 5 * r[2][ok])), 1) * (.9 * w)[:, None]
+        x = p[ok] + angin + olak
+        g = (.13 + .27 * r[4][ok] ** 3) * np.sin(pi * np.clip(w, 0, 1) ** .55) ** .8
+        c = r[3][ok]
+        for j, k in enumerate((ARANG, BESI)):
+            i = (c < .86) & (np.arange(len(c)) % 2 == j)
+            if i.any():
+                _serpih_abu(k).taruh(m, x[i], 9 * c[i], g[i])
+        i = c >= .86
+        if i.any():
+            bara(m, x[i], .40 * g[i], 0)
+
+
 def mulai_(m, T):
     """Mereka melangkah menuju gerbang; dari puncak bukit, seseorang memperhatikan."""
     _merah_gerbang(m, T, DN + V(0, 8, -20), .20)
     _berdua_akhir(m, T)
     _pasukan_belakang(m, T, 90.0, 630)
-    r = 1 - ease(114.2, 116.2, T)
-    if r > .02:                                                                # sang jenderal runtuh menjadi abu
-        sosok(m, T, "oni", ON + V(0, -9 * (1 - r), 0), 0, "lutut2", BESAR, 0, 0, 0.0, dict(pecah=.98, patah=1, mata=.3 * r))
-        bara_api(m, T, ON + V(0, 0, 0), 9, 120, 24, .7, 8, 0, .20)
+    jenderal_menjadi_abu(m, T)
     pengamat(m, T, INTAI, ke(INTAI, DN + GERBANG), 1.0)
     bara_api(m, 1.5 * T, DN + V(0, 0, -4), 16, 90, 16, .4, 8, 0, .10)
     salju_turun(m, T, m.eye * V(1, 1, 1) + unit(DN + GERBANG - m.eye) * 9 - V(0, 5, 0), 9, 110, .2, 11, 41, 1.6)
