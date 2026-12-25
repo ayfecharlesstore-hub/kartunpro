@@ -184,6 +184,7 @@ def badan_raja(m, v, T, senjata=1.0, r=None):
         jari(m, q, u, z, 1.0, jp, .85 if d > 0 and senjata > 0 else r.get("genggam", .25), d)
         tg.append(q + .10 * u)
         SIMPAN['jari' if d < 0 else 'jari_'] = q + .60 * u
+        SIMPAN['pundak' if d < 0 else 'pundak_'], SIMPAN['siku' if d < 0 else 'siku_'] = a, siku
     SIMPAN.update(kiri=tg[0], kanan=tg[1], kepala=c, H=H, jantung=bd(0, .98, .46))
     a, D = tg[1], unit(np.array(v[18:21], float))
     if senjata > 0:
@@ -196,7 +197,7 @@ def raja_(m, T, o, yaw, v, senjata=0.0, r=None, s=10.0):
     from pejuang import sosok
     o, a, D = sosok(m, T, "raja", o, yaw, v, s, 0, 0, senjata, r or {})
     Q, c = rot(yaw), V(0, 1.35, 0)
-    w = {k: o + s * (Q @ (SIMPAN[k] - c) + c) for k in ("kiri", "kanan", "kepala", "jantung", "jari")}
+    w = {k: o + s * (Q @ (SIMPAN[k] - c) + c) for k in ("kiri", "kanan", "kepala", "jantung", "jari", "siku", "siku_", "pundak", "pundak_")}
     return dict(w, D=D, depan=Q @ SIMPAN["H"] @ V(0, 0, 1), H=Q @ SIMPAN["H"])
 
 
