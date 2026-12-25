@@ -304,12 +304,41 @@ def bidang_barisan(sisi, n, z0, z1, x0, x1, benih):
     return np.stack((sisi * (x0 + (x1 - x0) * r[0] ** .8), 0 * r[0], z0 + (z1 - z0) * r[1]), 1)
 
 
-def pantau(k, dasar, *kunci, berat=.8, langkah=.1):
+# gerak lambat: (detik video, kecepatan waktu cerita). Kamera tetap berjalan normal, hanya dunia yang melambat
+LAMBAT = dict(atap_b=((44.12, 1), (44.90, 1), (45.02, .28), (45.44, .28), (45.56, 1), (46.4, 1)),
+              temu=((56.3, 1), (60.95, 1), (61.10, .27), (61.72, .27), (61.92, 1.12), (63.4, 1.12)),
+              patah=((76.3, 1), (76.80, 1), (76.88, .28), (77.6, .28)),
+              terakhir=((81.2, 1), (82.1, 1), (82.3, 1.45), (82.44, 1.3), (82.56, .20), (83.24, .20), (83.32, 1.8), (83.7, 1.8)))
+
+
+@lru_cache(None)
+def _tabel_waktu(nama):
+    k = np.array(LAMBAT[nama], float)
+    t = np.linspace(k[0, 0], k[-1, 0], 2001)
+    v = PchipInterpolator(k[:, 0], k[:, 1])(t)
+    return t, k[0, 0] + np.concatenate(([0], np.cumsum(.5 * (v[1:] + v[:-1]) * np.diff(t))))
+
+
+def waktu(nama, T):
+    """Detik video menjadi detik cerita."""
+    if nama not in LAMBAT:
+        return T
+    t, c = _tabel_waktu(nama)
+    return T if T <= t[0] else float(np.interp(T, t, c))
+
+
+def detik_video(nama, C):
+    """Kebalikannya: kejadian pada detik cerita C terlihat pada detik video berapa."""
+    t, c = _tabel_waktu(nama)
+    return C if C <= c[0] else float(np.interp(C, c, t))
+
+
+def pantau(k, dasar, *kunci, berat=.8, langkah=.1, nama=""):
     """Kamera mengitari petarung yang bergerak: (detik, sudut, jarak, tinggi, naik titik lihat, lensa, miring)."""
     q = np.array(kunci, float)
     h = PchipInterpolator(q[:, 0], q[:, 1:])
     w = np.linspace(q[0, 0], q[-1, 0], int((q[-1, 0] - q[0, 0]) / langkah) + 2)
-    p = np.array([np.mean([k.letak(t + d)[:3] for d in np.linspace(-.28, .28, 9)], axis=0) for t in w])
+    p = np.array([np.mean([k.letak(waktu(nama, t + d))[:3] for d in np.linspace(-.28, .28, 9)], axis=0) for t in w])
     p = lerp(p.mean(0), p, berat)
     p[:, 1] = p[:, 1].min() + .55 * (p[:, 1] - p[:, 1].min())
     r = []
@@ -931,7 +960,10 @@ def pasukan(m, T, jenis, maju=0.0, x0=9.0, z=(-26, 22), baris=9, kolom=13, benih
 def panji_barisan(m, T, x0=13.0, maju=0.0, n=4):
     for s, k in ((-1, 0), (1, 1)):
         for j in range(n):
-            panji_klan(m, DN + V(s * (x0 + 5 * (j % 2) - maju), 0, -20 + 11 * j), T, k, 8.5, 1.2, j + 7 * k)
+            c = DN + V(s * (x0 + 5 * (j % 2) - maju), 0, -20 + 11 * j)
+            if np.linalg.norm(c + V(0, 5, 0) - m.eye) < 11:
+                continue
+            panji_klan(m, c, T, k, 8.5, 1.2, j + 7 * k)
 
 
 def barisan(m, T):
@@ -1023,15 +1055,15 @@ def tabrak(m, T):
     """Dua gelombang prajurit bertabrakan."""
     langit_danau(m, T, DN + V(0, 5, 2), .14)
     maju = 9.6 * ease(53.4, 55.1, T) + 1.6 * max(0, T - 55.1)
-    r = np.random.default_rng(6).random((4, 110))
+    r = np.random.default_rng(6).random((4, 220))
     x = 9.6 + 15 * r[0]
-    z = -24 + 31 * r[1]
+    z = -26 + 46 * r[1]
     for g, s in (("sam", -1), ("nin", 1)):
-        i = slice(0, 55) if s < 0 else slice(55, 110)
+        i = slice(0, 110) if s < 0 else slice(110, 220)
         xx = np.maximum(.7 + 2.4 * r[2][i], x[i] - maju)
         zz = z[i].copy()
         depan = np.hypot(xx, zz - 1.5) < 6.2
-        zz = np.where(depan & (zz > -5), zz - 9, zz)                           # ruang untuk pertarungan utama
+        zz = np.where(depan & (zz > -5), np.where(zz > 3.5, zz + 9, zz - 9), zz)                           # ruang untuk pertarungan utama
         tiba = x[i] - maju < .9 + 2.4 * r[2][i]
         jenis = np.where(tiba, np.where(r[3][i] > .5, "tebas", "tusuk"), "serbu")
         massa(m, g, DN + np.stack((s * xx, 0 * xx, zz), 1), -s * pi / 2, jenis, T, 51 + (s > 0))
@@ -1039,17 +1071,17 @@ def tabrak(m, T):
         d.gambar(m, T, DN, 1.0, sabet, lebar=.34)
     for j, (x, z, q, w, s) in enumerate(((0, -5.0, BENTUR, 0, 1.6), (2.4, -9, 55.3, 4, 1.7), (-6, -8, 55.75, 4, 1.3), (6.5, -6, 56.1, 0, 1.4), (-1.5, -12, 56.5, 0, 1.8), (-8.5, -13, 56.8, 4, 1.7), (4, -4.4, 57.0, 4, 1.0))):
         ledakan(m, T, DN + V(x, 0, z), q, w, 5 + 3 * j, s)
-    panji_barisan(m, T, 16.0, maju, 3)
+    panji_barisan(m, T, 20.0, maju, 3)
     debu(m, DN + V(0, 0, 1), T - BENTUR, 6, 14, .9, .30)
     bara_api(m, T, DN + V(0, 0, 0), 9, 80, 9, .5)
     salju_turun(m, T, DN + V(0, 0, 4), 9, 90, .24, 9, 25, 2)
 
 
-def perang(m, T, r0=8.5, n=26, benih=9, zmaks=99.0):
+def perang(m, T, r0=8.5, n=26, benih=9, zmaks=99.0, luas=13.0):
     """Pertempuran di sekeliling: pasangan samurai lawan ninja."""
     r = np.random.default_rng(benih).random((5, n))
     a = 2 * pi * (np.arange(n) + .6 * r[0]) / n
-    R = r0 + 13 * r[1] ** .8
+    R = r0 + luas * r[1] ** .8
     c = np.stack((R * np.cos(a), 0 * R, R * np.sin(a)), 1)
     ok = c[:, 2] < zmaks
     c, r = c[ok], r[:, ok]
@@ -1059,34 +1091,32 @@ def perang(m, T, r0=8.5, n=26, benih=9, zmaks=99.0):
     massa(m, "nin", DN + c + d, h + pi, np.where(r[4] > .4, "tebas", "tusuk"), T, 62)
 
 
-def temu(m, T):
-    """Di tengah semuanya, mereka saling menemukan."""
-    langit_danau(m, T, DN + V(0, 4, 0), .12)
-    perang(m, T, 9.5)
-    jauh = lerp(2.7, 2.1, ease(57.6, 59.4, T))
-    for g, d in (("ren", -1), ("kaito", 1)):
-        v = lerp(SIKAP["tegak"], SIKAP["siaga" if d < 0 else "siaga2"], ease(58.7, 59.5, T))
-        sosok(m, T, g, DN + V(d * jauh, 0, 0), -d * pi / 2, v, 1.08, 0, 0, .3 + .9 * ease(58.6, 59.3, T), dict(marah=.35 + .4 * ease(58.6, 59.4, T), sedih=.35 * (1 - ease(58.6, 59.4, T)), senyum=-.4, mata=1.0), (-.5 * d * 0 + .3, -.1, -.8))
-    for j, (x, z, q, w) in enumerate(((-7, -11, 57.7, 4), (8, -10, 58.3, 0), (-10, 7, 58.8, 0), (10, 6, 59.0, 4))):
-        ledakan(m, T, DN + V(x, 0, z), q, w, 25 + 3 * j, 1.4)
-    bara_api(m, T, DN + V(-3, 0, 0), 5, 50, 7)
-    salju_turun(m, T, DN, 9, 120, .14, 9, 26)
-
-
 @lru_cache(None)
 def _duel1():
-    return Duel([(59.3, 0, 0, -50, 5.0), (59.95, 0, 0, -64, 3.0), (60.9, .5, .2, -118, 2.9), (61.8, -.3, .1, -176, 2.9), (62.6, 0, 0, -228, 3.0), (63.2, 0, 0, -262, 4.6)],
-                [(60.02, 0, "atas", "tangkis"), (60.42, 1, "putar", "condong"), (60.80, 0, "kiri", "tangkis"), (61.18, 1, "sapu", "lompat"), (61.58, 0, "atas", "hindar"), (61.96, 1, "kanan", "tangkis"), (62.34, 0, "putar", "tangkis"), (62.74, 1, "tendang", "tangkis")], ("ren", "kaito"), (1.08, 1.08), ("maju", "maju"))
+    diam = lambda a: ((56.6, "tegak"), (57.4, "tegak"), (58.55, "tegak"), (59.10, a), (59.45, a))
+    return Duel([(56.0, 0, 0, -52, 5.6), (58.6, 0, 0, -52, 5.2), (59.3, 0, 0, -54, 4.4), (59.95, 0, 0, -64, 3.0), (60.9, .5, .2, -118, 2.9), (61.8, -.3, .1, -186, 2.9), (62.6, 0, 0, -238, 3.0), (63.4, 0, 0, -266, 3.4)],
+                [(60.02, 0, "atas", "tangkis"), (60.42, 1, "putar", "condong"), (60.80, 0, "kiri", "tangkis"), (61.18, 1, "sapu", "lompat"), (61.58, 0, "atas", "hindar"), (61.96, 1, "kanan", "tangkis"), (62.34, 0, "putar", "tangkis")], ("ren", "kaito"), (1.08, 1.08), ("tegak", "tegak"),
+                (diam("siaga"), diam("siaga2")))
 
 
 MARAH2 = (dict(toleh=-.42, marah=.85, senyum=-.5, mata=1.0, buka=.25), dict(toleh=.42, marah=.8, senyum=-.5, mata=.95, buka=.15))
 
 
-def duel1(m, T):
-    """Api melawan es."""
-    langit_danau(m, T, DN + V(0, 4, 2), .10, min(.12, .02 + .03 * max(0, T - 60)))
-    perang(m, T, 10.0)
-    _duel1().gambar(m, T, DN, 1.3, sabet, MARAH2, .66)
+def temu(m, T):
+    """Dari langit di atas perang, kamera turun ke dua sahabat di tengahnya, lalu api melawan es."""
+    langit_danau(m, T, DN + V(0, 4, 0), .11, min(.12, .02 + .03 * max(0, T - 60)))
+    perang(m, T, lerp(7.0, 12.5, ease(57.0, 59.1, T)), 210, 9, luas=40.0)      # prajurit memberi ruang saat kamera turun
+    r = np.random.default_rng(44).random((3, 40))
+    a = 2 * pi * r[0]
+    R = 17 + 40 * r[1]
+    p = DN + np.stack((R * np.cos(a), 0 * R, R * np.sin(a)), 1)
+    kobaran(m, T, p[:20], 1.6 + 2.2 * r[2][:20])
+    dinding_es(m, p[20:], np.ones(20), 1.8 + 2.6 * r[2][20:], 2)
+    for j, (x, z, q, w) in enumerate(((-16, -12, 56.5, 0), (15, 14, 56.9, 4), (18, -15, 57.3, 0), (-15, 16, 57.8, 4), (15, -10, 58.3, 0), (-14, 12, 58.8, 0), (16, 9, 59.0, 4))):
+        ledakan(m, T, DN + V(x, 0, z), q, w, 25 + 3 * j, 2.0)
+    e, h = ease(58.6, 59.4, T), ease(58.9, 59.5, T)
+    rasa = tuple(dict(M, marah=lerp(.30, M["marah"], e), sedih=.45 * (1 - e), toleh=M["toleh"] * h, buka=M["buka"] * h) for M in MARAH2)
+    _duel1().gambar(m, T, DN, .3 + 1.0 * ease(58.6, 59.3, T), sabet, rasa, .66)
     for n, (q, *_r) in enumerate(_duel1().kejadian):
         c = _duel1().titik(n) * V(1, 0, 1)
         if 0 < T - q < .5:
@@ -1258,20 +1288,20 @@ LELAH = (dict(toleh=-.42, marah=.75, senyum=-.6, mata=.9, buka=.35), dict(toleh=
 def baja(m, T):
     """Sihir habis, tinggal baja."""
     redup(m, T, DN + V(0, 4, 2))
-    _penonton(m, T, 10.0)
+    perang(m, T, 12.5, 170, 12, luas=38.0)
     _duel_baja().gambar(m, T, DN, .02 if T < PATAH else -1, sabet, LELAH, .5)
 
 
 def patah(m, T):
     """Kedua pedang patah bersamaan."""
     redup(m, T, DN + V(0, 3, 2), .06 + .5 * max(0, 1 - 6 * abs(T - PATAH - .05)))
-    _penonton(m, T, 10.0)
+    perang(m, T, 12.5, 170, 12, luas=38.0)
     L = _duel_baja().gambar(m, T, DN, .02 if T < PATAH else -1, sabet, LELAH, .5)
     t = T - PATAH
     c = DN + V(0, 2.25, .1)
     if t > 0:
-        percik(m, c, t, 80, 9, 7, 3, .8, .09, 6)
-        kilau(m, c + .8 * unit(m.eye - c), 1.25 * max(0, 1 - t / .3), m.eye, .3)
+        percik(m, c, t, 44, 10, 7, 3, .8, .055, 6)
+        kilau(m, c + .8 * unit(m.eye - c), 1.0 * max(0, 1 - t / .12), m.eye, .3)
         for j in range(2):                                                     # dua ujung bilah terpental berputar
             p = c + V((-1) ** j * 2.4 * t, 4.2 * t - 5.5 * t * t, 1.3 * t)
             D = rot(.3) @ V(sin(15 * t + j * 2), cos(15 * t + j * 2), 0)
@@ -1305,13 +1335,13 @@ def _pukulan(m, T, d, gelegar=()):
 
 def tinju_a(m, T):
     redup(m, T, DN + V(0, 4, 2))
-    _penonton(m, T, 10.0)
+    perang(m, T, 12.5, 170, 12, luas=38.0)
     _pukulan(m, T, _tinju_a())
 
 
 def tinju_b(m, T):
     redup(m, T, DN + V(0, 4, 2), .06 + .4 * max(0, 1 - 8 * abs(T - 80.95)))
-    kerumunan(m, T, ("siaga", "siaga"), 10.0, 20.0, 50)
+    kerumunan(m, T, ("siaga", "siaga"), 12.0, 44.0, 170)
     d = _tinju_b()
     _pukulan(m, T, d)
     t = T - 80.93
@@ -1369,7 +1399,7 @@ def _akhir_laga(m, T):
 def terakhir(m, T):
     """Pedang patah menyala untuk terakhir kali."""
     redup(m, T, DN + V(0, 3, 0), .08 + 1.0 * max(0, 1 - 7 * abs(T - TEBAS - .04)))
-    kerumunan(m, T, ("siaga", "siaga"), 11.0, 21.0, 60, bersih=6.0)
+    kerumunan(m, T, ("siaga", "siaga"), 11.0, 46.0, 190, bersih=6.0)
     _akhir_laga(m, T)
 
 
@@ -1670,30 +1700,29 @@ SHOTS = (
     bidik("biksu_a", di(KM, (26.7, (-1.2, 2.2, 7.6), (.35, 2.5, 0), 45, 0), (28.0, (-.4, 2.3, 6.8), (.35, 2.5, 0), 44, 0)), "malam", tuple(KM), 16, .27),
     bidik("biksu_b", di(KN, (27.95, (-.4, 2.3, 6.8), (.35, 2.5, 0), 44, 0), (28.525, (0, 2.35, 6.4), (.35, 2.525, 0), 43.5, 0), (29.1, (.4, 2.4, 6.0), (.35, 2.55, 0), 43, 0)), "malam", tuple(KN), 16, .27),
     bidik("pisah", di(JB, (29.05, (-10.4, 4.0, 2.4), (0, 3.0, .2), 50, 0), (29.75, (-10.8, 4.3, 2.3), (0, 3.2, .2), 51, 0), (30.75, (-12.2, 4.9, 2.2), (0, 3.3, .2), 52, 0)), "fajar", tuple(JB + V(0, 2, 0)), 26, .22),
-    bidik("beku", pantau(_hunjam_kaito(), SG, (30.7, 52, 8.6, 2.6, 1.9, 56, 4), (32.0, 24, 8.8, 2.4, 2.1, 56, 0), (32.45, 10, 8.8, 2.3, 2.3, 57, 0), (32.74, 2, 8.4, 2.2, 1.3, 56, -1), (33.75, -24, 13.5, 4.8, .5, 58, -3)), "gugur", tuple(SG), 28, .20, ((30.8, 33.6),), ((32.74, 33.1),)),
+    bidik("beku", pantau(_hunjam_kaito(), SG, (30.7, 74, 15.0, 15.5, .2, 57, 4), (31.6, 36, 9.6, 5.2, 1.4, 56, 1), (32.45, 10, 8.8, 2.3, 2.3, 57, 0), (32.74, 2, 8.4, 2.2, 1.3, 56, -1), (33.75, -28, 13.5, 6.4, .3, 58, -3)), "gugur", tuple(SG), 28, .20, ((30.8, 33.6),), ((32.74, 33.1),)),
     bidik("bakar", pantau(_tebas_ren(), SG, (33.7, -52, 8.6, 2.6, 1.9, 57, -4), (34.4, -14, 8.6, 2.3, 1.3, 57, 0), (35.35, 22, 12.4, 4.2, .6, 58, 3)), "gugur", tuple(SG), 28, .20, ((33.8, 35.2),), ((34.42, 34.8),)),
     bidik("uap_", pantau(Tengah(_duel_uap(False)), SG, (35.3, 46, 8.0, .5, 1.7, 55, 4), (36.3, 4, 7.2, .3, 1.7, 55, 0), (37.4, -44, 6.8, .4, 1.8, 54, -4), (38.05, -34, 6.5, .5, 1.9, 53, -2)), "gugur", tuple(SG), 24, .20, ((35.4, 38.0),)),
     bidik("dewasa", busur((38.0, SG, -34, 7.4, 1.0, SG + V(0, .75, 0), 50, -2), (39.0, SG, -4, 6.2, .9, SG + V(0, .85, 0), 47, 0), (39.95, SG, 24, 5.8, .9, SG + V(0, .9, 0), 45, 2)), "gugur", tuple(SG), 16, .25),
     bidik("kastel", di(KS, (39.9, (-8, 4.0, 22), (-4, 10, -20), 60, -4), (41.2, (3, 6.4, 19), (2, 11, -22), 61, 2)), "malam", tuple(KS), 40, .20, ((39.9, 41.2),), ((40.1, 41.0),)),
     bidik("kota", di(KT, (41.15, (14, 24, 30), (0, 6, -30), 58, 4), (42.15, (4, 19, 24), (-6, 7, -20), 58, 0)), "malam", tuple(KT), 40, .20, ((41.15, 42.1),)),
     bidik("atap_a", di(KT, (42.1, (-23.0, 12.0, 10.6), (-17.6, 10.6, -1), 57, -4), (42.8, (-12.0, 11.6, 11.4), (-11.0, 10.6, -.4), 58, 0), (43.5, (-3.6, 10.4, 9.8), (-4.4, 9.7, .6), 57, 2), (44.15, (2.4, 10.2, 10.2), (-1.3, 9.9, .6), 57, 3)), "malam", tuple(KT + V(-8, 7, 0)), 26, .20, ((42.1, 44.1),)),
-    bidik("atap_b", pantau(Tengah(_kejar_b()), KT, (44.12, 48, 9.6, 2.4, 1.9, 57, 5), (44.95, 0, 9.2, 2.0, 2.2, 58, 0), (45.8, -50, 10.4, 3.0, 2.2, 58, -5)), "malam", tuple(KT + V(11, 8, 0)), 26, .20, ((44.2, 45.8),), ((44.92, 45.3),)),
+    bidik("atap_b", pantau(Tengah(_kejar_b()), KT, (44.12, 48, 9.6, 2.4, 1.9, 57, 5), (44.95, 0, 9.2, 2.0, 2.2, 58, 0), (45.8, -58, 9.8, 4.2, 2.0, 58, -5), nama="atap_b"), "malam", tuple(KT + V(11, 8, 0)), 26, .20, ((44.2, 45.8),), ((44.92, 45.3),)),
     bidik("barisan", busur((45.75, DN + V(0, 0, -6), 14, 38, 6.5, DN + V(0, 4.0, -10), 55, -3), (47.4, DN + V(0, 0, -6), -2, 34, 10.0, DN + V(0, 3.8, -11), 56, 0), (49.15, DN + V(0, 0, -6), -24, 31, 15.0, DN + V(-.5, 3.4, -9), 57, 4)), "danau", tuple(DN), 44, .18),
     bidik("sam10", di(DN, (49.1, (-2.6, 1.5, 6.4), (-13, 2.9, -2), 55, 4), (49.9, (-3.6, 1.8, 7.0), (-13.5, 3.1, -2), 56, 1), (50.65, (-5.4, 2.9, 8.0), (-14.5, 3.2, -2), 57, -2)), "danau", tuple(DN + V(-14, 0, 0)), 30, .2),
     bidik("nin10", di(DN, (50.6, (5.4, 2.9, 8.0), (14.5, 3.2, -2), 57, 2), (51.5, (3.6, 1.8, 7.0), (13.5, 3.1, -2), 56, -1), (52.45, (2.6, 1.5, 6.4), (13, 2.9, -2), 55, -4)), "danau", tuple(DN + V(14, 0, 0)), 30, .2),
     bidik("hadap", di(DN, (52.4, (10.8, 3.3, 3.6), (-5, 2.3, 0), 48, 3), (53.3, (10.2, 3.1, 3.4), (-5, 2.3, .1), 45, 0), (54.05, (9.2, 2.9, 3.2), (-5, 2.2, .2), 43, -3)), "danau", tuple(DN + V(0, 0, 0)), 26, .22, (), ((53.6, 54.05),)),
-    bidik("tabrak", busur((54.0, DN, 40, 14.6, 2.2, DN + V(0, 2.6, 0), 58, 5), (54.95, DN, 24, 11.6, 1.6, DN + V(0, 2.4, 0), 57, 0), (56.2, DN, -18, 12.2, 3.0, DN + V(.3, 2.2, 0), 57, -2), (57.65, DN, -58, 15.5, 7.0, DN + V(0, 1.6, -1), 58, -4)), "danau", tuple(DN), 32, .2, ((54.2, 57.5),), ((54.95, 55.3),)),
-    bidik("temu", busur((57.6, DN, -122, 10.6, 5.6, DN + V(0, 1.9, 0), 50, -5), (58.7, DN, -56, 9.4, 2.8, DN + V(0, 2.0, 0), 52, 0), (59.75, DN, 2, 10.4, 1.7, DN + V(0, 2.0, 0), 54, 2)), "danau", tuple(DN), 26, .2, ((57.7, 59.6),)),
-    bidik("duel1", pantau(Tengah(_duel1()), DN, (59.7, 38, 10.4, 1.7, 2.0, 55, 3), (60.9, -28, 9.8, 1.5, 2.0, 55, 0), (61.8, -86, 9.8, 1.8, 2.0, 55, -3), (62.4, -124, 9.8, 1.6, 2.0, 55, 0), (63.05, -160, 10.8, 2.4, 2.0, 56, 3)), "danau", tuple(DN), 26, .2, ((59.8, 62.9),)),
+    bidik("tabrak", busur((54.0, DN, 2, 13.8, 1.5, DN + V(0, 2.6, 0), 58, 4), (54.85, DN, -22, 12.4, 2.8, DN + V(0, 2.2, 0), 57, 0), (55.6, DN, -66, 21.0, 19.0, DN + V(0, 1.2, 0), 57, -2), (56.38, DN, -118, 32.0, 43.0, DN + V(0, 0, 0), 57, -3)), "danau", tuple(DN), 46, .16, ((54.2, 56.3),), ((54.95, 55.2),)),
+    bidik("temu", pantau(Tengah(_duel1()), DN, (56.35, 242, 32.0, 43.0, .2, 57, -3), (57.3, 182, 24.0, 28.0, .8, 57, -2), (58.45, 110, 12.0, 8.6, 1.8, 54, 0), (59.6, 44, 10.4, 1.9, 2.0, 55, 3), (60.5, -6, 9.6, 3.6, 1.9, 55, 0), (61.25, -52, 9.2, 1.0, 2.5, 56, -3), (61.85, -90, 9.6, 3.4, 2.0, 55, 0), (62.5, -128, 10.4, 7.4, 1.7, 55, 2), (63.05, -160, 11.4, 5.2, 1.9, 56, 3), nama="temu"), "danau", tuple(DN), 34, .18, ((56.4, 62.9),)),
     bidik("matahari", busur((63.0, DN + V(-1.6, 0, 2), 92, 7.2, 1.3, DN + V(-1.6, 2.6, 1.5), 56, 5), (63.5, DN + V(-1.6, 0, 1.8), 66, 8.2, 1.1, DN + V(-2.0, 3.6, .2), 59, 3), (64.25, DN + V(-1.6, 0, 1), 24, 10.4, .9, DN + V(-4.4, 7.8, -8), 64, 0), (65.4, DN + V(-1.6, 0, 1), 2, 11.6, 1.0, DN + V(-2.4, 7.6, -8), 64, -2), (66.55, DN + V(-1.6, 0, 1), -24, 12.0, 1.3, DN + V(-.4, 6.0, -6), 62, -3)), "danau", tuple(DN), 26, .2, ((63.1, 64.2),), ((64.45, 64.8), (65.9, 66.5))),
     bidik("bulan", busur((66.5, DN + V(1.6, 0, 2), -92, 7.2, 1.3, DN + V(1.6, 2.6, 1.5), 56, -5), (67.0, DN + V(1.6, 0, 1.8), -66, 8.2, 1.1, DN + V(2.0, 3.6, .2), 59, -3), (67.8, DN + V(1.6, 0, 1), -24, 10.4, .9, DN + V(4.4, 7.6, -8), 64, 0), (68.9, DN + V(1.6, 0, 1), 0, 11.6, 1.0, DN + V(4.8, 5.6, -8), 63, 2), (70.15, DN + V(1.6, 0, 1), 26, 12.4, 1.5, DN + V(2.4, 7.4, -8), 63, 3)), "danau", tuple(DN), 26, .2, ((66.6, 67.6),), ((68.85, 69.4),)),
     bidik("naga_a", busur((70.1, DN + V(0, 0, -10), -44, 28, 2.0, DN + V(0, 9.0, -10), 62, -5), (71.2, DN + V(0, 0, -10), -4, 29, 2.8, DN + V(0, 10.4, -11), 62, 0), (72.25, DN + V(0, 0, -10), 36, 29, 4.4, DN + V(0, 12.0, -13), 61, 5)), "danau", tuple(DN), 34, .18, ((70.1, 72.2),)),
     bidik("naga_b", busur((72.2, DN + V(0, 0, -13), 34, 26, 9.0, DN + V(-.2, 15.2, -15), 60, 4), (73.3, DN + V(0, 0, -12), 0, 22.6, 9.6, DN + V(0, 13.6, -12), 60, 0), (74.05, DN + V(0, 0, -12), -24, 26, 11.0, DN + V(0, 13.0, -12), 62, -4)), "danau", tuple(DN), 34, .18, ((72.3, 73.4),), ((73.4, 74.0),)),
-    bidik("baja", pantau(Tengah(_duel_baja()), DN, (74.0, 152, 9.8, 1.6, 2.0, 55, -3), (75.0, 92, 9.0, 1.4, 2.0, 54, 0), (76.35, 16, 9.2, 1.8, 2.0, 54, 3)), "danau", tuple(DN), 24, .2, ((74.1, 76.3),)),
-    bidik("patah", di(DN, (76.3, (-1.5, 1.6, 7.2), (0, 2.3, 0), 50, -2), (76.8, (-.4, 1.7, 6.2), (0, 2.4, 0), 47, 0), (77.35, (.8, 1.9, 7.0), (0, 2.4, 0), 50, 3)), "danau", tuple(DN), 18, .24, (), ((76.8, 77.0),)),
-    bidik("tinju_a", pantau(Tengah(_tinju_a()), DN, (77.3, 38, 8.8, 1.5, 2.0, 53, 3), (78.4, -24, 7.8, 1.5, 2.05, 52, 0), (79.55, -92, 8.0, 1.8, 2.0, 53, -3)), "danau", tuple(DN), 20, .22, ((77.4, 79.5),)),
-    bidik("tinju_b", busur((79.5, DN, -20, 7.8, 1.6, DN + V(.1, 2.0, 0), 52, 3), (80.4, DN, 32, 7.4, 1.6, DN + V(.1, 2.0, 0), 51, 0), (81.25, DN, 78, 10.8, 2.4, DN + V(0, 1.7, 0), 55, -3)), "danau", tuple(DN), 22, .22, ((79.6, 81.2),), ((80.93, 81.2),)),
-    bidik("terakhir", busur((81.2, DN, -1, 16.4, 2.4, DN + V(-.1, 1.5, 0), 52, 3), (81.95, DN, -1, 15.8, 2.0, DN + V(-.1, 1.7, 0), 52, 0), (82.55, DN, 34, 12.4, 1.6, DN + V(0, 1.8, 0), 55, 0), (83.45, DN, 60, 12.8, 2.0, DN + V(0, 1.7, 0), 56, -2)), "danau", tuple(DN + V(0, 0, 2)), 28, .2, ((81.9, 82.9),), ((82.7, 83.1),)),
+    bidik("baja", pantau(Tengah(_duel_baja()), DN, (74.0, 166, 20.0, 27.0, .6, 56, -3), (74.8, 114, 10.8, 7.0, 1.8, 55, 0), (75.55, 66, 9.0, 1.4, 2.0, 54, 1), (76.35, 14, 9.4, 3.2, 1.9, 54, 3)), "danau", tuple(DN), 28, .2, ((74.1, 76.3),)),
+    bidik("patah", busur((76.3, DN, -14, 7.2, 1.7, DN + V(0, 2.3, 0), 50, -2), (76.8, DN, 2, 6.4, 1.6, DN + V(0, 2.4, 0), 48, 0), (77.35, DN, 40, 7.0, 3.0, DN + V(0, 2.4, 0), 50, 4)), "danau", tuple(DN), 18, .24, (), ((76.8, 77.0),)),
+    bidik("tinju_a", pantau(Tengah(_tinju_a()), DN, (77.3, 38, 8.8, 1.3, 2.0, 53, 3), (78.4, -24, 8.0, 5.6, 1.8, 52, 0), (79.55, -92, 8.0, 1.5, 2.0, 53, -3)), "danau", tuple(DN), 20, .22, ((77.4, 79.5),)),
+    bidik("tinju_b", busur((79.5, DN, -20, 7.8, 1.5, DN + V(.1, 2.0, 0), 52, 3), (80.4, DN, 32, 7.8, 4.6, DN + V(.1, 1.8, 0), 51, 0), (81.25, DN, 78, 11.4, 6.4, DN + V(0, 1.2, 0), 55, -3)), "danau", tuple(DN), 22, .22, ((79.6, 81.2),), ((80.93, 81.2),)),
+    bidik("terakhir", busur((81.2, DN, -8, 21.0, 24.0, DN + V(0, .4, 0), 55, 3), (81.95, DN, 2, 17.0, 9.0, DN + V(-.1, 1.0, 0), 54, 0), (82.5, DN, 28, 12.4, 1.8, DN + V(0, 1.8, 0), 54, 0), (82.85, DN, 52, 11.0, 1.4, DN + V(0, 1.9, 0), 52, 0), (83.15, DN, 72, 9.8, 1.5, DN + V(0, 1.8, 0), 54, -1), (83.45, DN, 86, 12.8, 2.4, DN + V(0, 1.6, 0), 56, -2)), "danau", tuple(DN + V(0, 0, 2)), 28, .2, ((81.9, 83.4),), ((83.16, 83.4),)),
     bidik("kena_dua", busur((83.4, DN, 60, 13.0, 2.3, DN + V(0, 1.6, 0), 55, -1), (84.2, DN, 46, 12.2, 2.6, DN + V(0, 1.6, 0), 54, 0), (85.05, DN, 34, 11.4, 3.2, DN + V(0, 1.4, 0), 53, 1)), "danau", tuple(DN), 22, .22),
     bidik("rebah_", busur((85.0, DN, 34, 9.2, 4.2, DN + V(0, 1.2, 0), 52, 1), (85.9, DN, 62, 6.4, 6.6, DN + V(0, .5, 0), 51, 0), (87.05, DN, 96, 3.6, 7.4, DN + V(0, .3, 0), 48, -2)), "danau", tuple(DN), 18, .24, (), ((85.88, 86.2),)),
     bidik("tali2", busur((87.0, DN + V(.35, 0, 0), 84, 1.5, 6.1, DN + V(.40, .3, 0), 46, -2), (90.25, DN + V(.3, 0, 0), 108, 1.5, 5.4, DN + V(.36, .3, 0), 45, 3)), "danau", tuple(DN), 12, .3),
@@ -1711,7 +1740,7 @@ ISI = {s.name: globals()[s.name] for s in SHOTS}
 
 
 def animate(m, t):
-    ISI[m.shot](m, t)
+    ISI[m.shot](m, waktu(m.shot, t))
 
 
 CUES = [                                                                       # isyarat bawaan mesin; ski, wind, rumble tidak dipakai (terdengar seperti desis)
@@ -1721,16 +1750,14 @@ CUES = [                                                                       #
     (31.55, "step"), (31.8, "step"), (32.05, "step"), (32.28, "pass"), (32.74, "crack"), (32.74, "thump"), (33.95, "pass"), (34.42, "thump"),
     (35.45, "pass"), (35.84, "click"), (36.27, "pass"), (36.62, "pass"), (37.08, "click"), (37.48, "click"), (38.12, "thump"), (40.0, "thump"),
     (40.37, "thump"), (40.7, "thump"), (42.15, "step"), (42.31, "step"), (42.47, "step"), (42.63, "step"), (43.36, "thump"), (44.52, "click"),
-    (44.92, "crack"), (44.92, "thump"), (44.94, "click"), (45.34, "click"), (45.64, "thump"), (54.95, "crack"), (54.95, "thump"), (55.18, "pass"),
-    (55.32, "click"), (55.44, "click"), (55.57, "pass"), (55.75, "pass"), (55.87, "pass"), (56.01, "click"), (56.16, "click"), (56.26, "pass"),
-    (56.44, "pass"), (56.58, "click"), (56.7, "click"), (56.85, "click"), (57.01, "pass"), (57.13, "pass"), (57.27, "click"), (57.4, "pass"),
-    (60.04, "click"), (60.45, "pass"), (60.82, "click"), (61.18, "pass"), (61.61, "pass"), (61.98, "click"), (62.36, "click"), (62.76, "thump"),
-    (68.78, "crack"), (68.78, "thump"), (71.4, "pass"), (72.1, "pass"), (73.42, "crack"), (73.42, "thump"), (74.44, "click"), (74.83, "pass"),
-    (75.2, "click"), (75.56, "pass"), (75.96, "click"), (76.3, "click"), (76.82, "crack"), (76.82, "thump"), (77.68, "thump"), (78.06, "thump"),
-    (78.45, "pass"), (78.82, "thump"), (79.2, "thump"), (79.56, "thump"), (79.74, "thump"), (80.1, "thump"), (80.48, "thump"), (80.94, "thump"),
-    (81.45, "click"), (82.05, "step"), (82.19, "step"), (82.33, "step"), (82.47, "step"), (82.72, "crack"), (82.72, "thump"), (85.88, "thump"),
-    (96.8, "step"), (97.07, "step"), (97.34, "step"), (97.61, "step"), (97.88, "step"), (98.15, "step"), (105.5, "pass"), (107.1, "thump"),
-    (116.5, "chime"), (116.5, "thump"),
+    (44.92, "crack"), (44.92, "thump"), (44.94, "click"), (54.95, "crack"), (54.95, "thump"), (55.18, "pass"), (55.32, "click"), (55.44, "click"),
+    (55.57, "pass"), (55.75, "pass"), (55.87, "pass"), (56.01, "click"), (56.16, "click"), (56.26, "pass"), (60.04, "click"), (60.45, "pass"),
+    (60.82, "click"), (61.6, "pass"), (62.15, "pass"), (62.48, "click"), (62.82, "click"), (68.78, "crack"), (68.78, "thump"), (71.4, "pass"),
+    (72.1, "pass"), (73.42, "crack"), (73.42, "thump"), (74.44, "click"), (74.83, "pass"), (75.2, "click"), (75.56, "pass"), (75.96, "click"),
+    (76.3, "click"), (76.82, "crack"), (76.82, "thump"), (77.68, "thump"), (78.06, "thump"), (78.45, "pass"), (78.82, "thump"), (79.2, "thump"),
+    (79.56, "thump"), (79.74, "thump"), (80.1, "thump"), (80.48, "thump"), (80.94, "thump"), (81.45, "click"), (82.05, "step"), (82.19, "step"),
+    (82.33, "step"), (82.47, "step"), (82.92, "crack"), (82.92, "thump"), (85.88, "thump"), (96.8, "step"), (97.07, "step"), (97.34, "step"),
+    (97.61, "step"), (97.88, "step"), (98.15, "step"), (105.5, "pass"), (107.1, "thump"), (116.5, "chime"), (116.5, "thump"),
 ]
 
 
