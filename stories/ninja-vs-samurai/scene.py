@@ -1112,7 +1112,7 @@ def temu(m, T):
     p = DN + np.stack((R * np.cos(a), 0 * R, R * np.sin(a)), 1)
     kobaran(m, T, p[:20], 1.6 + 2.2 * r[2][:20])
     dinding_es(m, p[20:], np.ones(20), 1.8 + 2.6 * r[2][20:], 2)
-    for j, (x, z, q, w) in enumerate(((-16, -12, 56.5, 0), (15, 14, 56.9, 4), (18, -15, 57.3, 0), (-15, 16, 57.8, 4), (15, -10, 58.3, 0), (-14, 12, 58.8, 0), (16, 9, 59.0, 4))):
+    for j, (x, z, q, w) in enumerate(((13, -4, 56.5, 0), (9, 17, 56.9, 4), (18, -15, 57.3, 0), (-15, 16, 57.8, 4), (15, -10, 58.3, 0), (-14, 12, 58.8, 0), (16, 9, 59.0, 4))):
         ledakan(m, T, DN + V(x, 0, z), q, w, 25 + 3 * j, 2.0)
     e, h = ease(58.6, 59.4, T), ease(58.9, 59.5, T)
     rasa = tuple(dict(M, marah=lerp(.30, M["marah"], e), sedih=.45 * (1 - e), toleh=M["toleh"] * h, buka=M["buka"] * h) for M in MARAH2)
