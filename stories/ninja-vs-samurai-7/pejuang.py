@@ -8,7 +8,7 @@ from ninja import (ARANG, BATA, BESI, BIRU, BULU_TUA, CAT, COKELAT, EMAS, GADING
 from tokoh import LAKA, _r2, ekor_kuda, normals, pundak, rok_zirah, wajah
 from scipy.interpolate import PchipInterpolator
 
-__all__ = ["Pelaku", "Duel", "badan", "sosok", "massa", "SIKAP", "GAYA", "kristal", "bilah_es", "bilah_api", "api_warna", "biksu", "bilah_patah", "JEJAK", "KHUSUS", "muka_lepas"]
+__all__ = ["Pelaku", "Duel", "badan", "sosok", "massa", "SIKAP", "GAYA", "kristal", "bilah_es", "bilah_api", "api_warna", "biksu", "bilah_patah", "JEJAK", "KHUSUS", "muka_lepas", "bebas", "TEMBUS"]
 KHUSUS = {}                                                                    # tokoh dengan tubuh sendiri: gaya -> fungsi menggambar
 ES = 236                                                                       # bahan es bening
 
@@ -131,6 +131,40 @@ def bilah_es(m, a, D, T, kuat=1.0, L=1.72):
         for j in range(5):
             kristal(m, a + (.35 + .27 * j) * D, unit(D + (-1) ** j * .9 * s), .34 * kuat, .055, 0, .014)
         kristal(m, a + (L - .15) * D, D, .55 * kuat, .075, 0, .016)
+
+
+TEMBUS = []                                                                    # catatan pemeriksaan: seberapa dalam senjata menembus tubuh pemegangnya
+
+
+def bebas(a, D, depan, belakang, bola_):
+    """Belokkan senjata secukupnya supaya tidak menembus kepala dan badan pemegangnya.
+    a = genggaman, depan/belakang = panjang di kedua sisi genggaman, bola_ = [(pusat, jari-jari)]."""
+    a, D = np.asarray(a, float), unit(np.asarray(D, float))
+    dalam = 0.0
+    for c, R in bola_:
+        w = np.clip((c - a) @ D, -belakang, depan)
+        dalam = max(dalam, R - float(np.linalg.norm(a + w * D - c)))
+    TEMBUS.append(dalam)
+    for _ in range(6):
+        ubah = False
+        for c, R in bola_:
+            u = c - a
+            h = float(np.linalg.norm(u))
+            u = u / max(h, 1e-6)
+            for sisi, L in ((1, depan), (-1, belakang)):
+                x = float(D @ u) * sisi
+                if x <= 0 or L < h - R:
+                    continue
+                th = np.arcsin(min(.97, R / max(h, 1e-6)))
+                if np.arccos(min(1, x)) < th - 1e-3:
+                    t = D * sisi - x * u
+                    if np.linalg.norm(t) < 1e-3:
+                        t = np.cross(u, V(.3, 1, .2))
+                    D = sisi * (np.cos(th) * u + np.sin(th) * unit(t))
+                    ubah = True
+        if not ubah:
+            break
+    return unit(D)
 
 
 def bilah_patah(m, a, D, warna=0, L=.62):
@@ -350,6 +384,8 @@ def badan(m, v, gaya, garis=True, hembus=(0, 0, -1), T=0.0, senjata=1.0, rasa=No
             m.rod(q + .16 * e, q + .16 * e + V(.05, -.26, .02), .022, CAT, MERAH, 5)
         tg.append(q)
     a, D = tg[1], unit(v[18:21])
+    if senjata:
+        D = bebas(a, D, 1.95, .34, [(c, .60), (hip + D_ @ V(0, .82, 0), .44), (hip + D_ @ V(0, .45, 0), .42), (hip, .40)])
     if senjata < 0 or senjata == 2:                                            # pedang patah; 2 = patah tetapi menyala untuk terakhir kali
         _bilah(m, a, D, .62, .058, PERAK, None)
         if senjata == 2 and gaya == "ren":

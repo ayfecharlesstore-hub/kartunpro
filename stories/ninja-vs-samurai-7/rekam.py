@@ -40,6 +40,8 @@ def cuplik(nama, t):
     h["B"] = _orto(h["thigh_r"] - h["thigh_l"], h["spine_02"] - h["pelvis"])
     h["D"] = _orto(h["upperarm_r"] - h["upperarm_l"], h["neck_01"] - h["pelvis"])
     h["bilah"] = _u(h["index_01_r"] - h["pinky_01_r"])
+    if nama == "Sprint_Loop":                                                  # saat berlari senjata dibawa di samping badan, mengarah ke belakang
+        h["bilah"] = _u(np.array([.02, -.34, -.94]) + .06 * np.array([0, np.sin(2 * np.pi * t / .67), 0]))
     h["akar"] = p[0]
     return h
 

@@ -7,7 +7,7 @@ import numpy as np
 from benda import Cetakan
 from dosa import KULIT_PERSIK, KULIT_PUCAT, KULIT_SAWO, LILAC, MAWAR, MERAH_BARA, PLUM, TIRUS, ZAITUN
 from ninja import (ABU, ARANG, BATA, BESI, CAT, COKELAT, EMAS, HIJAU, HITAM, JINGGA, KERTAS, KREM, KUNING, MERAH, NAVY, PASIR_, PERAK, PIJAR, RAMBUT, SAGE, UBAN, UNGU, V, bola, ease, eye3, lerp, nyala, putar, roll, rot, tanduk, tilt, unit)
-from pejuang import KHUSUS, _anggota, _arah, _bilah, _kepala, _lilit
+from pejuang import KHUSUS, _anggota, _arah, _bilah, _kepala, _lilit, bebas
 from raja import lembar
 from rekam import pose_klip
 from tokoh import cepak, panjang, wajah
@@ -561,6 +561,8 @@ def badan_makhluk(jenis):
         a, D = tg[1], unit(np.array(v[18:21], float))
         if senjata > 0:
             alat = r.get("alat", {"orc": "kapak", "troll": "gada", "ogre": "gada", "minotaur": "kapak2", "elf": "busur", "dwarf": "dua", "valkyrie": "pedang", "goblin": "tombak"}.get(jenis))
+            if alat in ("kapak", "kapak2", "pedang", "golok", "gada", "tombak"):
+                D = bebas(a, D, 2.0, 1.0 if alat == "tombak" else .5, [(c, .60 * s), (bd(0, .8 * py, 0), .86 * dada), (P(0, .2, 0), perut)])
             if alat == "kapak":
                 kapak(m, a, D, 1.35, .95, False)
             elif alat == "kapak2":

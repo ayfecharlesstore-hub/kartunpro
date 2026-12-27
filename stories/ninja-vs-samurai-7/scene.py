@@ -3177,7 +3177,7 @@ def jerit7_(m, T):
             w = ease(95.05 + .08 * i, 95.95 + .08 * i, T)
             o = OW7 + V(x * (1.5 - .5 * w), 0, z + 8.5 * (1 - w))
             if np.linalg.norm(o + V(0, 1.6, 0) - m.eye) > 2.4:
-                vv, rig = pose(campur(cuplik("Jog_Fwd_Loop", 1.2 * T + .3 * i), cuplik("Sword_Idle", T + i), ease(95.8, 96.1, T)))
+                vv, rig = pose(campur(cuplik("Jog_Fwd_Loop", 1.2 * T + .3 * i), cuplik("Idle_Loop", T + i), ease(95.8, 96.1, T)))
                 sosok(m, T, n, o, pi, vv, 1.05, 0, 0, (.02, .02, 1.0)[i], dict(_rig=rig, marah=.4))
 
 

@@ -6,7 +6,7 @@ from raja import *  # noqa: F401,F403
 from raja import lembar
 from ninja import (ABU, ARANG, BATA, BESI, CAT, COKELAT, EMAS, HIJAU, HITAM, JINGGA, KERTAS, KREM, KUNING, MERAH, NAVY, PASIR_, PIJAR, RAMBUT, SAGE, UBAN, V, Cetakan, bola, ease, eye3, gong, kotak, lentera, lerp, nyala, putar, rangka_gong, roll, rot, segi, tanduk, tilt, unit, up)
 from oni import AWAN, TAIJI
-from pejuang import KHUSUS, _anggota, _kepala, _lilit
+from pejuang import KHUSUS, _anggota, _kepala, _lilit, bebas
 from tokoh import cepak, wajah
 
 RUPA = dict(guru=dict(kulit=KREM, kain=JINGGA, dua=BATA, celana=BATA, muka="guru", s=1.0),
@@ -112,6 +112,7 @@ def badan_shaolin(gaya):
             pass
         D = unit(np.array(v[18:21], float))
         if senjata > 0:
+            D = bebas(tg[1], D, 2.3, 1.7, [(c, .62), (c + H @ V(0, .50, -.12), .26), (hip + D_ @ V(0, .82, 0), .46), (hip + D_ @ V(0, .45, 0), .44), (hip, .44)])
             tongkat(m, tg[1], D, T, sihir=sihir)
         telapak = r.get("telapak")
         return tg[1], D
