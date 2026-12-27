@@ -1317,7 +1317,9 @@ def jatuh5_(m, T):
         t = HANTAM[j] - T
         c = _sasar(j)
         if t > 0:
-            p = c - d * 17 * t
+            _p = lambda q: c * V(1, 1, 1) - V(.60 * (c[0] - MN[0]) * min(1.0, q / 2.4), 0, 0) - d * 17 * q     # tujuh bintang datang berdekatan, lalu menyebar
+            p = _p(t)
+            d = unit(p - _p(t + .05))
             _meteor(m, T, p, d, SINAR[j], 2.7, 1.5, j)
         else:
             t = -t
@@ -2129,7 +2131,7 @@ def sombong_(m, T):
     """Kesombongan hanya duduk di batu tertinggi, dan semua mendongak."""
     langit_(m, T, 8, TAKHTA + V(0, 4, 0), .04)
     _pride_duduk(m, T, dict(mata=.45 + .2 * ease(56.6, 57.0, T)))
-    _massa_pr(m, T, "diam" if T < 59.5 else "siaga")
+    _massa_pr(m, T, "diam" if T < 59.5 else "siaga", saring=lambda p: ~((p[:, 2] > 17) & (np.abs(p[:, 0] - .14 * p[:, 2]) < 3.4)))
     for i in range(6):                                                         # naga berputar di belakang batunya
         a = .35 * T + 2 * pi * i / 6
         naga_liar(m, T, PR + V(26 * sin(a), 24 + 5 * sin(2.3 * i), -26 + 13 * cos(a)), rot(a + pi / 2) @ roll(-.3), 1.5, ((MERAH_BARA, KREM), (UNGU, LILAC), (TIRUS, SAGE))[i % 3], .7 * sin(6 * T + i))
@@ -2894,7 +2896,7 @@ SHOTS += (
     bidik("raung2_", di(PR, (94.6, (-8.5, 1.4, 3.4), (-3.0, 3.6, 14), 62, -5), (95.4, (-2.5, 1.5, 3.2), (-.5, 3.7, 14), 62, 0), (96.2, (3.5, 2.2, 3.4), (2.6, 3.8, 14), 62, 4)), "api_", tuple(PR + V(0, 0, 8)), 30, .04, ((94.6, 96.2),)),
     bidik("nib1_", di(PR, (96.15, (3.2, 7.6, 4.0), (1.4, 1.6, 22), 60, 3), (97.3, (.9, 6.0, 24), (.2, 1.4, 42), 58, 1), (98.6, (.3, 1.75, 41.8), (0, 1.75, 47.5), 54, 0), (100.4, (1.1, 1.35, 43.2), (0, 2.15, 47.5), 54, -2), (102.4, (2.0, 1.15, 43.6), (0, 1.95, 47.5), 52, -3)), "api_", tuple(NB), 20, .06),
     bidik("nib2_", _di_nib((102.35, (3.4, .9, -1.6), (0, 1.35, -.2), 54, 3), (104.4, (3.3, .8, 1.2), (-.4, 1.0, -.6), 55, 0), (105.7, (2.6, 1.0, 3.6), (0, 1.3, 0), 56, -1), (106.8, (2.2, 1.0, 4.4), (0, 1.25, 0), 58, 1), (108.2, (.6, 1.3, 5.4), (0, 1.6, 0), 60, 2)), "api_", tuple(NB + V(0, 0, 4)), 22, .06, ((105.8, 108.2),)),
-    bidik("baris_", _di_nib((108.15, (.5, 1.2, 4.8), (0, 1.9, 0), 58, 2), (109.6, (-.9, 2.0, 6.6), (0, 3.6, -4), 62, 0), (111.7, (-2.4, 4.6, 10.5), (0, 5.8, -10), 66, -3)), "api_", tuple(PR + V(0, 0, 70)), 44, .02, ((108.2, 111.7),)),
+    bidik("baris_", _di_nib((108.15, (.5, 1.2, 4.8), (0, 1.9, 0), 58, 2), (109.6, (-.9, 2.4, 6.6), (0, 1.5, -2), 62, 0), (111.7, (-2.4, 5.4, 10.5), (0, 1.9, -5), 66, -3)), "api_", tuple(PR + V(0, 0, 70)), 44, .02, ((108.2, 111.7),)),
     bidik("iri2_", di(TAKHTA, (111.65, (-3.6, 1.9, 6.4), (-.75, 2.1, 0), 52, -3), (113.0, (-2.4, 2.1, 6.2), (-.95, 2.2, 0), 53, 0), (114.3, (-1.2, 2.2, 6.0), (-.95, 2.25, 0), 53, 2)), "api_", tuple(TAKHTA), 14, .06),
     bidik("akhir5_", di(TAKHTA, (114.25, (1.6, 2.0, 4.4), (-.05, 2.35, -.7), 46, 2), (115.4, (.8, 2.2, 3.4), (-.05, 2.5, -.7), 44, 0), (116.65, (.2, 2.4, 2.7), (0, 2.6, -.7), 43, -2)), "api_", tuple(TAKHTA), 12, .09),
     bidik("akhir6_", _di_akhir((116.6, (1.8, 1.0, -4.6), (0, 1.5, 6), 58, -3), (117.8, (-.6, 2.6, -8.0), (1.2, 4.6, 14), 60, 0), (119.8, (-3.0, 7.0, -17.0), (3.6, 9.0, 24), 62, 2)), "fajar5", tuple(PR + V(0, 0, 122)), 40, .03),
@@ -2912,7 +2914,8 @@ _BATAS = sorted((s.start if hasattr(s, "start") else s[1], s.name) for s in SHOT
 
 
 def _efek(t, eye):
-    n = [b for a, b in _BATAS if a <= t + 1e-6][-1]
+    n = [b for a, b in _BATAS if a <= max(t, 0) + 1e-6][-1]                    # sampel kabur gerak gambar pertama bisa jatuh sebelum detik 0
+    t = max(t, 0)
     return EFEK[n](waktu(n, t - GESER[n]), eye) if n in EFEK else []
 
 
