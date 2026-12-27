@@ -2030,7 +2030,7 @@ SAPU1 = 3.42
 @lru_cache(None)
 def _elf1():
     r = []
-    for i, (x, z, q, klip) in enumerate(((-2.6, -2.6, HIT1[0], "Sword_Regular_A"), (2.7, -2.4, HIT1[1], "Sword_Regular_B"), (-.9, -1.9, HIT1[2], "Sword_Attack_RM"), (4.3, -4.2, HIT1[1] + .2, "Sword_Regular_A"))):
+    for i, (x, z, q, klip) in enumerate(((-3.5, -3.4, HIT1[0], "Sword_Regular_A"), (3.0, -2.2, HIT1[1], "Sword_Regular_B"), (-.3, -1.2, HIT1[2], "Sword_Attack_RM"), (5.4, -4.6, HIT1[1] + .2, "Sword_Regular_A"))):
         y = float(np.arctan2(-x, -6 - z))
         a = 1.5 * (-1) ** i
         r.append(aktor("elf", [(-1, "Sprint_Loop", .2 * i, 1.1), (q - (.23 if i != 2 else .45), klip, 0, 1), (q + .45, "Sword_Regular_C", 0, 1), (q + 1.1, "Sword_Block", .1, .5), (SAPU1 + .04 * i, "Hit_Knockback_RM", 0, .8), (SAPU1 + .9, "Crouch_Idle_Loop", 0, 1)],
