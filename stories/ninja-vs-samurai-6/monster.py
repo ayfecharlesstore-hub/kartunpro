@@ -1,0 +1,727 @@
+"""Bangsa monster dan empat ras dunia: orc, troll, ogre, minotaur, harpy, goblin; elf, dwarf, valkyrie, manusia serigala; dan naga liar bersayap.
+Semua memakai sikap 21 angka yang sama, dan bisa digerakkan rekaman (rasa["_rig"])."""
+from functools import lru_cache
+from math import cos, pi, sin
+
+import numpy as np
+from benda import Cetakan
+from dosa import KULIT_PERSIK, KULIT_PUCAT, KULIT_SAWO, LILAC, MAWAR, MERAH_BARA, PLUM, TIRUS, ZAITUN
+from ninja import (ABU, ARANG, BATA, BESI, CAT, COKELAT, EMAS, HIJAU, HITAM, JINGGA, KERTAS, KREM, KUNING, MERAH, NAVY, PASIR_, PERAK, PIJAR, RAMBUT, SAGE, UBAN, UNGU, V, bola, ease, eye3, lerp, nyala, putar, roll, rot, tanduk, tilt, unit)
+from pejuang import KHUSUS, _anggota, _arah, _bilah, _kepala
+from raja import lembar
+from rekam import pose_klip
+from tokoh import cepak, panjang, wajah
+
+#        kulit, kain, dua, pundak(x,y), leher, dada, perut, kaki r, lengan (L, r), besar kepala
+R_ = dict(
+    orc=dict(kulit=22, kain=COKELAT, dua=BESI, px=.54, py=1.02, dada=.56, perut=.50, kr=.175, kL=.72, lL=.60, lr=.155, kep=1.0, s=1.18),
+    troll=dict(kulit=TIRUS, kain=BATA, dua=KREM, px=.70, py=1.02, dada=.74, perut=.70, kr=.22, kL=.70, lL=.74, lr=.20, kep=1.05, s=1.75),
+    ogre=dict(kulit=KULIT_SAWO, kain=PLUM, dua=KUNING, px=.66, py=.98, dada=.66, perut=.86, kr=.23, kL=.70, lL=.62, lr=.20, kep=.95, s=1.65),
+    minotaur=dict(kulit=COKELAT, kain=MERAH, dua=EMAS, px=.64, py=1.06, dada=.68, perut=.50, kr=.185, kL=.74, lL=.62, lr=.180, kep=1.0, s=1.50),
+    harpy=dict(kulit=KULIT_PERSIK, kain=PLUM, dua=MAWAR, px=.32, py=.94, dada=.34, perut=.27, kr=.085, kL=.74, lL=.58, lr=.072, kep=1.0, s=1.05),
+    goblin=dict(kulit=HIJAU, kain=COKELAT, dua=MERAH, px=.32, py=.90, dada=.35, perut=.36, kr=.105, kL=.74, lL=.56, lr=.080, kep=1.16, s=.66),
+    elf=dict(kulit=KULIT_PERSIK, kain=HIJAU, dua=KREM, px=.36, py=.92, dada=.38, perut=.31, kr=.110, kL=.74, lL=.56, lr=.086, kep=1.0, s=1.06),
+    dwarf=dict(kulit=PASIR_, kain=BATA, dua=EMAS, px=.52, py=.92, dada=.55, perut=.56, kr=.190, kL=.74, lL=.56, lr=.140, kep=1.22, s=.78),
+    valkyrie=dict(kulit=KULIT_PERSIK, kain=KERTAS, dua=EMAS, px=.40, py=.94, dada=.41, perut=.33, kr=.125, kL=.74, lL=.56, lr=.098, kep=1.0, s=1.10),
+    serigala=dict(kulit=12, kain=NAVY, dua=JINGGA, px=.46, py=.96, dada=.48, perut=.36, kr=.130, kL=.74, lL=.58, lr=.112, kep=1.0, s=1.05),
+)
+
+
+def _mata(m, c, H, x, y, z, r, w=0, marah=.35, buka=1.0, hitam=True):
+    for d in (-1, 1):
+        e = c + H @ V(x * d, y, z)
+        Q = H @ rot(.35 * d) @ roll(marah * d)
+        bola(m, e, V(r * 1.18, r * .84 * buka + .012, .05), HITAM, Q, 0, 0, 13, 8)
+        bola(m, e + H @ V(0, 0, .018), V(r, r * .66 * buka + .006, .045), PIJAR, Q, 0, w, 13, 8)
+        if hitam:
+            bola(m, e + H @ V(-.012 * d, 0, .052), V(r * .26, r * .55 * buka + .004, .02), HITAM, Q, 0, 0, 9, 6)
+
+
+def _mulut(m, c, H, y, z, w, buka, gigi=KREM, taring=(), dalam=MERAH_BARA):
+    """Mulut bergerigi. buka 0..1; taring = [(x, panjang, dari bawah?)]."""
+    h = .030 + .15 * buka
+    x = np.linspace(-1, 1, 11)
+    q = [c + H @ V(w * a, y - .5 * h + .05 * a * a * (1 - buka), z - .22 * w * a * a) for a in x]
+    for i, (a, b) in enumerate(zip(q, q[1:])):
+        e = .5 * h * (1 - .7 * abs(.5 * (x[i] + x[i + 1])) ** 2) + .014
+        m.rod(a, b, e + .014, HITAM, 0, 8)
+        if buka > .12:
+            m.rod(a + H @ V(0, -.01, .022), b + H @ V(0, -.01, .022), .72 * e, CAT, dalam, 7)
+    if buka > .12:
+        for i in range(1, 10):
+            for s in (-1, 1):
+                tanduk(m, q[i] + H @ V(0, s * .48 * h, .030), H @ V(0, -s, .1), V(0, 0, 0), .055 + .03 * (i % 2), .024, gigi, 3, 5, .005)
+    for a, L, bawah in taring:
+        p = c + H @ V(w * a, y - (.5 * h if bawah else -.2 * h), z - .22 * w * a * a + .035)
+        tanduk(m, p, H @ unit(V(.18 * np.sign(a), 1 if bawah else -1, .25)), H @ V(0, 0, -.12), L, .30 * L, gigi, 6, 8, .012)
+
+
+def _bulu(m, a, arah, L, r, warna, garis=.012):
+    putar(m, a, [r, 1.15 * r, .7 * r, .004], [-.05 * L, .25 * L, .68 * L, L], CAT, warna, _arah(unit(arah)), .55, garis, 7)
+
+
+def kapak(m, a, D, L=1.5, s=1.0, dua=True, warna=BESI, tepi=None):
+    X = unit(np.cross(D, V(.13, .2, .95)))
+    m.rod(a - .55 * s * D, a + L * D, .050 * s, CAT, COKELAT, 8)
+    m.rod(a - .55 * s * D, a + L * D, .074 * s, 3, 0, 8)
+    for d in (-1, 1) if dua else (1,):
+        o = a + (L - .28 * s) * D
+        t = np.linspace(-1, 1, 9)
+        luar = np.array([o + s * (.40 * w * D + d * (.50 - .15 * w * w) * X) for w in t])
+        dalam = np.array([o + s * (.13 * w * D + d * .05 * X) for w in t])
+        Z = unit(np.cross(D, X)) * .045 * s
+        for e in (-1, 1):
+            q = np.stack((dalam + e * Z, luar), 0)
+            lembar(m, q, CAT, warna)
+        for p, q in zip(luar, luar[1:]):
+            m.rod(p, q, .030 * s, CAT if tepi is None else PIJAR, PERAK if tepi is None else tepi, 6)
+        m.rod(dalam[0], luar[0], .034 * s, 3, 0, 6)
+        m.rod(dalam[-1], luar[-1], .034 * s, 3, 0, 6)
+
+
+def gada_kayu(m, a, D, L=1.7, r=.24):
+    putar(m, a - .35 * D, [.02, .075, .09, r * .8, r, r * .9, .02], [0, .02, .5, .72 * L, L, L + .24, L + .30], CAT, COKELAT, _arah(D), 1, .03, 13)
+    for i in range(9):
+        b = 2.4 * i
+        u = _arah(D) @ V(cos(b), 0, sin(b))
+        tanduk(m, a + (.62 * L + .055 * i * L * .8) * D + r * .8 * u, u, V(0, 0, 0), .17, .05, BESI, 3, 6, .01)
+
+
+def tombak(m, a, D, L=2.0, warna=BESI):
+    m.rod(a - 1.0 * D, a + L * D, .042, CAT, COKELAT, 8)
+    m.rod(a - 1.0 * D, a + L * D, .064, 3, 0, 8)
+    putar(m, a + L * D, [.05, .13, .004], [-.02, .14, .55], CAT, warna, _arah(D), .35, .018, 9)
+
+
+def perisai(m, c, N, r=.62, warna=KERTAS, tepi=EMAS):
+    R = _arah(unit(N))
+    putar(m, c, [.02, r * .7, r, r, .02], [.17, .12, 0, -.03, -.04], CAT, warna, R, 1, .024, 27)
+    putar(m, c, [r * 1.02, r * 1.06, r * 1.02], [-.03, 0, .03], CAT, tepi, R, 1, .010, 27)
+    bola(m, c + .17 * unit(N), V(.15, .15, .15), CAT, R, .016, tepi, 13, 9)
+    for i in range(8):
+        a = 2 * pi * i / 8
+        m.rod(c + R @ V(.18 * sin(a), .16, .18 * cos(a)), c + R @ V(.86 * r * sin(a), .05, .86 * r * cos(a)), .022, CAT, tepi, 5)
+
+
+def busur_(m, c, D, tarik=0.0, L=1.0, warna=COKELAT):
+    """Busur elf; D arah tembak."""
+    D = unit(D)
+    U = unit(np.cross(np.cross(D, V(0, 1, 0)), D) + 1e-6)
+    q = [c + L * (1.0 * t * U - (.42 * t * t) * D) + .10 * D * cos(3 * t) for t in np.linspace(-1, 1, 15)]
+    for i, (a, b) in enumerate(zip(q, q[1:])):
+        r = .045 * (1.15 - abs(i - 6.5) / 9)
+        m.rod(a, b, r, CAT, warna, 7)
+        m.rod(a, b, r + .02, 3, 0, 7)
+    n = c - (.32 + .55 * tarik) * D
+    for e in (q[0], q[-1]):
+        m.rod(e, n, .010, PIJAR, 7, 4)
+        bola(m, e, V(.06, .06, .06), CAT, eye3, .010, EMAS, 9, 6)
+    if tarik > .05:
+        m.rod(n, c + .75 * D, .018, CAT, KREM, 5)
+        tanduk(m, c + .72 * D, D, V(0, 0, 0), .22, .06, PERAK, 3, 6, .010)
+        for s in (-1, 1):
+            m.rod(n + .05 * D, n + .22 * D + .06 * s * U, .016, CAT, HIJAU, 4)
+    return n
+
+
+def _kepala_orc(m, c, H, T, r, G, k):
+    buka = r.get("buka", 0.0)
+    bola(m, c + H @ V(0, .06, -.02), V(.46, .46, .46), CAT, H, .034, k, 23, 15)
+    bola(m, c + H @ V(0, -.24, .13), V(.44, .27 + .05 * buka, .38), CAT, H, .034, k, 23, 13)
+    m.rod(c + H @ V(-.30, .17, .40), c + H @ V(0, .10, .47), .085, CAT, k, 9)
+    m.rod(c + H @ V(.30, .17, .40), c + H @ V(0, .10, .47), .085, CAT, k, 9)
+    for d in (-1, 1):
+        m.rod(c + H @ V(.34 * d, .20, .40), c + H @ V(.05 * d, .09, .50), .040, HITAM, 0, 7)
+        tanduk(m, c + H @ V(.44 * d, .03, -.02), H @ unit(V(d, .35, -.25)), H @ V(0, .3, 0), .42, .12, k, 6, 8, .022)
+        m.ball(c + H @ V(.045 * d, -.045, .525), .026, HITAM, 0, n=6, m=5)
+    bola(m, c + H @ V(0, -.03, .47), V(.11, .075, .075), CAT, H, .016, k, 13, 8)
+    _mata(m, c, H, .18, .045, .42, .078, r.get("cahaya", 3), .35, r.get("mata", 1.0))
+    _mulut(m, c, H, -.21, .485, .27, buka, KREM, ((-.68, .28, True), (.68, .28, True)))
+    cat = r.get("cat", MERAH)
+    if cat is not None:
+        for d in (-1, 1):
+            m.rod(c + H @ V(.25 * d, -.06, .43), c + H @ V(.36 * d, -.22, .33), .030, CAT, cat, 6)
+    j = r.get("rupa", 0) % 3
+    if j == 0:                                                                 # kucir hitam
+        bola(m, c + H @ V(0, .48, -.08), V(.15, .12, .15), CAT, H, .02, ARANG, 13, 8)
+        for i in range(4):
+            _bulu(m, c + H @ V(.03 * (i - 1.5), .54, -.10), H @ V(.10 * (i - 1.5), .5 + .1 * sin(3 * T + i), -.9), .55, .085, ARANG)
+    elif j == 1:                                                               # helm besi bertanduk
+        putar(m, c, [.50, .53, .50, .34, .02], [.16, .20, .36, .54, .60], CAT, BESI, H, 1, .026, 21)
+        for d in (-1, 1):
+            tanduk(m, c + H @ V(.44 * d, .34, 0), H @ unit(V(d, .5, .1)), H @ V(-.2 * d, .9, 0), .62, .105, KREM, 8, 9, .02)
+    else:                                                                      # jambul duri
+        for i in range(6):
+            a = -.7 + .42 * i
+            tanduk(m, c + H @ V(0, .46 * cos(a), -.04 - .46 * sin(a) * .9), H @ unit(V(0, cos(a), -.2 - sin(a))), V(0, 0, 0), .34, .09, MERAH_BARA, 4, 7, .014)
+
+
+def _kepala_troll(m, c, H, T, r, G, k):
+    buka = r.get("buka", 0.0)
+    c = c + H @ V(0, -.06, .16)
+    bola(m, c + H @ V(0, .06, -.02), V(.44, .40, .42), CAT, H, .034, k, 23, 15)
+    bola(m, c + H @ V(0, -.25, .13), V(.52, .28 + .05 * buka, .40), CAT, H, .034, k, 23, 13)
+    q = [c + H @ V(0, .10 - .13 * t - .14 * t * t, .38 + .46 * t) for t in np.linspace(0, 1, 6)]                                                     # hidung panjang
+    for i, (a, b) in enumerate(zip(q, q[1:])):
+        m.rod(a, b, .10 + .018 * i, CAT, k, 9)
+        m.rod(a, b, .128 + .018 * i, 3, 0, 9)
+    bola(m, q[-1], V(.19, .17, .17), CAT, H, .026, KULIT_PUCAT, 13, 9)
+    for d in (-1, 1):
+        m.rod(c + H @ V(.34 * d, .24, .33), c + H @ V(.05 * d, .16, .41), .075, CAT, KULIT_PUCAT, 8)
+        tanduk(m, c + H @ V(.42 * d, .02, 0), H @ unit(V(d, -.1, -.1)), H @ V(0, -.6, 0), .55, .15, k, 7, 8, .024)
+    _mata(m, c, H, .20, .07, .39, .062, r.get("cahaya", 3), .15, r.get("mata", 1.0))
+    _mulut(m, c, H, -.25, .50, .36, buka, KREM, ((-.72, .20, True), (.72, .24, True), (-.2, .13, True), (.30, .15, True)))
+    for i in range(9):                                                         # rambut lumut
+        a = -1.5 + 3.0 * i / 8
+        _bulu(m, c + H @ V(.34 * sin(a), .38 - .10 * abs(a), -.08), H @ V(.8 * sin(a), .25 + .1 * sin(2 * T + i), -.6), .52, .11, (ZAITUN, HIJAU)[i % 2], .014)
+
+
+def _kepala_ogre(m, c, H, T, r, G, k):
+    buka = r.get("buka", 0.0)
+    bola(m, c + H @ V(0, .02, 0), V(.44, .44, .43), CAT, H, .034, k, 23, 15)
+    bola(m, c + H @ V(0, -.24, .08), V(.47, .27 + .05 * buka, .40), CAT, H, .034, k, 23, 13)
+    for d in (-1, 1):
+        bola(m, c + H @ V(.47 * d, -.02, -.02), V(.08, .15, .11), CAT, H @ roll(-.3 * d), .02, k, 11, 8)
+        m.ball(c + H @ V(.52 * d, -.14, 0), .05, CAT, EMAS, n=9, m=7)
+        m.rod(c + H @ V(.32 * d, .20 + .05 * r.get("terpikat", 0), .35), c + H @ V(.08 * d, .17 + .09 * r.get("terpikat", 0), .44), .050, CAT, HITAM_, 7)
+    bola(m, c + H @ V(0, -.04, .46), V(.17, .13, .12), CAT, H, .02, KULIT_PERSIK, 13, 9)
+    if r.get("terpikat", 0) > .3:                                              # mata berputar merah muda
+        for d in (-1, 1):
+            for rr, w, z in ((.105, 7, .40), (.078, 1, .425), (.050, 7, .445), (.024, 1, .460)):
+                bola(m, c + H @ V(.18 * d, .06, z), V(rr, rr, .03), PIJAR, H @ rot(.3 * d), .012 if rr > .1 else 0, w, 15, 8)
+    else:
+        _mata(m, c, H, .18, .06, .40, .070, r.get("cahaya", 3), .12, r.get("mata", 1.0))
+    _mulut(m, c, H, -.22, .46, .28, buka, KREM, ((-.55, .17, True), (.62, .14, True)))
+    for i in range(3):
+        _bulu(m, c + H @ V(.05 * (i - 1), .44, -.05), H @ V(.35 * (i - 1), 1, -.3), .34, .06, ARANG)
+
+
+HITAM_ = PLUM
+
+
+def _kepala_minotaur(m, c, H, T, r, G, k):
+    buka = r.get("buka", 0.0)
+    bola(m, c + H @ V(0, .08, -.02), V(.42, .42, .42), CAT, H, .034, k, 23, 15)
+    bola(m, c + H @ V(0, -.16, .30), V(.29, .25, .36), CAT, H, .030, k, 21, 13)
+    bola(m, c + H @ V(0, -.20, .52), V(.27, .19, .17), CAT, H, .026, KREM, 21, 13)
+    if buka > .1:
+        _mulut(m, c, H, -.33, .56, .19, buka, KERTAS)
+    for d in (-1, 1):
+        bola(m, c + H @ V(.11 * d, -.14, .675), V(.045, .035, .03), HITAM, H, 0, 0, 9, 6)
+        tanduk(m, c + H @ V(.30 * d, .36, -.02), H @ unit(V(d, .20, .05)), H @ V(-.25 * d, 1.1, .15), 1.0, .15, KREM, 10, 11, .026)
+        tanduk(m, c + H @ V(.40 * d, .14, -.05), H @ unit(V(d, -.1, -.1)), H @ V(0, -.4, 0), .34, .11, k, 5, 8, .02)
+        m.rod(c + H @ V(.32 * d, .26, .30), c + H @ V(.07 * d, .15, .40), .055, CAT, ARANG, 7)
+    a = np.linspace(0, 2 * pi, 13)
+    q = [c + H @ V(.095 * sin(x), -.27 + .095 * cos(x), .70) for x in a]                                                                                # cincin hidung
+    for x, y in zip(q, q[1:]):
+        m.rod(x, y, .024, CAT, EMAS, 6)
+    _mata(m, c, H, .22, .08, .34, .066, r.get("cahaya", 2), .4, r.get("mata", 1.0))
+    for i in range(11):
+        w = -1.3 + 2.6 * i / 10
+        _bulu(m, c + H @ V(.30 * sin(w), .36 - .12 * abs(w), .10 * cos(w)), H @ V(.7 * sin(w), .3, -.7 if i % 2 else .3), .36, .10, ARANG, .014)
+
+
+def _kepala_wajah(rupa):
+    def g(m, c, H, T, r, G, k):
+        _kepala(m, c, H, k)
+        w = {q: r[q] for q in ("buka", "senyum", "mata", "marah", "sedih", "alis", "lirik", "tawa") if q in r}
+        if rupa == "harpy":
+            wajah(m, c, H, "lin", T, **{**dict(senyum=-.1, mata=.95, marah=.45), **w})
+            for i in range(15):                                                # rambut bulu
+                a = -2.3 + 4.6 * i / 14
+                _bulu(m, c + H @ V(.40 * sin(a), .30 + .12 * cos(a), -.34 * abs(cos(.5 * a)) + .16 * (abs(a) > 1.4)), H @ V(1.0 * sin(a), .55 * cos(a) + .1 * sin(3 * T + i), -.8), .62, .12, (PLUM, MAWAR, TIRUS)[i % 3], .014)
+            cepak(m, c, H, PLUM)
+            if r.get("ratu"):
+                putar(m, c + H @ V(0, .34, 0), [.42, .45, .44], [-.02, .02, .13], CAT, EMAS, H, .95, .016, 25)
+                for i in range(7):
+                    a = -1.5 + 3.0 * i / 6
+                    tanduk(m, c + H @ V(.43 * sin(a), .46, .41 * cos(a)), H @ unit(V(.2 * sin(a), 1, .2 * cos(a))), V(0, 0, 0), .24 + .14 * cos(a), .06, EMAS, 4, 6, .010)
+                bola(m, c + H @ V(0, .40, .45), V(.055, .075, .04), PIJAR, H, .012, r.get("batu", 1), 11, 8)
+        elif rupa == "goblin":
+            wajah(m, c, H, "lin", T, **{**dict(senyum=-.25, mata=1.25, sedih=.5, alis=.5), **w})
+            bola(m, c + H @ V(0, -.09, .53), V(.075, .065, .12), CAT, H, .018, k, 13, 9)
+            for d in (-1, 1):                                                  # telinga lebar
+                tl = r.get("telinga", 0.0)
+                n = H @ unit(V(d, .30 - .9 * tl, -.25))
+                putar(m, c + H @ V(.42 * d, .0, -.04), [.10, .19, .155, .06, .004], [-.06, .20, .45, .72, .88], CAT, k, _arah(n), .35, .024, 13)
+                putar(m, c + H @ V(.42 * d, .0, .015), [.05, .12, .09, .004], [0, .20, .42, .66], CAT, KULIT_PERSIK, _arah(n), .30, 0, 11)
+            for d in (-1, 1):
+                tanduk(m, c + H @ V(.07 * d, -.265, .46), H @ V(0, 1, .2), V(0, 0, 0), .07, .025, KERTAS, 3, 6, .008)
+            for i in range(3):
+                _bulu(m, c + H @ V(.05 * (i - 1), .47, .02), H @ V(.35 * (i - 1), 1, .1), .26, .045, ARANG)
+        elif rupa == "elf":
+            wajah(m, c, H, "lin", T, **{**dict(senyum=.05, mata=1.0, marah=.2), **w})
+            for d in (-1, 1):
+                tanduk(m, c + H @ V(.46 * d, .0, -.02), H @ unit(V(d, .55, -.35)), H @ V(0, .3, 0), .48, .10, k, 6, 8, .020)
+            panjang(m, c, H, KUNING)
+            for i in range(5):
+                _bulu(m, c + H @ V(-.5 + .25 * i, .27 + .03 * (i % 2), .10 + .32 * (1 - abs(i - 2) / 2.2)), H @ V(.2 * (i - 2), .7, .3), .20, .06, HIJAU, .010)
+        elif rupa == "dwarf":
+            wajah(m, c, H, "lin", T, **{**dict(senyum=.2, mata=1.0, marah=.4), **w})
+            cepak(m, c, H, JINGGA)
+            putar(m, c, [.55, .58, .55, .38, .02], [.20, .24, .40, .56, .62], CAT, BESI, H, 1, .024, 21)
+            putar(m, c, [.565, .595, .565], [.19, .24, .29], CAT, EMAS, H, 1, .010, 21)
+            tanduk(m, c + H @ V(0, .60, 0), H @ V(0, 1, 0), V(0, 0, 0), .22, .08, EMAS, 3, 7, .014)
+            for d in (-1, 1):                                                  # dua kepang tebal
+                p = c + H @ V(.42 * d, -.10, .16)
+                for i in range(6):
+                    q = p + .15 * unit(H @ V(.08 * d, -1, .10) + V(.06 * sin(4 * T + i), 0, 0))
+                    bola(m, .5 * (p + q), V(.115 - .008 * i, .10, .105 - .008 * i), CAT, eye3, .018, JINGGA, 11, 8)
+                    p = q
+                m.rod(p, p + V(0, -.07, 0), .07, CAT, EMAS, 8)
+        elif rupa == "valkyrie":
+            wajah(m, c, H, "lin", T, **{**dict(senyum=-.05, mata=.95, marah=.45), **w})
+            panjang(m, c, H, KUNING)
+            putar(m, c, [.535, .565, .55, .38, .02], [.17, .21, .38, .56, .62], CAT, PERAK, H, 1, .024, 21)
+            putar(m, c, [.55, .58, .55], [.17, .215, .26], CAT, EMAS, H, 1, .010, 21)
+            bola(m, c + H @ V(0, .26, .56), V(.06, .09, .04), PIJAR, H, .012, 7, 11, 8)
+            for d in (-1, 1):                                                  # sayap helm
+                for i in range(5):
+                    _bulu(m, c + H @ V(.53 * d, .20 + .05 * i, .04 - .07 * i), H @ V(.38 * d, 1.0 - .17 * i, -.42 - .16 * i), .74 - .09 * i, .085, (KERTAS, KREM)[i % 2], .016)
+    return g
+
+
+def _kepala_serigala(m, c, H, T, r, G, k):
+    buka = r.get("buka", 0.0)
+    bola(m, c + H @ V(0, .06, -.02), V(.44, .42, .42), CAT, H, .032, k, 23, 15)
+    bola(m, c + H @ V(0, -.12, .34), V(.21, .165, .34), CAT, H, .028, KERTAS, 19, 12)
+    bola(m, c + H @ V(0, -.23 - .09 * buka, .30), V(.17, .085, .28), CAT, H @ tilt(.45 * buka), .022, KERTAS, 17, 9)
+    bola(m, c + H @ V(0, -.05, .665), V(.075, .055, .055), HITAM, H, 0, 0, 11, 8)
+    for d in (-1, 1):
+        for z, L in ((.58, .10), (.44, .07)):
+            tanduk(m, c + H @ V(.11 * d, -.19, z), H @ V(0, -1, .1), V(0, 0, 0), L, .028, KERTAS, 3, 6, .008)
+        putar(m, c + H @ V(.27 * d, .34, -.06), [.15, .16, .10, .004], [-.05, .12, .32, .50], CAT, k, H @ _arah(unit(V(.28 * d, 1, -.1))), .5, .024, 11)
+        putar(m, c + H @ V(.27 * d, .35, -.01), [.08, .09, .05, .004], [0, .12, .27, .40], CAT, KULIT_PERSIK, H @ _arah(unit(V(.28 * d, 1, -.1))), .4, 0, 9)
+        m.rod(c + H @ V(.30 * d, .24, .34), c + H @ V(.07 * d, .15, .42), .038, CAT, ARANG, 7)
+        for i in range(4):
+            _bulu(m, c + H @ V(.40 * d, .02 - .12 * i, .05 - .05 * i), H @ V(.9 * d, -.25 - .15 * i, -.35), .34, .11, (k, KERTAS)[i % 2], .014)
+    _mata(m, c, H, .19, .07, .385, .066, r.get("cahaya", 3), .35, r.get("mata", 1.0))
+    for i in range(7):
+        w = -1.1 + 2.2 * i / 6
+        _bulu(m, c + H @ V(.24 * sin(w), .40, -.10), H @ V(.6 * sin(w), .7, -.8), .42, .10, (ARANG, k)[i % 2], .014)
+
+
+KEPALA = dict(orc=_kepala_orc, troll=_kepala_troll, ogre=_kepala_ogre, minotaur=_kepala_minotaur, serigala=_kepala_serigala, **{q: _kepala_wajah(q) for q in ("harpy", "goblin", "elf", "dwarf", "valkyrie")})
+
+
+def _sayap_bulu(m, a, siku, b, d, T, warna, s=1.0):
+    """Sayap harpy: bulu panjang di sepanjang lengan."""
+    for i in range(11):
+        t = i / 10
+        p = lerp(a, siku, min(1, 2 * t)) if t < .5 else lerp(siku, b, 2 * t - 1)
+        u = unit(b - a)
+        z = unit(np.cross(u, V(0, 0, 1)) + 1e-6)
+        z = z if z[1] < 0 else -z
+        arah = unit(z * (1.15 - .55 * t) + u * (.15 + 1.0 * t * t) + V(0, 0, -.25 + .06 * sin(5 * T + i)))
+        L = s * (.75 + .75 * sin(pi * (.25 + .62 * t)))
+        _bulu(m, p, arah, L, .115 * s, warna[i % len(warna)], .016)
+        if i % 2 == 0:
+            _bulu(m, p + V(0, 0, .04), arah, .52 * L, .10 * s, warna[(i + 1) % len(warna)], .012)
+
+
+def badan_makhluk(jenis):
+    G = R_[jenis]
+
+    def gambar(m, v, T, senjata=1.0, r=None):
+        r = dict(r or {})
+        rig = r.pop("_rig", None)
+        k = r.get("kulit", G["kulit"])
+        kain, dua = r.get("kain", G["kain"]), r.get("dua", G["dua"])
+        g = .038
+        hip = np.array(v[0:3], float)
+        B = rot(v[5] * .45) @ roll(v[4]) @ tilt(v[3])
+        D_ = B @ rot(v[5] * .55)
+        H = rot(v[5] * .15) @ roll(v[4] * .4) @ tilt(np.clip(v[3], -.8, .8) * .45)
+        if rig:
+            B, D_, H = rig["B"], rig["D"], rig["H"]
+        if jenis == "troll":
+            D_ = D_ @ tilt(.22)
+        H = H @ rot(r.pop("toleh", 0.0)) @ tilt(r.pop("tunduk", 0.0))
+        P = lambda x, y, z: hip + B @ V(x, y, z)
+        bd = lambda x, y, z: hip + D_ @ V(x, y, z)
+        px, py, dada, perut = G["px"], G["py"], G["dada"], G["perut"]
+        # ---- kaki
+        celana = {"harpy": KREM, "elf": COKELAT, "dwarf": ARANG, "valkyrie": KERTAS, "serigala": NAVY, "goblin": k, "orc": k}.get(jenis, k)
+        for d, q in ((-1, v[6:9]), (1, v[9:12])):
+            q, lutut = _anggota(m, P((.17 + .25 * (px - .38)) * d, 0, 0), np.array(q, float) * V(1 + .6 * (px - .38), 1, 1) + V(0, .10, 0), rig["lutut"][d] if rig else V(.25 * d, .25, 1.0), G["kL"], G["kr"], (CAT, celana), True)
+            Q = rig["telapak"][d] if rig else tilt(.5 * min(1.0, q[1] - .05)) if q[1] > .12 else eye3
+            f = G["kr"] / .135
+            if jenis == "harpy":                                               # cakar burung
+                for x in (-.5, 0, .5):
+                    tanduk(m, q + V(0, -.02, 0), Q @ unit(V(x, -.12, 1)), V(0, -.3, 0), .34, .050, KUNING, 5, 7, .012)
+                tanduk(m, q, Q @ V(0, -.1, -1), V(0, 0, 0), .18, .045, KUNING, 3, 7, .012)
+                for i in range(5):
+                    _bulu(m, lerp(P(.15 * d, -.05, 0), lutut, .15 + .17 * i) + V(.05 * sin(2 * i), 0, .05 * cos(2 * i)), unit(lutut - P(.15 * d, 0, 0)) + .25 * V(sin(2.2 * i), 0, cos(2.2 * i)), .40, .12, (kain, dua)[i % 2], .014)
+            elif jenis == "minotaur":                                          # kuku belah
+                for x in (-1, 1):
+                    bola(m, q + Q @ V(.075 * x, -.02, .06), V(.085, .10, .17), CAT, Q, .022, ARANG, 11, 7)
+                putar(m, lerp(lutut, q, .55), [.17, .27, .29, .22], [0, .10, .25, .36], CAT, ARANG, _arah(unit(q - lutut)), 1, .022, 13)
+            else:
+                alas = {"goblin": k, "troll": k, "ogre": k}.get(jenis, {"orc": ARANG, "elf": COKELAT, "dwarf": COKELAT, "valkyrie": EMAS, "serigala": k}.get(jenis, ARANG))
+                bola(m, q + Q @ V(0, -.02, .09), V(.11 * f, .095, .20 * (1 + .4 * (f - 1))), CAT, Q, .024, alas, 11, 7)
+                if jenis in ("troll", "ogre", "goblin", "serigala"):
+                    for x in (-1, 0, 1):
+                        tanduk(m, q + Q @ V(.055 * x * f, -.04, .22 + .06 * (f - 1)), Q @ V(.1 * x, 0, 1), V(0, -.3, 0), .10 * f, .032 * f, KREM, 3, 6, .008)
+                if jenis in ("orc", "elf", "dwarf", "valkyrie"):               # sepatu dan pelindung kering
+                    m.rod(lerp(lutut, q, .30), lerp(lutut, q, .95), G["kr"] * 1.16, CAT, alas if jenis != "valkyrie" else PERAK, 9)
+                    m.rod(lerp(lutut, q, .28), lerp(lutut, q, .36), G["kr"] * 1.30, CAT, dua if jenis != "orc" else KREM, 9)
+        # ---- badan
+        badan_w = {"orc": k, "troll": k, "ogre": k, "minotaur": k, "serigala": k}.get(jenis, kain)
+        putar(m, hip, [.02, perut * .86, perut, perut * .98, .72 * perut + .28 * dada], [-.12, -.05, .16, .36, .46], CAT, badan_w if jenis != "orc" else kain, B, .88, g, 23)
+        putar(m, hip, [.7 * perut + .2 * dada, .55 * perut + .45 * dada, dada, .66 * dada, .02], [.34, .50, .84 * py + .02, py + .16, py + .19], CAT, badan_w, D_, .82, g, 23)
+        putar(m, hip, [perut * 1.0, perut * 1.07, perut * 1.07, perut * 1.0], [.08, .12, .27, .31], CAT, dua if jenis not in ("orc", "troll", "ogre", "minotaur") else ARANG, B, .90, .018, 21)
+        n_ = 9 if jenis in ("orc", "troll", "ogre", "minotaur", "goblin", "serigala") else 0
+        for j in range(n_):                                                    # cawat robek
+            a = 2 * pi * j / n_
+            u = V(perut * 1.02 * sin(a), 0, perut * .92 * cos(a))
+            L = .52 + .14 * sin(3.1 * j + 1)
+            goy = .08 * sin(3 * T + 1.3 * j)
+            w_ = 1.10 * perut * pi / n_
+            q = np.array([[P(*(u * (1 + .14 * h) + V(w_ * w * cos(a) * (1 - .45 * h), .14 - L * h, -w_ * w * sin(a) * (1 - .45 * h)))) + V(0, 0, goy * h) for w in (-1, 0, 1)] for h in np.linspace(0, 1, 4)])
+            lembar(m, q, CAT, kain)
+        if jenis in ("orc", "troll", "ogre", "minotaur"):
+            for d in (-1, 1):                                                  # otot dada
+                bola(m, bd(.42 * dada * d, .80 * py, .62 * dada), V(.44 * dada, .34 * dada, .24 * dada), CAT, D_, .024, k, 15, 9)
+            if jenis != "ogre":
+                m.rod(bd(-.8 * dada, py + .02, .40 * dada), bd(.72 * dada, .32, .82 * perut), .055, CAT, ARANG if jenis != "minotaur" else MERAH, 7)                                             # sabuk dada
+                m.rod(bd(-.8 * dada, py + .02, -.40 * dada), bd(.72 * dada, .32, -.82 * perut), .055, CAT, ARANG if jenis != "minotaur" else MERAH, 7)
+                bola(m, bd(-.02, .68, .86 * dada), V(.11, .11, .04), CAT, D_, .016, dua, 13, 8)
+        if jenis == "orc":                                                     # pelat bahu berduri
+            for d in (-1, 1) if r.get("rupa", 0) % 2 == 0 else (-1,):
+                bola(m, bd((px + .06) * d, py + .08, 0), V(.27, .22, .27), CAT, D_, .028, BESI, 17, 11)
+                for i in range(3):
+                    tanduk(m, bd((px - .02 + .12 * i) * d, py + .27 - .06 * i, 0), D_ @ unit(V((.1 + .4 * i) * d, 1, 0)), V(0, 0, 0), .26, .062, KREM, 4, 7, .012)
+        elif jenis == "troll":
+            for i in range(12):                                                # lumut dan batu di punggung
+                a = 2.6 * i
+                bola(m, bd(.52 * sin(a) * dada * 1.5, py + .06 - .05 * (i % 4), -.36 - .08 * (i % 3)), V(.19, .12, .17), CAT, D_, .018, (HIJAU, ZAITUN, SAGE)[i % 3], 11, 7)
+        elif jenis == "ogre":
+            bola(m, bd(0, .30, .30 * perut), V(.92 * perut, .50, .78 * perut), CAT, B, .03, k, 25, 15)
+            m.ball(bd(0, .24, 1.075 * perut), .035, HITAM, 0, n=8, m=6)
+            for d in (-1, 1):
+                m.rod(bd(.55 * dada * d, py + .10, .30), bd(.50 * perut * d, .20, .88 * perut), .050, CAT, dua, 7)
+                m.rod(bd(.55 * dada * d, py + .10, -.30), bd(.50 * perut * d, .20, -.80 * perut), .050, CAT, dua, 7)
+        elif jenis == "minotaur":
+            for d in (-1, 1):
+                bola(m, bd((px + .02) * d, py + .08, 0), V(.28, .24, .27), CAT, D_, .028, EMAS if d < 0 else k, 17, 11)
+            for i in range(13):
+                a = 2 * pi * i / 13
+                _bulu(m, bd(.36 * sin(a), py + .18, .30 * cos(a)), D_ @ V(.7 * sin(a), -.5, .7 * cos(a)), .44, .14, ARANG, .016)
+        elif jenis == "harpy":
+            for i in range(16):                                                # rok bulu
+                a = 2 * pi * i / 16
+                _bulu(m, P(.27 * sin(a), .16 - .04 * (i % 2), .25 * cos(a)), B @ V(.55 * sin(a), -1, .55 * cos(a)), .62 + .1 * (i % 2), .13, (PLUM, MAWAR, TIRUS)[i % 3], .016)
+            for i in range(11):
+                a = 2 * pi * i / 11
+                _bulu(m, bd(.24 * sin(a), 1.04, .20 * cos(a)), D_ @ V(.9 * sin(a), -.35, .9 * cos(a)), .30, .11, (MAWAR, PLUM)[i % 2], .014)
+        elif jenis == "goblin":
+            m.rod(bd(-.26, .98, .16), bd(.30, .30, .30), .045, CAT, ARANG, 6)
+            for x, y, w in ((.12, .62, MERAH), (-.14, .42, SAGE)):             # tambalan
+                bola(m, bd(x, y, .305), V(.085, .085, .03), CAT, D_, .010, w, 7, 6)
+        elif jenis == "elf":
+            for a, w in ((0, 0), (pi, 1), (1.25, 0), (-1.25, 0)):              # tunik daun
+                for i in (-1, 0, 1):
+                    b = a + .32 * i
+                    _bulu(m, P(.32 * sin(b), .16, .30 * cos(b)), B @ V(.35 * sin(b), -1, .35 * cos(b)), .66, .15, (HIJAU, SAGE)[(i + w) % 2], .016)
+            m.rod(bd(-.28, 1.0, .18), bd(.30, .28, .28), .040, CAT, COKELAT, 6)
+            m.rod(bd(.24, 1.15, -.34), bd(-.22, .30, -.36), .115, CAT, COKELAT, 9)                                                                    # tabung panah
+            for i in range(4):
+                m.rod(bd(.22 + .05 * (i - 1.5), 1.1, -.34), bd(.30 + .07 * (i - 1.5), 1.44, -.36), .016, CAT, KREM, 5)
+                bola(m, bd(.30 + .07 * (i - 1.5), 1.42, -.36), V(.04, .09, .02), CAT, D_, .006, MERAH if i % 2 else HIJAU, 7, 5)
+            q = np.array([[bd(.40 * w * (1 + .5 * h), 1.02 - .1 * h * 0, -.24) + B @ V(0, -1.45 * h, -.42 * h - .12 * h * sin(3 * T + 2 * w)) for w in np.linspace(-1, 1, 7)] for h in np.linspace(0, 1, 7)])
+            lembar(m, q, CAT, ZAITUN)
+        elif jenis == "dwarf":
+            putar(m, hip, [.60, .585, .54, .40], [.34, .60, .90, 1.02], CAT, BESI, D_, .84, .022, 21)                                              # zirah dada
+            for i in range(3):
+                bola(m, bd(0, .86 - .17 * i, .52), V(.075, .06, .03), CAT, D_, .012, EMAS, 11, 7)
+            for d in (-1, 1):
+                bola(m, bd((px + .02) * d, py + .08, 0), V(.24, .19, .24), CAT, D_, .026, EMAS, 17, 10)
+            for i in range(12):
+                a = 2 * pi * i / 12
+                _bulu(m, bd(.32 * sin(a), 1.08, .26 * cos(a)), D_ @ V(.8 * sin(a), -.25, .8 * cos(a)), .34, .13, (KREM, KERTAS)[i % 2], .016)
+        elif jenis == "valkyrie":
+            putar(m, hip, [.36, .41, .44, .32, .20], [.34, .52, .86, 1.06, 1.12], CAT, PERAK, D_, .86, .020, 21)
+            for a in np.linspace(0, 2 * pi, 10)[:-1]:                          # rok berlempeng
+                q = np.array([[P(*(V(.42 * sin(a), 0, .38 * cos(a)) * (1 + .38 * h) + V(.17 * w * cos(a), .14 - .66 * h, -.17 * w * sin(a)))) for w in (-1, 0, 1)] for h in (0, .5, 1)])
+                lembar(m, q, CAT, (KERTAS, EMAS)[int(a * 3) % 2])
+            for d in (-1, 1):
+                bola(m, bd((px + .02) * d, py + .06, 0), V(.19, .15, .19), CAT, D_, .022, EMAS, 15, 10)
+            bola(m, bd(0, .80, .40), V(.09, .13, .04), PIJAR, D_, .014, 3, 11, 8)
+            sy = r.get("sayap", 1.0)
+            if sy > .02:                                                       # sayap cahaya
+                kb = r.get("kepak", .25 * sin(2.2 * T))
+                for d in (-1, 1):
+                    o = bd(.12 * d, .92, -.30)
+                    for i in range(9):
+                        a = .15 + .19 * i + kb * (.4 + .07 * i)
+                        arah = D_ @ unit(V(cos(a) * d, sin(a) * 1.0 - .15, -.30))
+                        L = sy * (1.05 + 1.35 * sin(pi * (.22 + .066 * i)))
+                        _bulu(m, o + .10 * i * D_ @ V(.5 * d, .35, 0), arah, L, .13, (KERTAS, KREM)[i % 2], .018)
+                        if i % 2:
+                            m.rod(o + .10 * i * D_ @ V(.5 * d, .35, 0), o + .9 * L * arah, .014, PIJAR, 3, 4)
+        elif jenis == "serigala":
+            for i in range(13):
+                a = 2 * pi * i / 13
+                _bulu(m, bd(.30 * sin(a), py + .14, .26 * cos(a)), D_ @ V(.75 * sin(a), -.55, .75 * cos(a)), .42, .14, (k, KERTAS)[i % 2], .016)
+            for d in (-1, 1):
+                m.rod(bd(.30 * d, py + .02, .24), bd(.22 * d, .30, .30), .045, CAT, dua, 6)
+            p = P(0, .02, -.30)
+            for i in range(7):                                                 # ekor
+                q = p + .20 * unit(B @ V(.35 * sin(4 * T - .5 * i), .10 + .12 * i, -1))
+                bola(m, .5 * (p + q), V(.13 + .06 * sin(pi * (i + 1) / 8),) * 3 if False else V(.13 + .06 * sin(pi * (i + 1) / 8), .13 + .06 * sin(pi * (i + 1) / 8), .16), CAT, eye3, .020, k if i < 5 else KERTAS, 11, 8)
+                p = q
+        # ---- kepala
+        s = G["kep"]
+        c = bd(0, py + .20, .04) + H @ V(0, .36 * s, .05)
+        m.rod(bd(0, py, 0), c + H @ V(0, -.25, -.02), .15 + .16 * (px - .32), CAT, k, 9)
+        n0 = len(m.v)
+        KEPALA[jenis](m, c, H, T, r, G, k)
+        if s != 1:
+            for i in range(n0, len(m.v)):
+                z = m.v[i] = np.array(m.v[i], "f4")
+                z[:, :3] = (z[:, :3] - c) * s + c
+        if r.get("pecahan"):
+            pass
+        # ---- lengan
+        tg = []
+        skala = (G["lL"] * 1.98 - .02) / (1.98 * .56)
+        for d, q in ((-1, v[12:15]), (1, v[15:18])):
+            a = hip + D_ @ V(px * d, py - .02, 0)
+            q = a + (np.array(q, float) - (hip + D_ @ V(.38 * d, .90, 0))) * skala
+            lengan = {"elf": (CAT, kain), "dwarf": (CAT, KREM), "valkyrie": (CAT, KERTAS), "harpy": (CAT, k)}.get(jenis, (CAT, k))
+            bawah = {"elf": (CAT, COKELAT), "dwarf": (CAT, BESI), "valkyrie": (CAT, EMAS), "orc": (CAT, k)}.get(jenis, (CAT, k))
+            q, siku = _anggota(m, a, q, rig["siku"][d] if rig else V(.55 * d, -.75, -.35), G["lL"], G["lr"], lengan, True, bawah)
+            u = unit(q - siku)
+            if jenis in ("orc", "minotaur", "ogre", "troll"):
+                m.rod(lerp(siku, q, .52), lerp(siku, q, .84), G["lr"] * 1.18, CAT, BESI if jenis in ("orc", "troll") else EMAS, 11)
+                m.rod(lerp(siku, q, .50), lerp(siku, q, .86), G["lr"] * 1.18 + .024, 3, 0, 11)
+            if jenis == "harpy":
+                _sayap_bulu(m, a, siku, q, d, T, (PLUM, MAWAR, TIRUS) if not r.get("ratu") else (PLUM, EMAS, MAWAR), 1.0)
+            f = G["lr"] * 1.22 + .018
+            m.ball(q, f, CAT, k if jenis != "dwarf" else COKELAT, n=11, m=8)
+            m.ball(q, f + .025, 3, 0, n=11, m=8)
+            if jenis in ("troll", "serigala", "harpy"):
+                for i in (-1, 0, 1):
+                    tanduk(m, q + .8 * f * u, unit(u + .4 * i * unit(np.cross(u, V(0, 0, 1)) + 1e-6)), V(0, 0, 0), 1.1 * f + (.22 if jenis == "serigala" else 0), .34 * f, PERAK if jenis == "serigala" else KREM, 4, 6, .010)
+            tg.append(q)
+        a, D = tg[1], unit(np.array(v[18:21], float))
+        if senjata > 0:
+            alat = r.get("alat", {"orc": "kapak", "troll": "gada", "ogre": "gada", "minotaur": "kapak2", "elf": "busur", "dwarf": "dua", "valkyrie": "pedang", "goblin": "tombak"}.get(jenis))
+            if alat == "kapak":
+                kapak(m, a, D, 1.35, .95, False)
+            elif alat == "kapak2":
+                kapak(m, a, D, 1.7, 1.25, True, BESI)
+            elif alat == "pedang":
+                _bilah(m, a, D, 1.75, .075, PERAK, 3, .020)
+            elif alat == "golok":
+                _bilah(m, a, D, 1.55, .13, BESI, None, .024)
+            elif alat == "gada":
+                gada_kayu(m, a, D, 1.7, .24)
+            elif alat == "tombak":
+                tombak(m, a, D, r.get("L", 2.0))
+            elif alat == "dua":
+                kapak(m, a, D, 1.15, .90, True, PERAK, 3)
+                kapak(m, tg[0], unit(D * V(-1, 1, 1)), 1.15, .90, True, PERAK, 3)
+            elif alat == "busur":
+                busur_(m, tg[0], unit(tg[0] - bd(0, py, 0)) if r.get("bidik") else V(0, .1, 1), r.get("bidik", 0.0), 1.05)
+            if jenis == "valkyrie":
+                e = unit(tg[0] - bd(-px, py, 0))
+                perisai(m, tg[0] + .10 * e, unit(e + D_ @ V(-.2, 0, .6)), .62)
+        return a, D
+    return gambar
+
+
+for _n in R_:
+    KHUSUS[_n] = badan_makhluk(_n)
+BESAR = {n: q["s"] for n, q in R_.items()}
+
+
+# ------------------------------------------------------------ gerombolan: bentuk ringkas untuk jumlah besar
+def _ringkas(m, jenis, v, rig, ragam=0):
+    """Monster yang disederhanakan: siluet, tanduk atau telinga, mata menyala, senjata."""
+    G = R_[jenis]
+    k = {"orc": (22, ZAITUN, 22)[ragam % 3]}.get(jenis, G["kulit"])
+    hip, B, D_, H = v[0:3], rig["B"], rig["D"], rig["H"]
+    bd = lambda x, y, z: hip + D_ @ V(x, y, z)
+    px, py = G["px"], G["py"]
+    for d, q in ((-1, v[6:9]), (1, v[9:12])):
+        a = hip + B @ V((.17 + .25 * (px - .38)) * d, 0, 0)
+        q = q * V(1 + .6 * (px - .38), 1, 1) + V(0, .08, 0)
+        e = q - a
+        j = a + .5 * e + rig["lutut"][d] * np.sqrt(max(G["kL"] ** 2 - .25 * float(e @ e), 0))
+        m.rod(a, j, G["kr"] * 1.1, CAT, k, 5)
+        m.rod(j, q, G["kr"] * 1.1, CAT, k if jenis != "orc" else ARANG, 5)
+    p, da = G["perut"], G["dada"]
+    putar(m, hip, [.02, p, .55 * p + .45 * da, da, .5 * da, .02], [-.14, .10, .50, .84, py + .16, py + .19], CAT, k, D_, .84, .04, 9)
+    putar(m, hip, [p * 1.06, p * 1.18, .8 * p], [.26, .02, -.42], CAT, G["kain"], B, .9, 0, 7)
+    c = bd(0, py + .20, .04) + H @ V(0, .34, .06)
+    bola(m, c, V(.46, .46, .46), CAT, H, .035, k, 9, 7)
+    w = {"minotaur": 2, "goblin": 3}.get(jenis, 3)
+    for d in (-1, 1):
+        m.ball(c + H @ V(.18 * d, .05, .42), .075, PIJAR, w, n=5, m=4)
+        if jenis in ("minotaur", "orc"):
+            tanduk(m, c + H @ V(.32 * d, .28 if jenis == "minotaur" else -.26, .05 if jenis == "minotaur" else .36), H @ unit(V(d if jenis == "minotaur" else .2 * d, .35 if jenis == "minotaur" else 1, .1)), H @ V(0, .8 if jenis == "minotaur" else 0, 0), .85 if jenis == "minotaur" else .26, .13 if jenis == "minotaur" else .08, KREM, 4, 5, 0)
+        if jenis in ("orc", "goblin", "troll"):
+            tanduk(m, c + H @ V(.40 * d, .02, 0), H @ unit(V(d, .3, -.2)), V(0, 0, 0), .42 if jenis != "goblin" else .75, .13, k, 3, 5, 0)
+    s = (G["lL"] * 1.98 - .02) / (1.98 * .56)
+    for d, q in ((-1, v[12:15]), (1, v[15:18])):
+        a = hip + D_ @ V(px * d, py, 0)
+        q = a + (q - (hip + D_ @ V(.38 * d, .90, 0))) * s
+        e = q - a
+        n = float(np.linalg.norm(e))
+        q = a + e * min(1, 1.96 * G["lL"] / max(n, 1e-6))
+        e = q - a
+        j = a + .5 * e + rig["siku"][d] * np.sqrt(max(G["lL"] ** 2 - .25 * float(e @ e), 0))
+        m.rod(a, j, G["lr"] * 1.1, CAT, k, 5)
+        m.rod(j, q, G["lr"] * 1.1, CAT, k, 5)
+        if d > 0 and ragam < 9:
+            D = v[18:21]
+            m.rod(q - .5 * D, q + 1.5 * D, .06, CAT, COKELAT, 5)
+            if ragam % 3 == 0:
+                putar(m, q + 1.5 * D, [.05, .17, .004], [0, .15, .6], CAT, BESI, _arah(D), .4, .02, 5)
+            elif ragam % 3 == 1:
+                bola(m, q + 1.4 * D, V(.24, .24, .24), CAT, eye3, .03, BESI, 7, 5)
+            else:
+                X = unit(np.cross(D, V(.1, .2, .9)))
+                for e_ in (-1, 1):
+                    lembar(m, np.array([[q + 1.05 * D, q + 1.35 * D], [q + .85 * D + .5 * e_ * X, q + 1.55 * D + .5 * e_ * X]]), CAT, PERAK)
+
+
+N_G = 12
+GERAK_G = dict(sorak=("Idle_Rail_Call", .0, 1.0), jalan=("Walk_Loop", 0, 1.33), lari=("Jog_Fwd_Loop", 0, .933), diam=("Zombie_Idle_Loop", 0, 2.0), siaga=("Sword_Idle", 0, 1.6), lutut=("Fixing_Kneeling", 1.2, 2.6), hantam=("TreeChopping_Loop", 0, .97))
+
+
+def _sikap_g(gerak, u):
+    if gerak == "sorak":                                                       # senjata diangkat tinggi, badan memantul
+        v, rig = pose_klip("Sword_Idle", .3)
+        v, rig = v.copy(), dict(rig)
+        h = sin(2 * pi * u)
+        v[1] += .10 * max(0, h)
+        for i, d in ((12, -1), (15, 1)):
+            v[i:i + 3] = v[0:3] + V(.62 * d, 1.55 + .26 * h + .1 * d, .20)
+        v[18:21] = unit(V(.15 + .2 * h, 1, .12))
+        rig["siku"] = {-1: V(-.9, -.3, .2), 1: V(.9, -.3, .2)}
+        rig["D"] = rig["D"] @ rot(-.6)
+        rig["H"] = tilt(-.28 - .10 * h)
+        return v, rig
+    n, a, L = GERAK_G[gerak]
+    v, rig = pose_klip(n, round(a + (L - a) * u, 4))
+    if gerak == "lutut":
+        rig = dict(rig, H=rig["H"] @ tilt(.35))
+    return v, rig
+
+
+@lru_cache(None)
+def _cetak_g(jenis, gerak, f, ragam, dekat):
+    v, rig = _sikap_g(gerak, f / N_G)
+    if dekat:
+        return Cetakan(lambda m: KHUSUS[jenis](m, v, 2 * pi * f / N_G / 3, 1.0, dict(_rig=rig, rupa=ragam, buka=.85 if gerak == "sorak" else .15, mata=.9 if gerak != "lutut" else .5, alat=("kapak", "tombak", "golok")[ragam % 3] if jenis == "orc" else {"goblin": "tombak"}.get(jenis, None) or R_ and None or None) if jenis in ("orc", "goblin") else dict(_rig=rig, rupa=ragam, buka=.85 if gerak == "sorak" else .15)))
+    return Cetakan(lambda m: _ringkas(m, jenis, v, rig, ragam))
+
+
+def bala(m, jenis, p, yaw, gerak, T, benih=0, s=None, dekat=13.0, sela=3.0, laju=1.0):
+    """Banyak monster sekaligus; yang dekat kamera rinci."""
+    p = np.atleast_2d(np.asarray(p, float))
+    N = len(p)
+    if N == 0:
+        return
+    yaw = np.broadcast_to(np.asarray(yaw, float), N)
+    q = np.random.default_rng(benih + 31).random((3, max(N, 1)))
+    s = (BESAR[jenis] if s is None else s) * (.92 + .18 * q[1])
+    d = np.linalg.norm(p + V(0, 1.5, 0) - m.eye, axis=1)
+    ok = d > sela
+    L = GERAK_G[gerak][2] - GERAK_G[gerak][1] if gerak != "sorak" else .62
+    f = (N_G * (laju * T / L * (.92 + .16 * q[2]) + q[0])).astype(int) % N_G
+    w = (3 * q[1] * .999).astype(int)
+    dk = d < dekat
+    for z in set(zip(f[ok].tolist(), w[ok].tolist(), dk[ok].tolist())):
+        i = ok & (f == z[0]) & (w == z[1]) & (dk == z[2])
+        _cetak_g(jenis, gerak, z[0], z[1], z[2]).taruh(m, p[i], yaw[i], s[i])
+
+
+# ------------------------------------------------------------ naga liar bersayap
+def naga_liar(m, T, o, Q, s=1.0, warna=(MERAH_BARA, KREM), kepak=0.0, tidur=0.0, buka=.3, leher=0.0, sayap=1.0, ekor=0.0, rebah=0.0):
+    """Naga liar. o = letak badan, Q = arah (z depan, y atas). kepak = sudut sayap, tidur 0..1 = mata menutup dan tubuh lemas."""
+    w1, w2 = warna
+    P = lambda x, y, z: o + s * (Q @ V(x, y, z))
+    lem = tidur
+    # tulang punggung: ekor -> badan -> leher -> kepala
+    t = np.linspace(0, 1, 27)
+    X = np.zeros((27, 3))
+    for i, u in enumerate(t):
+        if u < .42:
+            a = (.42 - u) / .42
+            X[i] = (.55 * a * a * sin(2.0 * T + 3 * a) * (1 - lem) + ekor * a * a, .05 * a - (.9 - .42 * rebah) * lem * a * a + .35 * a * a * (1 - lem), -1.1 - 4.2 * a)
+        elif u < .66:
+            a = (u - .42) / .24
+            X[i] = (0, .10 * sin(pi * a), -1.1 + 2.2 * a)
+        else:
+            a = (u - .66) / .34
+            X[i] = (leher * a * a, (.1 + 1.5 * sin(1.3 * a)) * a * (1 - lem) - (1.3 - .78 * rebah) * lem * a * a, 1.1 + 1.9 * a + .5 * lem * a)
+    r = np.interp(t, [0, .15, .42, .55, .66, .80, 1], [.03, .16, .62, .86, .62, .36, .28])
+    X = np.array([P(*x) for x in X])
+    D = unit(np.gradient(X, axis=0))
+    A = unit(np.cross(np.broadcast_to(Q @ V(0, 1, 0), D.shape), D) + 1e-6)
+    C = np.cross(D, A)
+    b = np.linspace(0, 2 * pi, 17)
+    N = A[:, None] * np.sin(b)[None, :, None] + C[:, None] * np.cos(b)[None, :, None]
+    q = X[:, None] + s * r[:, None, None] * N
+    nn = N
+    if np.dot(np.cross(q[2, 0] - q[1, 0], q[1, 1] - q[1, 0]), N[1, 0]) > 0:
+        q, nn = q[:, ::-1], N[:, ::-1]
+    m.add(q, CAT, w1, nn)
+    m.add(q + .05 * s * nn, 3, n=nn)
+    for i in range(9, 26):                                                     # perut dan duri punggung
+        m.ball(X[i] - .30 * s * r[i] * C[i], .80 * s * r[i], CAT, w2, n=11, m=8)
+    for i in range(1, 26):
+        tanduk(m, X[i] + .88 * s * r[i] * C[i], unit(C[i] - .6 * D[i]), V(0, 0, 0), s * (.20 + .42 * r[i]), s * (.05 + .11 * r[i]), w2, 3, 6, .02 * s)
+    H = np.column_stack((A[-1], C[-1], D[-1])) @ tilt(.55 * (1 - lem) + .1 - .45 * rebah)
+    c = X[-1]
+    K = lambda x, y, z: c + s * (H @ V(x, y, z))
+    bola(m, K(0, .06, .22), s * V(.40, .34, .46), CAT, H, .034 * s, w1, 19, 13)
+    bola(m, K(0, 0, .70), s * V(.27, .19, .42), CAT, H, .030 * s, w1, 19, 12)
+    J = H @ tilt(.55 * buka)
+    bola(m, K(0, -.16, .30) + s * (J @ V(0, -.05, .34)), s * V(.24, .10, .42), CAT, J, .026 * s, w1, 17, 10)
+    if buka > .15:
+        bola(m, K(0, -.12, .62), s * V(.19, .06, .30), CAT, H, 0, MERAH_BARA if w1 != MERAH_BARA else KULIT_PERSIK, 13, 7)
+    for d in (-1, 1):
+        for z in (.55, .78, .98):
+            tanduk(m, K(.20 * d * (1.25 - .35 * z), -.08, z), H @ V(0, -1, .1), V(0, 0, 0), .15 * s, .04 * s, KERTAS, 3, 5, .008 * s)
+        tanduk(m, K(.22 * d, .28, .02), H @ unit(V(.35 * d, .6, -1)), H @ V(0, .3, 0), .85 * s, .12 * s, KREM, 7, 8, .024 * s)
+        e = K(.26 * d, .17, .46)
+        if tidur > .5:
+            m.rod(e + s * (H @ V(.03 * d, 0, -.12)), e + s * (H @ V(-.01 * d, -.04, .12)), .030 * s, HITAM, 0, 6)
+        else:
+            bola(m, e, s * V(.06, .09, .12), HITAM, H, 0, 0, 11, 7)
+            bola(m, e + s * (H @ V(.03 * d, 0, 0)), s * V(.05, .07 * (1 - tidur), .09), PIJAR, H, 0, 3, 11, 7)
+        bola(m, K(.09 * d, .10, 1.08), s * V(.03, .025, .03), HITAM, H, 0, 0, 7, 5)
+        # sayap: tiga jari dan selaput
+        a0 = P(.45 * d, .45, .55)
+        ang = kepak - .9 * lem
+        u1 = Q @ unit(V(d * cos(ang), sin(ang) + .15, .10))
+        siku = a0 + 1.7 * s * sayap * u1
+        ang2 = .55 * kepak - .25 - .6 * lem
+        ujung = [siku + s * sayap * L * (Q @ unit(V(d * cos(ang2) * x, sin(ang2) * x + .1 * (1 - x), z))) for L, x, z in ((3.0, 1.0, .10), (2.9, .92, -.42), (2.5, .62, -.85), (2.0, .20, -1.1))]
+        for p_, q_, rr in ((a0, siku, .15), *[(siku, z, .085) for z in ujung]):
+            m.rod(p_, q_, rr * s, CAT, w1, 7)
+            m.rod(p_, q_, (rr + .035) * s, 3, 0, 7)
+        tepi = [*ujung, P(.40 * d, .20, -1.0)]
+        for z0, z1 in zip(tepi, tepi[1:]):
+            g_ = []
+            for v_ in np.linspace(0, 1, 5):
+                e_ = lerp(z0, z1, v_) - .30 * sin(pi * v_) * (lerp(z0, z1, v_) - siku)
+                g_.append([lerp(siku if z1 is not tepi[-1] or v_ < 1 else a0, e_, h) for h in np.linspace(0, 1, 5)])
+            lembar(m, np.array(g_), CAT, PLUM if w1 != PLUM else TIRUS)
+        for z, f in ((.55, 1), (-.75, 1.15)):                                  # kaki
+            a_ = P(.48 * d, -.30, z)
+            b_ = a_ + s * f * (Q @ V((.18 + .3 * rebah) * d, -.50 + .30 * rebah, .20 - .3 * lem))
+            c_ = b_ + s * f * (Q @ V((.02 + .3 * rebah) * d, -.50 + .28 * rebah, -.16 - .2 * lem + .7 * rebah))
+            for p_, q_, rr in ((a_, b_, .20), (b_, c_, .13)):
+                m.rod(p_, q_, rr * s, CAT, w1, 8)
+                m.rod(p_, q_, (rr + .035) * s, 3, 0, 8)
+            for x in (-1, 0, 1):
+                tanduk(m, c_, Q @ unit(V(.4 * x, -.35, 1)), V(0, 0, 0), .28 * s, .06 * s, KREM, 3, 5, .014 * s)
+    return c, H
+
+
+__all__ = ["R_", "BESAR", "bala", "naga_liar", "kapak", "gada_kayu", "tombak", "perisai", "busur_", "badan_makhluk"]
