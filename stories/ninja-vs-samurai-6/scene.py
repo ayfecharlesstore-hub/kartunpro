@@ -1885,7 +1885,7 @@ def sentuh6_(m, T):
     awan_(m, T, 24, 40, 90, -24, .35, JB)
     u = ease(40.85, SENTUH, T)
     w = ease(SENTUH, SENTUH + .5, T)
-    a = campur(cuplik("Sword_Idle", T), cuplik("Zombie_Idle_Loop", .6 * T), w)
+    a = campur(cuplik("Sword_Idle", T), cuplik("Idle_Loop", .6 * T), w)
     v, rig = pose(a)
     rig = dict(rig, H=rig["H"] @ tilt(-.18 * w))
     sosok(m, T, "ren", RSENT, pi, v, 1.05, 0, 0, max(.02, 1 - 1.1 * w), dict(_rig=rig, marah=.7 * (1 - w), mata=1.0 + .25 * denyut(41.6, 42.3, T) - .35 * ease(42.2, 42.8, T), senyum=-.4 * (1 - w) + .25 * w, sinar=.0))
@@ -2735,10 +2735,10 @@ def e_portal6_(T, eye):
 # ---- pintu itu sudah hilang
 @lru_cache(None)
 def _kejar6():
-    ren = aktor("ren", [(100.9, "Sprint_Loop", 0, 1.15), (103.4, "Zombie_Idle_Loop", 0, .8)], [(100.9, -2.6, 6.0, pi), (102.0, -2.0, 0.0, pi), (103.3, -1.4, -7.2, pi), (103.8, -1.3, -8.0, pi), (106, -1.3, -8.0, pi)])
+    ren = aktor("ren", [(100.9, "Sprint_Loop", 0, 1.15), (103.4, "Idle_Loop", 0, 1.2)], [(100.9, -2.6, 6.0, pi), (102.0, -2.0, 0.0, pi), (103.3, -1.4, -7.2, pi), (103.8, -1.3, -8.0, pi), (106, -1.3, -8.0, pi)])
     kaito = aktor("kaito", [(100.9, "Sprint_Loop", .3, 1.2), (101.95, "Sprint_Loop", 0, 1.9), (103.0, "NinjaJump_Start", .1, 1.1), (103.55, "Roll_RM", .2, 1.4), (104.35, "Crouch_Idle_Loop", 0, 1)],
                   [(100.9, 1.6, 8.5, pi), (101.95, 1.4, 5.2, pi), (103.0, .2, -8.2, pi), (103.35, .1, -12.2, pi), (104.1, .1, -17.0, pi), (104.6, .1, -17.8, pi + .0), (106, .1, -17.8, pi)], [(100.9, 0), (103.0, 0), (103.28, 1.5), (103.58, 0), (106, 0)])
-    lin = aktor("lin", [(100.9, "Sprint_Loop", .2, 1.05), (103.7, "Zombie_Idle_Loop", 0, .8)], [(100.9, -5.0, 7.4, pi), (103.5, -4.4, -4.8, pi), (104, -4.4, -5.4, pi), (106, -4.4, -5.4, pi)])
+    lin = aktor("lin", [(100.9, "Sprint_Loop", .2, 1.05), (103.7, "Idle_Loop", 0, 1.2)], [(100.9, -5.0, 7.4, pi), (103.5, -4.4, -4.8, pi), (104, -4.4, -5.4, pi), (106, -4.4, -5.4, pi)])
     return ren, kaito, lin
 
 
@@ -2789,13 +2789,13 @@ def sadar6_(m, T):
     awan_(m, T, 24, 40, 90, -24, .35, JB)
     _puing(m, T)
     b = bicara(T) if 105.2 < T < 106.52 or 107.3 < T < 108.6 else 0
-    u = ease(105.0, 105.6, T)
-    v, rig = pose(campur(cuplik("Crouch_Idle_Loop", T), cuplik("Zombie_Idle_Loop", .7 * T), u))
-    sosok(m, T, "kaito", JB + V(.1, 0, -15.6), pi - (pi - .22) * ease(105.0, 105.5, T), v, 1.05, 0, 0, .02, dict(_rig=dict(rig, H=rig["H"] @ tilt(-.18)), buka=b, mata=.9, marah=.35, sedih=.45, senyum=-.3, lirik=(.3 * sin(.8 * T), 0)))
+    u = ease(105.0, 105.7, T)
     e = .5 + .5 * sin(5.5 * T)
-    v, rig = pose(cuplik("Zombie_Idle_Loop", .8 * T))
-    main(m, T, "ren", JB + V(-2.3, 0, -12.6), pi - .3, "Zombie_Idle_Loop", .8 * T, 1.05, .02, dict(sedih=.4, marah=.4, buka=.25 * e, senyum=-.4, tunduk=.05))
-    main(m, T, "lin", JB + V(2.2, 0, -12.2), pi + .45, "Zombie_Idle_Loop", .8 * T + 1, 1.05, 1.0, dict(sedih=.45, marah=.3, buka=.25 * (1 - e), senyum=-.4))
+    tegak = lambda c, k: _ubah("tegak", pinggul=(0, 1.31, 0), condong=c, kiri=(-.50, .98, .16), kanan=k, arah=(.10, -.92, .38))
+    v = napas(lerp(_ubah("lutut", kanan=(.50, .80, .40), arah=(.2, -.5, .8)), tegak((.10, .03), (.52, 1.00, .22)), u), 1.5 * T, 1.3, 1)
+    sosok(m, T, "kaito", JB + V(.1, 0, -15.6), pi - (pi - .22) * ease(105.0, 105.5, T), v, 1.05, 0, 0, .02, dict(buka=b, mata=.85, marah=.25, sedih=.75, senyum=-.45, tunduk=.03, lirik=(.3 * sin(.8 * T), 0)), (0, -.35, -.6))
+    sosok(m, T, "ren", JB + V(-2.5, 0, -17.0), .55, napas(tegak((.16, -.04), (.54, 1.0, .25)), 1.7 * T, 1.4, 2), 1.05, 0, 0, .02, dict(sedih=.4, marah=.4, buka=.25 * e, senyum=-.4, tunduk=.05))
+    sosok(m, T, "lin", JB + V(2.7, 0, -17.2), -.5, napas(_ubah("tegak", condong=(.14, .05), kiri=(-.48, 1.0, .2), kanan=(.62, 1.45, .45), arah=(.04, 1, .05)), 1.6 * T, 1.4, 3), 1.05, 0, 0, 1.0, dict(sedih=.45, marah=.3, buka=.25 * (1 - e), senyum=-.4))
     t = max(0, T - 106.6)                                                      # Nib keluar dari balik pagar batu
     w = ease(106.4, 107.8, T)
     _nib(m, T, JB + V(6.2 - 1.9 * w, 0, -8.8 - 2.6 * w), pi + .5, campur(cuplik("Crouch_Fwd_Loop", 1.2 * T), cuplik("Idle_Loop", T), ease(107.6, 108.0, T)), 0, dict(sedih=.7, telinga=.25, mata=1.3))

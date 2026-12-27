@@ -140,7 +140,7 @@ def badan_dosa(j):
         elif j == RAKUS:                                                       # sangat besar, mulut kedua di perut
             putar(m, hip, [.02, .58, .78, .80, .66, .42, .02], [-.20, -.10, .18, .52, .92, 1.18, 1.20], CAT, kulit, D_, .92, g, 31)
             for d in (-1, 1):                                                  # rompi terbuka
-                q = np.array([[bd(*(V((.82 - .05 * (y > .8) * 4 * (y - .8)) * sin(a) * d, y, .78 * cos(a)) * (1.0 if y < .7 else 1 - .55 * (y - .7)))) for a in np.linspace(.75, 2.9, 8)] for y in np.linspace(.12, 1.08, 6)])
+                q = np.array([[bd(*(V((.88 - .05 * (y > .8) * 4 * (y - .8)) * sin(a) * d, y, .84 * cos(a)) * (1.0 if y < .7 else 1 - .55 * (y - .7)))) for a in np.linspace(.75, 2.9, 8)] for y in np.linspace(.12, 1.08, 6)])
                 lembar(m, q if d > 0 else q[:, ::-1], CAT, PLUM)
             w = .5 + .5 * sin(2.4 * T + .5) if perut is None else perut
             cy, ry = .40, .10 + .17 * w

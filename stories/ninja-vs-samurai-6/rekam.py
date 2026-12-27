@@ -56,12 +56,25 @@ def campur(a, b, w):
     return h
 
 
+def _luwes(B, D, batas=.30):
+    """Pinggang ikut menekuk bersama dada. Selisih putaran yang besar membuat baju dan sabuk saling menembus."""
+    R = B.T @ D
+    a = np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1))
+    if a <= batas:
+        return B
+    k = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]) / (2 * np.sin(a))
+    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    b = a - batas
+    return B @ (np.eye(3) + np.sin(b) * K + (1 - np.cos(b)) * K @ K)
+
+
 def pose(h):
     """Sendi rekaman menjadi 21 angka sikap dan kerangka lengkapnya (dada, kepala, lutut, siku, telapak)."""
     K = K_BESAR
     v = np.zeros(21)
     v[0:3] = h["pelvis"] * K + np.array([0, .02, 0])
-    rig = dict(B=h["B"], D=h["D"], H=h["kepala"], lutut={}, siku={}, telapak={})
+    B = _luwes(h["B"], h["D"])
+    rig = dict(B=B, D=h["D"], H=h["kepala"], lutut={}, siku={}, telapak={})
     for d, s, i, j in ((-1, "_l", 6, 12), (1, "_r", 9, 15)):
         f = h["foot" + s] * K
         v[i:i + 3] = f

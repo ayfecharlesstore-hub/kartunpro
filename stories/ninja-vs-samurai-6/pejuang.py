@@ -138,6 +138,25 @@ def bilah_patah(m, a, D, warna=0, L=.62):
     _bilah(m, a, D, L, .058, PERAK, None)
 
 
+def _lilit(m, bd, p, q, r, bahan, depan=1, n=11, tebal=(.31, .39, .42, .27, .02), garis=0.0):
+    """Selempang yang menempel mengikuti lengkung dada, bukan batang lurus yang menembus badan."""
+    t = np.linspace(0, 1, n)
+    x, y = p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t
+    R = np.interp(y, [.36, .50, .86, 1.10, 1.12], tebal) + .012
+    z = depan * .86 * np.sqrt(np.maximum(.02, R * R - x * x))
+    k = [bd(*w) for w in zip(x, y, z)]
+    for a, b in zip(k, k[1:]):
+        m.rod(a, b, r, *bahan, 8)
+        if garis:
+            m.rod(a, b, r + garis, 3, 0, 8)
+
+
+def _kapsul(m, a, b, r0, r1, bahan):
+    d = b - a
+    L = float(np.linalg.norm(d))
+    putar(m, a, [.01, .62 * r0, .92 * r0, r0, r1, .92 * r1, .62 * r1, .01], [-.62 * r0, -.50 * r0, -.25 * r0, .0, L, L + .25 * r1, L + .50 * r1, L + .62 * r1], *bahan, _arah(d / max(L, 1e-6)), 1.0, .034, 13)
+
+
 def _anggota(m, a, b, tekuk, L, r, bahan, garis, bahan2=None):
     """Lengan atau kaki dua ruas; sendinya menekuk ke arah tekuk."""
     d = b - a
@@ -149,6 +168,10 @@ def _anggota(m, a, b, tekuk, L, r, bahan, garis, bahan2=None):
     t = tekuk - u * (tekuk @ u)
     j = a + d * .5 + t / max(np.linalg.norm(t), 1e-6) * np.sqrt(max(L * L - n * n / 4, 0.0))
     b2 = bahan2 or bahan
+    if garis:                                                                  # ruas berujung bulat: garis tintanya tidak bergerigi
+        _kapsul(m, a, j, r, r * 1.02, bahan)
+        _kapsul(m, j, b, r * .97 if bahan2 is None else r * .90, r * .90, b2)
+        return b, j
     m.rod(a, j, r, *bahan, 9)
     m.rod(j, b, r * .92, *b2, 9)
     m.ball(j, r * 1.02, *bahan, n=11, m=8)
@@ -226,7 +249,7 @@ def badan(m, v, gaya, garis=True, hembus=(0, 0, -1), T=0.0, senjata=1.0, rasa=No
             m.rod(bd(.15 * sin(a), .74 + .15 * cos(a), .355), bd(.215 * sin(a), .74 + .215 * cos(a), .345), .020, CAT, EMAS, 5)
     if gaya in ("kaito", "nin"):                                               # tali silang dan bulan sabit
         for d in (-1, 1):
-            m.rod(bd(.30 * d, .98, .20), bd(-.26 * d, .44, .33), .034, *K2, 6)
+            _lilit(m, bd, (.30 * d, .98), (-.26 * d, .46), .034, K2)
         if hero:
             for a in np.linspace(.5, 2 * pi - .5, 11):
                 m.ball(bd(.13 * cos(a) + .02, .72 + .13 * sin(a), .365), .030, CAT, KERTAS, n=7, m=5)

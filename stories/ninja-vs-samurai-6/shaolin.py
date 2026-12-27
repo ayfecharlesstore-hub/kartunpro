@@ -6,7 +6,7 @@ from raja import *  # noqa: F401,F403
 from raja import lembar
 from ninja import (ABU, ARANG, BATA, BESI, CAT, COKELAT, EMAS, HIJAU, HITAM, JINGGA, KERTAS, KREM, KUNING, MERAH, NAVY, PASIR_, PIJAR, RAMBUT, SAGE, UBAN, V, Cetakan, bola, ease, eye3, gong, kotak, lentera, lerp, nyala, putar, rangka_gong, roll, rot, segi, tanduk, tilt, unit, up)
 from oni import AWAN, TAIJI
-from pejuang import KHUSUS, _anggota, _kepala
+from pejuang import KHUSUS, _anggota, _kepala, _lilit
 from tokoh import cepak, wajah
 
 RUPA = dict(guru=dict(kulit=KREM, kain=JINGGA, dua=BATA, celana=BATA, muka="guru", s=1.0),
@@ -55,9 +55,8 @@ def badan_shaolin(gaya):
             goy = .10 * sin(4 * T + 2 * a)
             q = np.array([[P(*(u * (1 + .30 * h) + .24 * e * x * (1 + .25 * h) + V(0, .14 - L * h, (goy - .10 * w) * h))) for e in (-1, 0, 1)] for h in np.linspace(0, 1, 5)])
             lembar(m, q, CAT, G["kain"])
-        for a, b in ((bd(-.30, 1.02, .20), bd(.40, .30, .34)), (bd(-.30, 1.02, -.22), bd(.40, .30, -.34))):                                          # selempang
-            m.rod(a, b, .085, CAT, G["dua"], 8)
-            m.rod(a, b, .105, 3, 0, 8)
+        for d in (1, -1):                                                      # selempang mengikuti lengkung dada dan punggung
+            _lilit(m, bd, (-.30, 1.03), (.36, .38), .062, (CAT, G["dua"]), d, 13, (.33, .41, .44, .28, .02), .020)
         H = (rig['H'] if rig else rot(v[5] * .15) @ roll(v[4] * .4) @ tilt(np.clip(v[3], -.8, .8) * .45)) @ rot(r.pop("toleh", 0.0)) @ tilt(r.pop("tunduk", 0.0))
         c = P(0, 1.18, .02) + H @ V(0, .36, .05)
         m.rod(P(0, 1.02, 0), c + H @ V(0, -.40, -.02), .13, CAT, G["kulit"], 9)
