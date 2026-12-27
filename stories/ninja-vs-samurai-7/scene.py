@@ -2011,9 +2011,9 @@ def pasukan_elf(m, T, p, yaw, bidik=0.0, benih=0, r=None):
         if np.linalg.norm(o + V(0, 1.6, 0) - m.eye) < 1.8:
             continue
         b = bidik(i) if callable(bidik) else bidik
-        v = napas(lerp(_ubah("siaga", kiri=(-.42, 1.25, .55), kanan=(.45, 1.15, .40)), _ubah("siaga", pinggul=(0, 1.22, 0), condong=(-.04, 0), puntir=-.55, kiri=(-.10, 2.02, 1.12), kanan=(.34, 1.98, .02)), min(1, 1.3 * b)), T, .8, i + benih)
+        v = napas(lerp(_ubah("siaga", kiri=(-.42, 1.25, .55), kanan=(.45, 1.15, .40)), _ubah("siaga", pinggul=(0, 1.22, 0), condong=(-.04, 0), puntir=.90, kiri=(.36, 1.58, 1.02), kanan=(.40, 1.58, .25)), min(1, 1.3 * b)), T, .8, i + benih)
         y = yaw[i] if np.ndim(yaw) else yaw
-        sosok(m, T, "elf", o, y, v, 1.08, 0, 0, 1.0, dict(dict(rupa=i + benih, bidik=b if b > .05 else 0.0, arah=(0, .10, 1) if b > .05 else None, marah=.7, senyum=-.4), **(r(i) if callable(r) else r or {})))
+        sosok(m, T, "elf", o, y, v, 1.08, 0, 0, 1.0, dict(dict(rupa=i + benih, bidik=.72 * b if b > .05 else 0.0, arah=(0, .10, 1) if b > .05 else None, marah=.7, senyum=-.4), **(r(i) if callable(r) else r or {})))
 
 
 def cahaya_api(T, c=HX, s=70, kuat=.22):
@@ -2686,7 +2686,7 @@ def tawa7_(m, T):
     wrath(m, T, OW7, 0, v, s, dict(buka=max(1.0 * b, .30 + .30 * ha * (T < 50.2), .95 * g), senyum=.7 - 1.2 * g, tunduk=.34 - .06 * ha - .30 * g, mata=1.0), .8)
     k, ren, kaito = _lempar_elf()
     for i, a in enumerate(k):
-        a.gambar(m, T, HX, 1.0, dict(rupa=i, marah=.4, sedih=.6, buka=.6 * (t > 0), mata=1.15))
+        a.gambar(m, T, HX, 1.0, dict(rupa=i, marah=.4, sedih=.6, buka=.6 * (t > 0), mata=1.15, miring=None))
     ren.gambar(m, T, HX, 1.0 if t < .1 else .02, dict(marah=.8, buka=.5, mata=1.0, senyum=-.5))
     kaito.gambar(m, T, HX, 1.0 if t < .1 else .02, dict(marah=.8, buka=.5, mata=1.0, senyum=-.5))
     if -.5 < t < 1.6:                                                          # kobaran api menyapu keluar
@@ -2862,7 +2862,7 @@ SASAR = lambda: OW7 + V(0, 1.95 * 7.6, .45 * 7.6)
 
 
 def _bidik_sorrel(T, tarik=1.0):
-    v = _ubah("siaga", pinggul=(0, 1.24, 0), condong=(-.03, 0), puntir=-.50, kiri=(-.06, 1.96, 1.10), kanan=(.20 + .06 * tarik, 1.98, .62 - .60 * tarik))
+    v = _ubah("siaga", pinggul=(0, 1.24, 0), condong=(-.03, 0), puntir=.90, kiri=(.36, 1.56, 1.02), kanan=(.62, 1.62, .10))
     v[6:9], v[9:12] = V(-.26, 0, .34), V(.30, 0, -.32)
     return napas(v, .8 * T, .5)
 
@@ -2874,10 +2874,10 @@ def _busur7(v, o=None, s=1.05):
     return c, unit(SASAR() - c)
 
 
-def _pemanah(m, T, tarik, r=None, api=0.0, es=0.0, lepas=False, putar_=0.0):
+def _pemanah(m, T, tarik, r=None, api=0.0, es=0.0, lepas=False, putar_=0.0, genggam=1.0):
     v = _bidik_sorrel(T, tarik)
     c, D = _busur7(v)
-    _sorrel(m, T, ST7, pi, v, dict(dict(bidik=.02 + (0 if lepas else .98 * tarik), arah=tuple(rot(pi).T @ D), angin=(.35, .1, .35)), **(r or {})))
+    _sorrel(m, T, ST7, pi, v, dict(dict(miring=1.0, genggam=genggam, tarikan=.72 * tarik, bidik=.02 + (0 if lepas else .70 * tarik), arah=tuple(rot(pi).T @ D), angin=(.35, .1, .35)), **(r or {})))
     p = c + (.62 + .22 * (1 - tarik)) * D
     if not lepas:
         panah_(m, p, D, T, 1.55, 1.12, api, es, putar_)
@@ -2891,7 +2891,7 @@ def apies7_(m, T):
     a, e = ease(71.75, 72.6, T), ease(73.35, 74.1, T)
     p, D = _pemanah(m, T, .35 + .65 * ease(73.9, 74.7, T), dict(mata=.04 + .0 * T, marah=0, senyum=.02, sedih=.1, tunduk=-.02), a, e, False, 3.2 * T)
     for i, (n, x, t0, w) in enumerate((("ren", -1.0, 71.2, a), ("kaito", 1.0, 72.95, e))):
-        o = AN + V(1.62 * x + .5 * x * (1 - ease(t0 - .5, t0 + .1, T)), .05, -2.85)
+        o = AN + V(1.62 * x - .42 * (x < 0) + .5 * x * (1 - ease(t0 - .5, t0 + .1, T)), .05, -2.85)
         yaw = -x * pi / 2 - x * .25
         v = napas(_ubah("tegak", pinggul=(0, 1.26, 0), condong=(.14, 0), kiri=(-.5, 1.05, .15), kanan=(.5, 1.05, .15)), T, .8, i)
         h = ease(t0, t0 + .55, T) * (1 - ease(t0 + 1.75, t0 + 2.3, T))
@@ -2952,7 +2952,7 @@ def lepas7_(m, T):
     t = T - LEPAS7
     buka = ease(77.75, 78.1, T)
     lps = t > 0
-    p, D = _pemanah(m, T, 1.0, dict(mata=.04 + 1.02 * buka, marah=.25 * buka, senyum=.0, angin=(.25, .15, .35 + 1.6 * ease(0, .06, t))), 1.0, 1.0, lps, 3.2 * T)
+    p, D = _pemanah(m, T, 1.0, dict(mata=.04 + 1.02 * buka, marah=.25 * buka, senyum=.0, angin=(.25, .15, .35 + 1.6 * ease(0, .06, t))), 1.0, 1.0, lps, 3.2 * T, 1 - ease(0, .10, t))
     if lps:
         q = p + 24 * t ** 1.15 * D
         if np.linalg.norm(q - m.eye) > 1.2:
@@ -3311,7 +3311,7 @@ def busur7_(m, T):
     e = ease(AMBIL7, 108.9, T)
     v = napas(_ubah("tegak", pinggul=(0, 1.34 - .36 * u, -.10 * u), condong=(.72 * u, 0), kiri=lerp(lerp(V(-.52, 1.10, .16), V(-.36, .42, .72), u), V(-.56, 1.62, .62), e), kanan=(.54, 1.05, .18)), T, .8)
     ada = T > AMBIL7 - .02
-    sosok(m, T, "sorrel", SK7, -.05, v, 1.05, 0, 0, 1.0 if ada else 0, dict(arah=(.25 * (1 - e), .05 - .1 * (1 - e), 1), marah=.15 * e, sedih=0, mata=1.0, buka=b, senyum=.10 + .30 * e, tunduk=.10 * u - .02, angin=(.45, .05, .25), panah=6))
+    sosok(m, T, "sorrel", SK7, -.05, v, 1.05, 0, 0, 1.0 if ada else 0, dict(miring=0.0, arah=(.25 * (1 - e), .05 - .1 * (1 - e), 1), marah=.15 * e, sedih=0, mata=1.0, buka=b, senyum=.10 + .30 * e, tunduk=.10 * u - .02, angin=(.45, .05, .25), panah=6))
     if not ada:                                                                # busurnya tergeletak di atas akar
         bola(m, SK7 + V(-.45, .10, .95), V(.75, .22, .30), CAT, rot(.3), .04, BULU_TUA, 13, 8)
         q = SK7 + V(-.42, .42, .82)

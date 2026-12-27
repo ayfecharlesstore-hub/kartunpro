@@ -105,10 +105,25 @@ def perisai(m, c, N, r=.62, warna=KERTAS, tepi=EMAS):
         m.rod(c + R @ V(.18 * sin(a), .16, .18 * cos(a)), c + R @ V(.86 * r * sin(a), .05, .86 * r * cos(a)), .022, CAT, tepi, 5)
 
 
-def busur_(m, c, D, tarik=0.0, L=1.0, warna=COKELAT):
-    """Busur elf; D arah tembak."""
+def _rebah_busur(g, D, L, kepala, R=.60):
+    """Untuk tokoh yang terlempar: kemiringan terkecil yang membuat busur dan talinya tidak masuk ke kepalanya."""
+    D = unit(D)
+    U0 = unit(np.cross(np.cross(D, V(0, 1, 0)), D) + 1e-6)
+    n, t, baik = g - .32 * D, np.linspace(0, 1, 9)[:, None], (-9, 0)
+    for x in (0, -.3, .3, -.6, .6, -.9, .9, -1.2, 1.2, -1.5, 1.5):
+        U = cos(x) * U0 + sin(x) * np.cross(U0, D)
+        d = float(np.linalg.norm(np.concatenate([n + t * (g + L * (e * U - .42 * D) - n) for e in (1, -1)]) - kepala, axis=1).min())
+        if d > R:
+            return x
+        baik = max(baik, (d, x))
+    return baik[1]
+
+
+def busur_(m, c, D, tarik=0.0, L=1.0, warna=COKELAT, miring=0.0):
+    """Busur elf; D arah tembak. miring = busur direbahkan ke sisi tangan penarik supaya talinya lewat di samping wajah."""
     D = unit(D)
     U = unit(np.cross(np.cross(D, V(0, 1, 0)), D) + 1e-6)
+    U = cos(miring) * U + sin(miring) * np.cross(U, D)
     q = [c + L * (1.0 * t * U - (.42 * t * t) * D) + .10 * D * cos(3 * t) for t in np.linspace(-1, 1, 15)]
     for i, (a, b) in enumerate(zip(q, q[1:])):
         r = .045 * (1.15 - abs(i - 6.5) / 9)
@@ -542,6 +557,9 @@ def badan_makhluk(jenis):
         for d, q in ((-1, v[12:15]), (1, v[15:18])):
             a = hip + D_ @ V(px * d, py - .02, 0)
             q = a + (np.array(q, float) - (hip + D_ @ V(.38 * d, .90, 0))) * skala
+            pegang = r.get("genggam", min(1.0, 4 * r.get("bidik", 0.0)))
+            if d > 0 and pegang > 0 and senjata > 0 and r.get("arah") is not None:   # tangan kanan benar-benar memegang tali busur
+                q = lerp(q, tg[0] - (.36 + .55 * max(r.get("bidik", 0.0), r.get("tarikan", 0.0))) * unit(np.asarray(r["arah"], float)), pegang)
             lengan = {"elf": (CAT, kain), "dwarf": (CAT, KREM), "valkyrie": (CAT, KERTAS), "harpy": (CAT, k)}.get(jenis, (CAT, k))
             bawah = {"elf": (CAT, COKELAT), "dwarf": (CAT, BESI), "valkyrie": (CAT, EMAS), "orc": (CAT, k)}.get(jenis, (CAT, k))
             q, siku = _anggota(m, a, q, rig["siku"][d] if rig else V(.55 * d, -.75, -.35), G["lL"], G["lr"], lengan, True, bawah)
@@ -579,7 +597,7 @@ def badan_makhluk(jenis):
                 kapak(m, a, D, 1.15, .90, True, PERAK, 3)
                 kapak(m, tg[0], unit(D * V(-1, 1, 1)), 1.15, .90, True, PERAK, 3)
             elif alat == "busur":
-                busur_(m, tg[0], np.asarray(r["arah"], float) if r.get("arah") is not None else unit(tg[0] - bd(0, py, 0)) if r.get("bidik") else V(0, .1, 1), r.get("bidik", 0.0), 1.05 if asal == "elf" else 1.25, COKELAT if asal == "elf" else EMAS)
+                busur_(m, tg[0], np.asarray(r["arah"], float) if r.get("arah") is not None else unit(tg[0] - bd(0, py, 0)) if r.get("bidik") else V(0, .1, 1), r.get("bidik", 0.0), 1.05 if asal == "elf" else 1.25, COKELAT if asal == "elf" else EMAS, _rebah_busur(tg[0], V(0, .1, 1), 1.05, c) if r.get("miring", 0) is None else r.get("miring", 1.0 * min(1, 3 * r["bidik"]) if r.get("bidik") else -.30 if asal == "sorrel" else 0.0))
             if jenis == "valkyrie":
                 e = unit(tg[0] - bd(-px, py, 0))
                 perisai(m, tg[0] + .10 * e, unit(e + D_ @ V(-.2, 0, .6)), .62)
