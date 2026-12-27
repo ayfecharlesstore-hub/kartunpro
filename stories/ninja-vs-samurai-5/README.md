@@ -1,0 +1,6 @@
+# The Last War Between Ninja and Samurai (Part 5)
+
+Seven stars fall into the land of monsters, and by morning every monster has a master: the seven deadly sins, born from the Demon King's broken crown. Wrath beats the orc champions alone, Greed buys the trolls, Envy steals a queen's face, Gluttony eats a fortress, Sloth puts dragons to sleep, Lust offers the ogres a dream, and Pride only has to sit down. A million monsters roar for war. One little goblin runs. Original fantasy action drama, fully fictional. Part 5.
+
+`scene.py` shots, `monster.py` orcs, trolls, ogres, minotaurs, harpies, goblins, dragons and the four other peoples, `rekam.py` plays recorded body motion from `gerak.npz` (Quaternius Universal Animation Library, CC0), `vfx.py` draws explosions, light rings and ground cracks translated from the shaders in `vfx/` (kai777123/godot-4-free-vfx, MIT, licence in `vfx/`), `dosa.py` the seven sins, `raja.py`, `shaolin.py`, `oni.py`, `pejuang.py`, `alam.py`, `tokoh.py`, `ninja.py`, `jepang.py` and `benda.py` tools from earlier parts, `salju.glsl` materials. The animation-engine code is not modified.
+Sound: the engine's built-in cues, plus effects in `suara/` and a score in `musik/`, placed by `suara.json` (generated with Stable Audio 3, Stability AI Community License).
