@@ -2645,19 +2645,25 @@ def e_jatuh9_(T, eye):
 
 
 # ---- lalu matahari menjadi gelap
+def _turun9(T, d=0.0):
+    """Ketiganya mendarat di pulau kecil dari jatuhnya tadi."""
+    return 4.6 * max(0.0, (31.98 + d - T)) ** 1.15 * 1.9 if T < 31.98 + d else 0.0
+
+
 def _tiga_pulau(m, T, pandang):
     """Ren, Kaito, dan Sigrid di pulau kecil; senjata masih terangkat, lalu semua menengadah."""
     for n, x, z, y, k in (("ren", -1.75, .3, 1.35, "Sword_Idle"), ("kaito", -.15, -2.0, .9, "Sword_Idle")):
         w, rig = pose(cuplik(k, T))
         w = w.copy()
         yaw = lerp(y, pi - .15 if pandang < 0 else .25, abs(ease(32.05, 32.9, T)))
+        jt = _turun9(T, .05 if n == "ren" else .16)
         w[18:21] = unit(lerp(w[18:21], V(.34, -.72, .55), ease(32.1, 32.9, T)))
         w[15:18] = lerp(w[15:18], w[0:3] + V(.62, -.14, .22), ease(32.1, 32.9, T))
-        sosok(m, T, n, PL + V(x, 0, z), yaw, w, 1.05, 0, 0, .6, dict(_rig=rig, marah=.5 - .4 * ease(32.1, 33, T), mata=1.05 + .15 * ease(32.4, 33.2, T), senyum=-.25, buka=.22 * ease(32.6, 33.3, T), tunduk=-.42 * ease(32.1, 32.9, T)))
+        sosok(m, T, n, PL + V(x, jt, z), yaw, w, 1.05, 0, 0, .6, dict(_rig=rig, marah=.5 - .4 * ease(32.1, 33, T), mata=1.05 + .15 * ease(32.4, 33.2, T), senyum=-.25, buka=.22 * ease(32.6, 33.3, T), tunduk=-.42 * ease(32.1, 32.9, T)))
     e = ease(31.4, 32.4, T)
     v = napas(lerp(SIKAP["siaga"], SIKAP["tegak"], e), T, 1.0)
     v[15:18], v[18:21] = lerp(v[15:18], V(.62, 1.12, .30), e), unit(lerp(v[18:21], V(.30, -.90, .25), e))
-    sigrid(m, T, PL + V(1.6, 0, .1), lerp(-1.4, -pi + .25 if pandang < 0 else -.30, e), v, 0, 0, 1.0, dict(kepak=-.35, sayap=.8, marah=.6 - .5 * e, mata=1.0 + .2 * e, buka=.2 * e, senyum=-.3, tunduk=-.42 * e, angin=(-.3, 0, -.2)))
+    sigrid(m, T, PL + V(1.6, _turun9(T, .10), .1), lerp(-1.4, -pi + .25 if pandang < 0 else -.30, e), v, 0, 0, 1.0, dict(kepak=-.35, sayap=.8, marah=.6 - .5 * e, mata=1.0 + .2 * e, buka=.2 * e, senyum=-.3, tunduk=-.42 * e, angin=(-.3, 0, -.2)))
 
 
 def gelap9_(m, T):
@@ -2997,32 +3003,131 @@ def e_perisai9_(T, eye):
 LP9 = AR + V(23.6, 0, 0)
 
 
-def _jt9(T):
-    t = max(0.0, T - 56.95)
-    return LP9 + V(-1.0 + 1.0 * ease(56.6, 57.1, T) + .55 * t, .35 * denyut(56.6, 57.3, T) - 2.6 * t * t, .15 * sin(2 * t))
+TKP9 = 59.72                                                                   # Kaito menangkap tangannya
+P9a = AR + V(.35, 0, 1.2)                                                      # tempat Pride berdiri sesudah tebasan terakhirnya
+
+
+def _busur9(T, tujuan):
+    """Satu lengkung utuh: Sigrid terlempar dari tengah arena, melayang di atas para tamu, jatuh melewati tepi, sampai tangannya tertangkap."""
+    A = AR + V(3.55, 0, .75)
+    d = TKP9 - 56.6
+    t = np.clip(T - 56.6, 0, d)
+    k = 4.0
+    x = min(1.0, (t / 2.62) ** .92)
+    y = (tujuan[1] - A[1] + k * d * d) / d * t - k * t * t
+    return V(lerp(A[0], tujuan[0], x), A[1] + y, lerp(A[2], tujuan[2], x))
+
+
+def _sigrid_terbang(m, T, r=None):
+    ys = pi / 2 - .75
+    akhir = _titik(PGS, ys, 0, 0, S_S, GT9)
+    p = _busur9(T, akhir)
+    e = ease(TKP9 - .40, TKP9 - .02, T)
+    v = lerp(kunci_pose((56, "limbung"), (56.62, "kena"), (56.95, JATUH), (62, JATUH))(T), _GTG, e)
+    v[6:18] += .05 * np.sin(17 * T + np.arange(12)) * (1 - e) * min(1, max(0, T - 56.8))
+    g = -2 * pi * ease(56.7, TKP9 - .30, T) - .55 * denyut(56.6, TKP9 - .2, T)
+    sigrid(m, T, p, lerp(-1.8, ys, ease(57.0, 59.2, T)), v, g, .35 * sin(3 * (T - 56.6)) * (1 - e), 0, dict(dict(marah=0, sedih=.9, mata=1.05, buka=.45, senyum=-.4, sayap=.95, patah=.95, kepak=lerp(.75, -.9, e), perisai=0, angin=(-.6, .8, 0)), **(r or {})))
+    q = np.random.default_rng(8).random((3, 22))                                # bulu tertinggal di sepanjang lintasannya
+    for i in range(22):
+        t0 = 56.65 + 2.9 * i / 22
+        t = T - t0
+        if 0 < t < 2.4:
+            c = _busur9(t0, akhir) + V(1.0 * (q[0, i] - .5) + .5 * t, 1.6 + .5 * q[1, i] - .9 * t, 1.2 * (q[2, i] - .5) + .3 * sin(3 * t + i))
+            if np.linalg.norm(c - m.eye) > 1.8:
+                h = 2.4 * i + 2.2 * t
+                _bulu(m, c, unit(V(cos(h), .5, sin(h))), .55 * min(1, 4 * t) * min(1, 2 * (2.4 - t)), .09, KERTAS if i % 3 else KREM, .012)
+    return p
+
+
+from pejuang import _bilah
+
+
+def _pedang_lepas(m, T):
+    """Pedang Sigrid terlempar dari tangannya, berputar, lalu menancap di lantai arena."""
+    u = np.clip((T - 56.62) / .95, 0, 1)
+    c = lerp(AR + V(3.2, 2.0, 1.5), AR + V(8.2, .62, 3.6), u) + V(0, 9.0 * u * (1 - u), 0)
+    D = unit(roll(9.2 * (1 - u) + .22) @ V(0, -1, .05))
+    _bilah(m, c - .55 * D, D, 1.85, .085, PERAK, 7, .020)
+
+
+REGU9 = (("bruna", -3.35, .10, 0.0), ("lin", -2.35, -2.10, .10), ("sorrel", -2.15, 2.05, .18))   # tiga kawan yang menyusul ke tepi
+
+
+def _regu(m, T, r=None):
+    """Bruna memegangi kaki Ren; Lin dan Sorrel berlutut di tepi. Mereka terlihat berlari ke sini, tidak muncul begitu saja."""
+    for i, (n, x, z, d) in enumerate(REGU9):
+        t0, t1 = 57.6, 60.35 + d
+        u = np.clip((T - t0) / (t1 - t0), 0, 1)
+        o = LP9 + V(x - 17.0 * (1 - u) * (1 - .12 * u), 0, z + (1.2 * (i - 1)) * (1 - u))
+        k = campur(cuplik("Sprint_Loop", 1.15 * T + .27 * i), cuplik("Crouch_Idle_Loop", T + i), ease(t1 - .30, t1 + .20, T))
+        e = ease(t1 - .1, t1 + .35, T)
+
+        def tangan(q, n=n, e=e, z=z):
+            if n == "bruna":                                                   # kedua tangan di pergelangan kaki Ren
+                q[12:15], q[15:18] = lerp(q[12:15], V(-.26, .42, .86), e), lerp(q[15:18], V(.26, .42, .86), e)
+            elif n == "lin":
+                q[15:18], q[18:21] = q[0:3] + V(.66, .30, .40), unit(V(.20, 1, .20))
+            else:
+                q[12:15], q[15:18] = q[0:3] + V(-.62, .22, .66), lerp(q[0:3] + V(.56, -.12, .24), V(.42, .55, .80), e)
+            return q
+
+        orang(m, T, n, o, pi / 2 + .30 * e * (0 if n == "bruna" else 1 if n == "lin" else -1), k, None, dict(dict(marah=.3, sedih=.45, mata=1.1, buka=.25, senyum=-.35, tunduk=.10 + .22 * e, punggung=1), **(r or {})), {"lin": 1.0, "sorrel": 1.0}.get(n, 0), None, tangan)
 
 
 def lepas9_(m, T):
-    """Dan ia jatuh dari langit."""
-    langit9(m, T, LP9 + V(4, 3, 3), .02, 1.0)
-    p = _jt9(T)
-    t = max(0.0, T - 56.95)
-    v = kunci_pose((56, "limbung"), (56.9, "limbung"), (57.25, JATUH), (60, JATUH))(T)
-    v = v.copy()
-    v[6:18] += .05 * np.sin(17 * T + np.arange(12)) * min(1, t)
-    sigrid(m, T, p, pi / 2 - .5 + .5 * t, v, -.35 - 1.15 * ease(56.95, 58.4, T), .25 * t, 1 - ease(57.2, 57.3, T), dict(marah=0, sedih=.9, mata=1.05, buka=.45, senyum=-.4, sayap=.95, patah=.95, kepak=.75, perisai=0, angin=(0, min(1.8, 2.5 * t), 0)))
-    bulu_jatuh(m, T, LP9 + V(1.5, -13, 0), 3.0, 36, 15, .22, 4)
-    for i in range(16):                                                        # bulu yang ikut terbawa
-        a = 2.4 * i + 1.3 * T
-        c = p + V(1.7 * sin(a), 1.0 + .32 * i, 1.7 * cos(a))
-        if np.linalg.norm(c - m.eye) > 1.8:
-            _bulu(m, c, unit(V(cos(3 * a), .5, sin(3 * a))), .62, .09, KERTAS if i % 3 else KREM, .012)
-    if T < 57.6:
-        pride(m, T, AR + V(18.6, 0, -.6), pi / 2, SIKAP["tegak"], dict(mata=.5, senyum=.2, tunduk=.25))
+    """Dan ia terlempar tinggi. Pride tetap berdiri, memandanginya."""
+    langit9(m, T, AR + V(7, 4, 3), .02, 1.0)
+    _sigrid_terbang(m, T)
+    _pedang_lepas(m, T)
+    v = napas(kunci_pose((56, "l_atas"), (56.75, "l_atas"), (57.35, "tegak"), (60, "tegak"))(T), T, .3)
+    e = ease(56.9, 57.4, T)
+    v[12:15] = lerp(v[12:15], V(-.28, 1.35, -.34), e)
+    v[15:18], v[18:21] = lerp(v[15:18], V(.62, 1.18, .30), e), unit(lerp(v[18:21], V(.22, -.86, .30), e))
+    pride(m, T, P9a, pi / 2 - .25 * e, v, dict(mata=.52, senyum=.32, marah=.5, tunduk=-.32 * ease(56.9, 57.6, T)))
+    lingkar_valkyrie(m, T, 28, 16.5, 20.4, 7, ((pi / 2, .42),))
+    for i, (x, zz, y) in enumerate(((-5.6, -4.5, .6), (5.8, -6.0, 2.2), (-3.0, -8.0, 4.0))):
+        rebah_valk(m, T, AR + V(x, 0, zz), y, i)
 
 
-# ---- Kaito menangkap tangannya
-TKP9 = 59.72
+def _lari_tepi(T):
+    """Ren dan Kaito berlari ke tepi. Kaito melompat, Ren menjatuhkan diri menangkap tangannya. Hasil: (sikap, letak, hadap, anggukan, miring) dan rig lari."""
+    vr, r1, yk, uk, gk, k1, _ = _sikap_rantai(max(T, TKP9))
+    KL, RL, KM = 58.72, 58.86, 59.52                                            # Kaito melompat, Ren meluncur, tangan mereka bertaut
+    xk = LP9 + V(-1.0, 0, .25)
+    if T < KL:
+        k = (*pose(cuplik("Sprint_Loop", 1.25 * T)), xk + V(-9.2 * (KL - T), 0, -.35 * (KL - T)), pi / 2, 0, 0)
+    else:
+        u = np.clip((T - KL) / (KM - KL), 0, 1)
+        w = lerp(lerp(SIKAP["udara"], SIKAP["a_atas"], .35), uk, ease(.35, 1, u))
+        w[12:15] = lerp(V(-.55, 2.6, -.25), uk[12:15], ease(.2, .9, u))         # tangan kiri terulur ke belakang untuk Ren
+        o = lerp(xk, k1, V(u ** .8, u ** 1.9, u)) + V(0, 1.1 * 4 * u * (1 - u) * (1 - u), 0)
+        k = (w, None, o, lerp(pi / 2, yk, u), lerp(.55 * sin(pi * min(1, 1.3 * u)), .10, u), gk * u)
+    r0 = LP9 + V(-3.6, 0, .10)
+    if T < RL:
+        r = (*pose(cuplik("Sprint_Loop", 1.25 * T + .3)), r0 + V(-8.8 * (RL - T), 0, .8 * (RL - T)), pi / 2, 0, 0)
+    else:
+        u = np.clip((T - RL) / (KM - .06 - RL), 0, 1)
+        w = lerp(pose(cuplik("Sprint_Loop", 1.25 * RL + .3))[0], vr, ease(0, .55, u))
+        r = (w, None, lerp(r0, r1, 1 - (1 - u) ** 1.7) + V(0, .35 * 4 * u * (1 - u), 0), pi / 2, 0, 0)
+    return k, r
+
+
+def _dua_kawan(m, T):
+    for n, (w, rig, o, y, ag, gl) in zip(("kaito", "ren"), _lari_tepi(T)):
+        rr = dict(marah=.6, mata=1.15, sedih=.2, senyum=-.4, buka=.7)
+        if rig is not None:
+            rr["_rig"] = rig
+        sosok(m, T, n, o, y, w, 1.05, ag, gl, 0, rr, (-.3, .2, -.9))
+
+
+def lari9_(m, T):
+    """Ren dan Kaito berlari mengejarnya, kawan-kawan menyusul di belakang."""
+    langit9(m, T, LP9 + V(-3, 3, 1), .02, 1.0)
+    _sigrid_terbang(m, T)
+    _dua_kawan(m, T)
+    _regu(m, T)
+    pride(m, T, P9a, pi / 2 - .25, napas(np.r_[SIKAP["tegak"][:12], V(-.28, 1.35, -.34), V(.62, 1.18, .30), unit(V(.22, -.86, .30))], T, .3), dict(mata=.52, senyum=.32, marah=.5))
+    lingkar_valkyrie(m, T, 28, 16.5, 20.4, 7, ((pi / 2, .42),))
 
 
 def _titik(p, yaw, ag, gl, s, w):
@@ -3095,19 +3200,15 @@ def _rantai(m, T, k=1.0, wajah_=(None, None, None), ay=0.0, ren_=True, sig=True,
 def tangkap9_(m, T):
     """Kaito menangkap tangannya. Minta, katanya."""
     langit9(m, T, LP9 + V(5, -2, 5), .02, 1.0)
-    if T < TKP9:                                                               # ia masih jatuh melewati mereka
-        u = ease(58.95, TKP9, T)
-        _rantai(m, T, .0, (None, dict(buka=.7, mata=1.2), None), 0, True, False)
-        ys = pi / 2 - .75
-        p1 = _titik(PGS, ys, 0, 0, S_S, GT9)
-        p = p1 + V(.9 * (1 - u), 9.0 * (1 - u) ** 1.0, 0)
-        w = lerp(JATUH, _GTG, ease(TKP9 - .35, TKP9, T))
-        sigrid(m, T, p, ys, w, -1.2 * (1 - ease(59.1, TKP9, T)), 0, 0, dict(sedih=.9, marah=0, mata=1.1, buka=.4, senyum=-.4, sayap=.95, patah=.95, kepak=.6, perisai=0, angin=(0, 1.6, 0)))
+    if T < TKP9:                                                               # Kaito melompat, Ren memegangnya, Sigrid jatuh ke arah tangannya
+        _dua_kawan(m, T)
+        _sigrid_terbang(m, T)
     else:
         t = T - TKP9
         ay = .55 * np.exp(-1.6 * t) * sin(5.2 * t)
         b = bicara(T) if 60.9 < T < 61.55 else 0
         _rantai(m, T, 1, (dict(buka=.6 * np.exp(-3 * t) + .15), dict(buka=max(.85 * b, .7 * np.exp(-4 * t)), marah=.35 + .3 * np.exp(-2 * t)), dict(buka=.6 * np.exp(-3 * t), mata=1.15 - .15 * ease(60, 61, T))), ay)
+    _regu(m, T)
     bulu_jatuh(m, T, LP9 + V(2, -9, 1), 4, 24, 12, .16, 6)
 
 
@@ -3129,31 +3230,70 @@ def sahabat9_(m, T):
     langit9(m, T, GT9 + V(2.5, 2, 2.5), .03, 1.0)
     b = bicara(T) if T < 66.95 else 0
     h = ease(65.9, 66.7, T)
+    _regu(m, T)
     _rantai(m, T, 1, (dict(mata=1.0, sedih=.5 * h, senyum=-.3 + .5 * h, marah=.5 - .4 * h, buka=.1 * (1 - h)), dict(buka=.85 * b, marah=.15, sedih=.55, senyum=-.05 + .35 * h, mata=.95, tunduk=.62 - .30 * denyut(65.6, 67.6, T)), None), 0, True, True)
+    _regu(m, T)
     bulu_jatuh(m, T, LP9 + V(2, -9, 1), 4, 20, 12, .16, 6)
 
 
 # ---- di atas mereka, saudari-saudarinya masih berjatuhan
+PS9 = LP9 + V(-9.4, 0, -.2)                                                  # Pride mendekat ke tepi; para Valkyrie menyerangnya satu per satu
+HS9 = (66.95, 67.85, 68.70, 69.50, 70.30)
+AS9 = ((-7, 9, -9), (3.5, 10.5, -10), (-11, 9, 2), (4, 13, -6), (-12, 8, -1))
+LS9 = ((9.4, 5.4, 6.6), (11.2, 6.6, 1.0), (9.6, 6.0, 7.2), (11.4, 6.2, 3.0), (10.0, 6.0, 5.6))
+YS9 = 1.05
+
+
 def saudari9_(m, T):
-    """Di atas mereka, saudari-saudarinya masih berjatuhan."""
-    langit9(m, T, LP9 + V(6, 2, 4), .02, 1.0)
-    q = np.random.default_rng(21).random((6, 15))
-    for i in range(15):
-        t = T - (66.6 + 3.9 * i / 15 + .2 * q[0, i])
-        if t < 0:
-            continue
-        x0 = LP9 + V(-1.5 - 16 * q[1, i], 9 + 9 * q[2, i], -10 + 16 * q[3, i]) if i % 3 else LP9 + V(1.5 + 2.5 * q[1, i], 13, -3.5 + 4 * q[3, i])
-        p = x0 + V(1.4 * t, -.4 * t - 3.6 * t * t, .5 * (q[4, i] - .5) * t)
-        if np.linalg.norm(p + V(0, 1.4, 0) - m.eye) < 3.0 or p[1] < -40:
-            continue
-        v = JATUH.copy()
-        v[6:18] += .07 * np.sin(13 * T + np.arange(12) + i)
-        sosok(m, T, "valkyrie", p, 6.3 * q[5, i], v, 1.08, -1.1 - 1.1 * t * (1 if i % 2 else -.6), .5 * (q[4, i] - .5), 0, dict(rupa=i, sayap=.9, kepak=.7 + .15 * sin(11 * T + i), patah=.35 * (i % 2), sedih=.9, marah=0, mata=.4, buka=.3, perisai=0, angin=(0, 1.4, 0)))
-    bulu_jatuh(m, T, LP9 + V(-2, -4, -2), 8, 40, 18, .14, 16)
-    for i, a in enumerate((.10, -.16, .30)):                                   # kilatan tebasan Pride di atas sana
-        t = (T - 67.6 - 1.05 * i)
-        if 0 < t < .35:
-            kilau(m, LP9 + V(-7 - 3 * i, 3.0, -4 + 3 * i), 1.6 * (1 - t / .35), m.eye, i)
+    """Di atas mereka, saudari-saudarinya masih berjatuhan: tiap serangan ke Pride berakhir terlempar melewati tepi."""
+    k = max([0.0] + [1 - 6 * abs(T - q) for q in HS9])
+    langit9(m, T, LP9 + V(-3, 3, 0), .02 + .05 * k, 1.0)
+    for i, q in enumerate(HS9):
+        P = PS9 + V(1.25, 1.1, 1.0)
+        A = PS9 + V(*AS9[i]) + 1.1 * (V(*AS9[i]) - V(1.25, 1.1, 1.0))          # datang dari luar gambar
+        yaw, ag = arah_ke(A, P)
+        rr = dict(rupa=i, perisai=0, angin=(0, .6, -.6))
+        if T < q:
+            u = np.clip((T - (q - 1.30)) / 1.30, 0, 1)
+            if u <= 0:
+                continue
+            g = kunci_pose((q - 1, TERJUN), (q - .22, TERJUN), (q - .05, "a_atas"), (q + .1, "t_atas"))(T)
+            sosok(m, T, "valkyrie", lerp(A, P, u ** 1.15), yaw, g, 1.08, ag * (1 - .5 * ease(q - .22, q, T)), 0, 1.0, dict(rr, marah=.8, buka=.6, sayap=1.0, kepak=.8 * sin(12 * T), cahaya=.4))
+        else:
+            t = T - q
+            p = P + V(LS9[i][0] * t, LS9[i][1] * t - 4.2 * t * t, LS9[i][2] * .22 * t - 1.2 * t)
+            if p[1] < -26:
+                continue
+            v = lerp(SIKAP["kena"], JATUH, ease(.05, .35, t))
+            v[6:18] += .07 * np.sin(13 * T + np.arange(12) + i) * min(1, 3 * t)
+            sosok(m, T, "valkyrie", p, yaw + 1.6 * t, v, 1.08, ag * .5 * (1 - ease(0, .4, t)) - 2.6 * t, .5 * sin(2 * t + i), 0, dict(rr, sedih=.9, marah=0, mata=.8, buka=.45, sayap=.9, kepak=.7 + .15 * sin(11 * T + i), patah=.35 * ease(0, .1, t)))
+            bulu_burai(m, P + V(0, 1.4, 0), t, 14, 5.0, 20 + i, 1.2, (.8, .5, .4))
+    K = [(66, "tegak")]
+    for i, q in enumerate(HS9):
+        a_, t_ = (("a_kiri", "t_kiri"), ("a_kanan", "t_kanan"))[i % 2]
+        K += [(q - .30, a_), (q - .10, a_), (q + .03, t_), (q + .20, "l" + t_[1:])]
+    v = kunci_pose(*K, (71.5, "tegak"))(T)
+    pride(m, T, PS9, YS9, v, dict(mata=.52, senyum=.3, marah=.6))
+    X_, Z_ = V(cos(YS9), 0, -sin(YS9)), V(sin(YS9), 0, cos(YS9))
+    for i, q in enumerate(HS9):                                                # jejak tebasan emas
+        t = T - q
+        if -.07 < t < .42:
+            e = np.linspace(0, max(.1, ease(-.07, .05, t)), 17)
+            s = 1 if i % 2 else -1
+            g = np.array([PS9 + V(0, lerp(3.0, 1.2, y), 0) + X_ * s * lerp(1.6, -1.6, y) + Z_ * (.9 + 1.3 * sin(pi * y)) for y in e])
+            sabetan(m, g, np.tile(V(.1, .5, .2), (17, 1)), .05 + .92 * ease(.06, .40, t), 3)
+    _rantai(m, T, 1, (dict(tunduk=-.45, sedih=.6, mata=1.1), dict(tunduk=-.10, sedih=.6), dict(tunduk=-.55, sedih=.95, mata=1.1, buka=.15)), 0)
+    _regu(m, T)
+    lingkar_valkyrie(m, T, 28, 16.5, 20.4, 7, ((pi / 2, .60),))
+
+
+@di_efek
+def e_saudari9_(T, eye):
+    d = []
+    for i, q in enumerate(HS9):
+        c = PS9 + V(1.25, 2.4, 1.0)
+        d += X.pukulan(c, T - q, 1.9, X.EMAS_, None, 50, benih=i, kilat=.22, laju=1.5) + X.cincin_suar(c, T - q - .02, 3.0, X.EMAS_, .5, .04)
+    return d
 
 
 # ---- kata yang paling berat
@@ -3209,6 +3349,7 @@ def terang9_(m, T):
     t = max(0.0, T - NYL9)
     h = 7.5 * t * t + 1.5 * t
     if T < NYL9:
+        _regu(m, T, dict(tunduk=.10))
         _rantai(m, T, 1, (None, None, dict(mata=1.1, sedih=.1, marah=.5, senyum=-.2, tunduk=-.25, cahaya=ease(77.1, NYL9, T))), 0)
     else:
         ys = pi / 2 - .75
@@ -3216,11 +3357,19 @@ def terang9_(m, T):
         v = lerp(_GTG, TERJUN, ease(0, .35, t))
         kb = lerp(-.6, .9 * sin(9 * t + .5), ease(0, .2, t))
         bersama(m, T, p0 + V(.4 * t, h, .3 * t), ys - .4 * t, v, "sigrid", .12 * sin(5 * t), 0, dict(kepak=kb, perisai=0, sayap=.6 + .75 * ease(0, .3, t), buka=.6, senyum=-.1))
-        for i, (n, dx, dz, d) in enumerate((("kaito", -1.9, .1, .05), ("ren", -3.0, 1.3, .16), ("lin", -3.8, -1.2, .30), ("sorrel", -2.6, -2.6, .40), ("bruna", -4.6, .9, .46))):
+        vr, r1, yk, uk, gk, k1, _ = _sikap_rantai(NYL9)                          # tiap kawan terangkat dari sikapnya yang tadi, tidak berganti mendadak
+        awal = [("kaito", uk, k1, yk, .10, gk, .02), ("ren", vr, r1, pi / 2, 0, 0, .10)]
+        for (n, x, z, d) in REGU9:
+            w0, _ = pose(cuplik("Crouch_Idle_Loop", NYL9))
+            awal.append((n, w0, LP9 + V(x, 0, z), pi / 2, 0, 0, .18 + d))
+        for i, (n, w0, o0, y0, a0, g0, d) in enumerate(awal):
             tt = max(0.0, t - d)
-            q = LP9 + V(1.45 + dx, (-4.2 if n == "kaito" else 0) + 6.4 * tt * tt + (1.8 * tt), dz)
-            w = lerp(SIKAP["siaga"], SIKAP["udara"], ease(0, .25, tt))
-            bersama(m, T, q, pi / 2 - .5 - .15 * i, w, n, -.15 * ease(0, .3, tt), 0, dict(kaito=dict(buka=.5)).get(n), senj=1.0)
+            e = ease(0, .55, tt)
+            q = o0 + V(0, 5.2 * tt * tt + 1.0 * tt * (1 if n != "kaito" else 2.6), 0) + e * V(-.3 if n == "kaito" else 0, 0, (.2, .5, 0, -.3, .3)[i])
+            w = lerp(w0, SIKAP["udara"], e)
+            if n in ("sorrel", "lin"):
+                w[18:21] = unit(w[18:21] + V(.2, 1, .1))
+            bersama(m, T, q, lerp(y0, pi / 2 - .5 - .15 * i, e), w, n, lerp(a0, -.15, e), g0 * (1 - e), dict(kaito=dict(buka=.5)).get(n), senj=1.0 if n in ("lin", "sorrel", "bruna") else float(tt > .12))
             if tt > .05:                                                       # sulur cahaya Sigrid mengangkat mereka
                 a = np.linspace(0, 1, 9)
                 P = q + V(0, .2, 0)
@@ -3325,7 +3474,7 @@ def tiga9_(m, T):
     # Sorrel menembak dari atap tiang; panah api dan es
     s0 = PR9 + V(-2.5, 0, 3.7)
     ts = b - .26
-    if T > a + .55:
+    if True:                                                                   # sudah berdiri di sana sejak awal adegan
         sv = SIKAP["siaga"].copy()
         sv[0:6] = (0, 1.24, 0, -.03, 0, .90)
         sv[6:9], sv[9:12], sv[12:15], sv[15:18] = V(-.26, 0, .34), V(.30, 0, -.32), V(.36, 1.56, 1.02), V(.62, 1.62, .10)
@@ -3350,7 +3499,7 @@ def tiga9_(m, T):
     if T > c - .1:
         batu_naik(m, T, PR9 + V(1.2, 0, .8), ease(c - .05, c + .5, T), 26, 1.0, 4.4, 2.8, 5)
     for n, x_, z_ in (("ren", -5.0, -2.0), ("kaito", 5.2, -2.4)):
-        if T < b - .3 or n == "kaito":
+        if True:                                                               # keduanya tetap terlihat sampai akhir adegan
             orang(m, T, n, PR9 + V(x_, 0, z_), pi / 2 if x_ < 0 else -pi / 2, "Sword_Idle", T, dict(marah=.8, mata=1.0, senyum=-.3, sinar=1.0), 1.0)
     debu(m, PR9 + V(1.2, 0, .6), T - c + .02, 3.2, 14, .9, .35)
     lingkar_valkyrie(m, T, 26, 16.5, 20.4, 7, ((0, .5),))
@@ -3464,10 +3613,20 @@ def serentak9_(m, T):
         pride(m, T, PR9, .7, w, dict(mata=1.25, senyum=-.7, marah=0, sedih=.6, buka=.6))
     else:                                                                      # semua terdorong mundur oleh cahaya, lalu mendarat
         z = ease(.10, .75, t)
-        for i, (n, a) in enumerate((("ren", -1.25), ("kaito", 1.55), ("lin", 2.75), ("sorrel", -2.1), ("bruna", 2.15), ("sigrid", -2.85))):
-            R = lerp(2.2, 7.0, z)
-            p = PR9 + V(R * sin(a), 2.2 * 4 * z * (1 - z) * .7, R * cos(a))
-            bersama(m, T, p, a + pi, lerp(SIKAP["udara"], SIKAP["siaga"], z), n, -.3 * (1 - z), 0, dict(kepak=.4, perisai=0, buka=.2) if n == "sigrid" else dict(buka=.2))
+        for i, (n, a0, a1, r0, y0, g0) in enumerate((("ren", -1.25, -1.25, 2.0, .1, 0), ("kaito", 1.55, 1.45, 2.35, .1, 0), ("lin", 2.05, 2.75, 1.9, 2.7, .65), ("sorrel", -2.45, -2.1, 2.0, .9, .45), ("bruna", 2.35, 2.1, 2.0, .1, 0), ("sigrid", -2.8, -2.85, 1.9, 3.5, .16))):
+            a = lerp(a0, a1, z)
+            R = lerp(r0, 7.0, z)
+            p = PR9 + V(R * sin(a), y0 * (1 - z) + 2.2 * 4 * z * (1 - z) * .7, R * cos(a))
+            w0 = SIKAP["a_tusuk"] if n == "sorrel" else SIKAP["t_hantam" if n == "bruna" else "t_atas"]
+            w = lerp(lerp(w0, SIKAP["udara"], ease(0, .3, z)), SIKAP["siaga"], ease(.45, 1, z))
+            ag = lerp(g0, 0, ease(0, .5, z)) - .3 * 4 * z * (1 - z)
+            if n in ("lin", "sigrid"):                                         # senjata masih mengarah ke pedang Pride, lalu turun
+                h = 1 - ease(.1, .5, z)
+                if n == "sigrid":
+                    w = w.copy()
+                    w[15:18] = lerp(w[15:18], V(.62, 1.95, .55), h)
+                w = bidik_bilah(w, p, a + pi, ag, 0, 1.05 if n == "lin" else S_S, PR9 + (V(1.0, 3.6, .6) if n == "lin" else V(-1.0, 4.0, 1.0)), h)
+            bersama(m, T, p, a + pi, w, n, ag, 0, dict(kepak=.4, perisai=0, buka=.2) if n == "sigrid" else dict(buka=.2))
         q = _sr[:, :46]
         a = 2 * pi * (np.arange(46) * .618)
         R = lerp(5.6 + 3.5 * q[0], 12 + 7 * q[0], z)
@@ -3655,11 +3814,12 @@ S2 = (
 )
 S3 = (
     bidik("perisai9_", di(AR, (52.36, (-1.0, 1.4, 10.6), (1.4, 3.3, .8), 58, -4), (53.4, (-.2, 1.7, 9.0), (.7, 2.4, .8), 56, 0), (54.6, (.6, 1.8, 7.8), (.9, 2.2, .8), 54, 3), (55.2, (1.5, 1.8, 8.8), (1.75, 2.2, .9), 55, 1), (55.7, (1.7, 1.8, 8.9), (1.7, 2.2, .9), 55, 0), (56.72, (2.6, 1.7, 8.4), (1.9, 2.3, 1.0), 54, -4)), "gelap9", tuple(AR + V(1, 0, 1)), 24, .05),
-    bidik("lepas9_", [(t, tuple(LP9 + V(*e)), tuple(_jt9(t) * .75 + (LP9 + V(0, -1, 0)) * .25 + V(0, 1.4, 0)), f, b_) for t, e, f, b_ in ((56.68, (8.5, .4, 5.5), 58, 4), (57.2, (8.6, .0, 5.7), 58, 3), (57.8, (8.8, -.8, 6.0), 60, 0), (58.4, (9.0, -2.2, 6.4), 62, -3), (59.0, (9.2, -4.4, 6.8), 62, -6), (59.2, (9.2, -5.2, 6.9), 62, -7))], "gelap9", tuple(LP9), 26, .05),
-    bidik("tangkap9_", di(GT9, (59.16, (6.8, 1.6, 9.4), (-.5, .9, 0), 58, 4), (60.1, (5.6, .6, 8.6), (-.5, .5, 0), 56, 0), (62.42, (4.6, .0, 7.8), (-.5, .5, 0), 54, -2)), "gelap9", tuple(GT9 + V(0, 0, 0)), 22, .06),
+    bidik("lepas9_", di(AR, (56.68, (3.6, 1.6, 13.0), (3.0, 3.2, 1.0), 60, -3), (57.0, (4.6, 1.5, 13.4), (5.2, 4.6, 1.0), 62, -5), (57.5, (7.4, 1.5, 13.8), (9.4, 6.0, .8), 62, -7), (58.0, (10.8, 1.7, 14.0), (13.4, 6.6, .6), 62, -6)), "gelap9", tuple(AR + V(5, 0, 1)), 26, .05),
+    bidik("lari9_", di(LP9, (57.94, (4.8, 1.2, 5.4), (-6.0, 2.9, .0), 60, 4), (58.5, (5.2, 1.0, 5.6), (-3.6, 2.4, .0), 60, 2), (59.2, (6.0, .3, 6.2), (-.6, .9, .0), 60, 0)), "gelap9", tuple(LP9 + V(-3, 0, 0)), 26, .05),
+    bidik("tangkap9_", di(GT9, (59.16, (6.4, 1.5, 9.4), (-.5, 1.3, 0), 60, 4), (60.1, (5.6, .6, 8.6), (-.5, .5, 0), 56, 0), (62.42, (4.6, .0, 7.8), (-.5, .5, 0), 54, -2)), "gelap9", tuple(GT9 + V(0, 0, 0)), 22, .06),
     bidik("tanya9_", di(GT9, (62.38, (2.5, .75, 3.7), (.35, -.45, .1), 46, 2), (64.06, (2.3, .55, 3.4), (.35, -.45, .1), 44, 0)), "gelap9", tuple(GT9), 14, .08),
     bidik("sahabat9_", di(GT9, (64.02, (4.2, -0.50, 5.70), (-.4, 1.57, -.1), 52, -2), (65.6, (3.8, -0.20, 5.40), (-.45, 1.67, -.1), 50, 0), (67.5, (3.4, 0.20, 5.50), (-.55, 1.82, -.1), 50, 2)), "gelap9", tuple(GT9), 14, .08),
-    bidik("saudari9_", di(LP9, (67.44, (11.5, -6.5, 9.5), (0, 5.2, -2.5), 62, -5), (69.2, (11.8, -6.8, 10.0), (-.6, 6.6, -3), 62, 0), (70.95, (12.2, -7.2, 10.4), (-1.0, 7.2, -3), 62, 5)), "gelap9", tuple(LP9), 34, .05),
+    bidik("saudari9_", di(LP9, (67.44, (7.2, 1.5, 10.6), (-3.7, 1.5, -.2), 64, -3), (69.2, (7.6, 1.9, 10.9), (-3.9, 1.7, -.3), 64, 0), (70.95, (8.0, 2.4, 11.1), (-4.1, 1.8, -.4), 64, 3)), "gelap9", tuple(LP9 + V(-3, 0, 0)), 30, .05),
     bidik("pejam9_", di(GT9, (70.88, (2.7, -.1, 3.9), (.55, -.60, .1), 44, 2), (73.4, (2.4, -.2, 3.3), (.62, -.52, .1), 42, 0), (75.4, (2.3, -.25, 2.9), (.68, -.50, .1), 41, 0), (77.22, (2.5, -.2, 3.7), (.55, -.50, .1), 44, 0)), "gelap9", tuple(GT9), 14, .08),
 )
 S4 = (
