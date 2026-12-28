@@ -3557,7 +3557,13 @@ IK8 = GG + V(0, 0, 0)
 
 def _tinggi_tangga(z):
     """Permukaan pelataran, anak tangga, lalu tanah di depan gerbang."""
-    return float(np.clip(-.24 * (z - 8.4), -5.8, 0.0))
+    if z < 7.6:
+        return 0.0
+    if z > 34.4:
+        return -5.8
+    n = max(0.0, (z - 7.8) / 2.2)                                              # anak tangga ke-i; pindah anak tangga dihaluskan
+    i, f = int(n), n % 1
+    return .3 * ease(7.6, 8.0, z) - .5 * min(11, i + ease(.72, 1.0, f))
 
 
 def balairung_pagi(m):
@@ -3591,7 +3597,7 @@ def ikut8_(m, T):
     _pagi(m, T, GG + V(0, 0, 14), .03)
     daun_pintu(m, T, 1.0)
     z = 14.8 + 2.2 * (T - 109.7)
-    for i, (n, x, dz) in enumerate((("ren", -1.65, .6), ("kaito", 1.65, .4), ("lin", 3.0, -.8), ("sorrel", -3.0, -.6), ("nib", -.50, 2.7))):
+    for i, (n, x, dz) in enumerate((("ren", -1.65, .6), ("kaito", 1.65, .4), ("lin", 3.0, -.8), ("sorrel", -3.0, -.6), ("nib", -2.35, -1.7))):
         o = GG + V(x, _tinggi_tangga(z + dz), z + dz)
         orang(m, T, n, o, 0, "Walk_Loop", 1.15 * T + .3 * i, dict(marah=0, senyum=.5, mata=1.0, toleh=.0, sedih=0), senjata={"ren": .35, "kaito": .35}.get(n), v={"ren": _pedang_turun, "kaito": _pedang_turun}.get(n), sela=2.4)
     zb = 5.2 + 3.1 * max(0, T - 110.5)
