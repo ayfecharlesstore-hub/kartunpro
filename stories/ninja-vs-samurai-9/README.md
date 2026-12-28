@@ -1,0 +1,6 @@
+# The Last War Between Ninja and Samurai (Part 9)
+
+The Valkyries have never lost a battle, and they have never once asked for help. That is how Pride plans to kill them. Sigrid, captain of the sky, puts her sword to Ren's throat and makes him prove he is worth her time: winged horses, lightning, and a two-mile fall through the clouds without a single pause. Then the sun goes dark. Pride comes alone, asks for one opponent at a time, and beats every one of them. It takes a caught hand and the hardest word Sigrid knows to change everything: "Help." Original fantasy action drama, fully fictional. Part 9.
+
+`scene.py` shots, `langit.py` the sky arena, clouds and winged horses, `emas.py` tools from Part 8, `rekam.py` plays recorded body motion from `gerak.npz` (Quaternius Universal Animation Library, CC0), `vfx.py` draws explosions, light rings and ground cracks translated from the shaders in `vfx/` (kai777123/godot-4-free-vfx, MIT, licence in `vfx/`), `dosa.py` the sins, `shaolin.py` Lin, `pejuang.py` Ren and Kaito, `monster.py` Nib, Sorrel, the orcs, Bruna, Sigrid and the Valkyries, and tools from earlier parts. The animation-engine code is not modified.
+Sound: the engine's built-in cues, plus effects in `suara/` and a score in `musik/`, placed by `suara.json` (generated with Stable Audio 3, Stability AI Community License).
