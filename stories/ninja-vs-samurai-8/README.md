@@ -1,0 +1,6 @@
+# The Last War Between Ninja and Samurai (Part 8)
+
+For a thousand years the dwarves never opened their gate. Tonight it stands wide open and everyone inside is smiling, with something gold in every eye. Greed never attacked them; he gave them everything they wanted. Ren, Kaito, Lin, Sorrel and Nib face a giant made of every coin the city owned, while the dwarves they came to save raise their hammers behind them. Only Bruna, the king's daughter, still sees clearly. She puts a little wooden horse in her father's hand, and then brings the mountain down with one strike. Original fantasy action drama, fully fictional. Part 8.
+
+`scene.py` shots, `emas.py` coins, the coin giant and the wooden horse, `rekam.py` plays recorded body motion from `gerak.npz` (Quaternius Universal Animation Library, CC0), `vfx.py` draws explosions, light rings and ground cracks translated from the shaders in `vfx/` (kai777123/godot-4-free-vfx, MIT, licence in `vfx/`), `dosa.py` the sins, `shaolin.py` Lin, `pejuang.py` Ren and Kaito, `monster.py` Nib, Sorrel, the orcs, the dwarves, Bruna and the king, and tools from earlier parts. The animation-engine code is not modified.
+Sound: the engine's built-in cues, plus effects in `suara/` and a score in `musik/`, placed by `suara.json` (generated with Stable Audio 3, Stability AI Community License).
