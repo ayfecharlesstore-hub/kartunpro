@@ -1,0 +1,6 @@
+# The Last War Between Ninja and Samurai (Part 10)
+
+In the wild lands, lions and wolves have shared one river for three hundred years. Then a prince and a chief are found dead, and an old rabbit tells each side what he saw. Two armies charge. Ren and Kaito, who lost everything to a false witness once before, run into the middle of the river and throw down their swords. Everyone has a reflection. The rabbit's keeps changing. Envy runs as a hawk, a snake and a lion, and when nothing else is left he puts on Ren's face. Original fantasy action drama, fully fictional. Part 10.
+
+`scene.py` shots, `langit.py` wings and poses from Part 9, `emas.py` tools from Part 8, `rekam.py` plays recorded body motion from `gerak.npz` (Quaternius Universal Animation Library, CC0), `vfx.py` draws explosions, light rings and ground cracks translated from the shaders in `vfx/` (kai777123/godot-4-free-vfx, MIT, licence in `vfx/`), `dosa.py` the sins, `shaolin.py` Lin, `pejuang.py` Ren and Kaito, `monster.py` Nib, Sorrel, the orcs, Bruna, Sigrid and the beastfolk (lions, wolves, bears, deer, rabbits), and tools from earlier parts. The animation-engine code is not modified.
+Sound: the engine's built-in cues, plus effects in `suara/` and a score in `musik/`, placed by `suara.json` (generated with Stable Audio 3, Stability AI Community License).
