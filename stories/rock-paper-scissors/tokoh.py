@@ -29,6 +29,7 @@ SPEC = dict(
     aku=polos("Aku", "#d99a66", "#f4f0e6", "#f4f0e6", "#b8583e", 1.06), juno=polos("Juno", "#ffdcc0", "#ffc83a", "#ffc83a", "#ff7f68", 1.05),
     wali=polos("Wali", "#8a5638", "#8f7fd6", "#8f7fd6", "#a8442e", 1.07), koki=polos("Koki", "#f0c095", "#f4f0e6", "#f4f0e6", "#d8705a", 1.08))
 W = 0.36
+SERET = [np.zeros(3)]                                                           # seberapa jauh rambut dan kain tertinggal, diisi halus.py
 
 
 # ------------------------------------------------------------ alat gambar
@@ -232,7 +233,7 @@ def ikal(m, k, H, warna):
                 y0 = y + 0.075
             else:
                 y0 = y - 0.10 * (1 - cos(a)) / 2
-            bola(m, k + H @ V(rad * sin(a), y0, rad * cos(a) * 0.98), 0.105 + 0.025 * r[0, j], CAT, H, 0.022, warna, 11, 8)
+            bola(m, k + H @ (V(rad * sin(a), y0, rad * cos(a) * 0.98) + (.10 + .16 * lapis) * SERET[0]), 0.105 + 0.025 * r[0, j], CAT, H, 0.022, warna, 11, 8)
             j += 1
 
 
@@ -296,7 +297,7 @@ def syal(m, k, H, warna, T, panjang_=0.55):
 
 def sanggul(m, k, H, warna):
     cepak(m, k, H, warna)
-    bola(m, k + H @ V(0, 0.52, -0.22), V(0.24, 0.21, 0.23), CAT, H, 0.026, warna, 17, 11)
+    bola(m, k + H @ (V(0, 0.52, -0.22) + .6 * SERET[0]), V(0.24, 0.21, 0.23), CAT, H, 0.026, warna, 17, 11)
     for d in (-1, 1):
         bola(m, k + H @ V(0.42 * d, 0.16, 0.24), V(0.13, 0.17, 0.12), CAT, H @ roll(0.3 * d), 0.02, warna, 13, 9)
 
@@ -305,8 +306,8 @@ def topi_koki(m, k, H):
     putar(m, k, [0.50, 0.51, 0.49, 0.47, 0.02], [0.20, 0.22, 0.42, 0.45, 0.46], CAT, KERTAS, H)
     for j in range(7):
         a = 2 * pi * j / 7
-        bola(m, k + H @ V(0.27 * sin(a), 0.60, 0.27 * cos(a)), 0.24, CAT, H, 0.024, KERTAS, 13, 9)
-    bola(m, k + H @ V(0, 0.70, 0), 0.26, CAT, H, 0.024, KERTAS, 13, 9)
+        bola(m, k + H @ (V(0.27 * sin(a), 0.60, 0.27 * cos(a)) + .6 * SERET[0]), 0.24, CAT, H, 0.024, KERTAS, 13, 9)
+    bola(m, k + H @ (V(0, 0.70, 0) + .9 * SERET[0]), 0.26, CAT, H, 0.024, KERTAS, 13, 9)
 
 
 def topi_jerami(m, k, H):
@@ -374,6 +375,12 @@ def dandan(m, T, nama, o, yaw, k, H, B, tangan, duduk, baju_=None):
                 m.rod(bd(*x), bd(*y), 0.030, CAT, v, 7)
         if nama == "aku":
             pinggang(CAT, TOSCA)
+            for d in (-1, 1):                                                  # tali celemek berkibar di belakang
+                u = np.linspace(0, 1, 7)
+                q = [bd(.05 * d + .16 * d * x, .20 - .42 * x + .03 * sin(3.1 * T + 4 * x + d) * x, -.36 - .07 * x) + B @ (1.6 * x * x * SERET[0]) for x in u]
+                for x, y in zip(q, q[1:]):
+                    m.rod(x, y, .034, CAT, TOSCA, 7)
+                m.rod(bd(0, .20, -.36), bd(.17 * d, .27, -.39), .045, CAT, TOSCA, 7)
             bola(m, bd(0.16, 0.30, 0.44), V(0.10, 0.075, 0.02), CAT, B, 0.012, GADING, 11, 7)
             ikal(m, k, H, RAMBUT)
         else:
@@ -418,10 +425,10 @@ def cepol(m, k, H, warna, T):
     """Rambut Juno: dua cepol tinggi dan poni."""
     cepak(m, k, H, warna)
     for d in (-1, 1):
-        g = 0.012 * sin(9 * T + d)
-        bola(m, k + H @ V(0.36 * d, 0.50 + g, -0.05), V(0.215, 0.205, 0.205), CAT, H, 0.026, warna, 17, 11)
+        g = 0.012 * sin(3 * T + d)
+        bola(m, k + H @ (V(0.36 * d, 0.50 + g, -0.05) + .85 * SERET[0]), V(0.215, 0.205, 0.205), CAT, H, 0.026, warna, 17, 11)
         bola(m, k + H @ V(0.285 * d, 0.40, -0.03), V(0.115, 0.060, 0.115), CAT, H @ roll(-0.7 * d), 0.014, TOSCA, 13, 8)
-        bola(m, k + H @ V(0.455 * d, 0.02, 0.15), V(0.060, 0.16, 0.075), CAT, H, 0.018, warna, 11, 8)
+        bola(m, k + H @ (V(0.455 * d, 0.02, 0.15) + .35 * SERET[0]), V(0.060, 0.16, 0.075), CAT, H, 0.018, warna, 11, 8)
     for x in (-0.24, -0.04, 0.18):
         bola(m, k + H @ muka(x, 0.255, 1.05, 0.015), V(0.135, 0.075, 0.05), CAT, H @ rot(1.1 * x) @ roll(0.22), 0.018, warna, 13, 8)
 

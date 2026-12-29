@@ -84,7 +84,7 @@ def pedang(m, a, D, sisi, L=5.4, dari=0.0, sampai=1.0, w=0.62, gagang=True):
 
 
 def raksasa(m, T, o, yaw=0.0, s=10.0, kanan=None, kiri=None, dunia=True, lean=0.0, bank=0.0, puntir=0.0, toleh=0.0, tunduk=0.0, miring=0.0, buka=0.0, mata=1.0, marah=0.6, sedih=0.0, lirik=(0.0, 0.0), senyum=0.0,
-            jari_ka="batu", jari_ki="batu", R_ka=None, R_ki=None, bilah=None, utuh=1.0, kaki=None, bob=0.0, kedip=1.0, L=2.75):
+            jari_ka="batu", jari_ki="batu", R_ka=None, R_ki=None, bilah=None, utuh=1.0, kaki=None, bob=0.0, kedip=1.0, L=2.75, seret=np.zeros(3)):
     """kanan/kiri = letak pergelangan tangan (dunia, atau lokal bila dunia=False). x+ = tangan kiri tokoh di kanan layar bila ia menghadap kamera.
     bilah = arah pedang (dunia) di tangan kanan. Mengembalikan letak dunia: kepala, kanan, kiri, ujung, H."""
     o = np.asarray(o, float)
@@ -114,7 +114,7 @@ def raksasa(m, T, o, yaw=0.0, s=10.0, kanan=None, kiri=None, dunia=True, lean=0.
     for j in range(17):                                                        # kerah bulu
         a = 2 * pi * j / 17
         r = .62 + .10 * sin(5.1 * j)
-        bola(g, Q(1.42 * sin(a), 3.30 + .10 * cos(3 * a) - .16 * cos(a), 1.12 * cos(a)), V(r, r * .82, r * .9), RAJA, D, .07, BU, 13, 9)
+        bola(g, Q(1.42 * sin(a), 3.30 + .10 * cos(3 * a) - .16 * cos(a), 1.12 * cos(a)) + D @ (.30 * seret), V(r, r * .82, r * .9), RAJA, D, .07, BU, 13, 9)
     # lengan
     letak = {}
     for d, q, j_, R_, nama in ((-1, kanan, jari_ka, R_ka, "kanan"), (1, kiri, jari_ki, R_ki, "kiri")):
@@ -148,9 +148,10 @@ def raksasa(m, T, o, yaw=0.0, s=10.0, kanan=None, kiri=None, dunia=True, lean=0.
     sabit(g, K(0, 2.62, -.10), H, 1.72, .40, (RAJA, TD), .075)
     for d in (-1, 1):
         bola(g, K(1.36 * d, .02, -.10), V(.16, .40, .28), RAJA, H @ roll(-.5 * d), .06, KU, 15, 10)                                       # telinga
-        bola(g, K(1.42 * d, -.44, -.02), .15, RAJA, H, .04, EM, 13, 9)
+        bola(g, K(1.42 * d, -.44, -.02) + H @ (.35 * seret), .15, RAJA, H, .04, EM, 13, 9)
         e = K(.50 * d, .16, 1.00)
-        t = mata * (1 if (T * .31 + .2) % 1 > .035 or kedip < .5 else .1)
+        u_ = (T * .31 + .2) % 1 / .055
+        t = mata * (1 if u_ >= 1 or kedip < .5 else .08 + .92 * abs(2 * u_ - 1) ** 1.6)
         bola(g, e, V(.37, .37 * max(.06, min(1.25, t)), .20), CAT, H, .055, KUNING, 25, 15)
         bola(g, e + H @ V(.15 * lirik[0], .13 * lirik[1] * t, .175), V(.135, .175 * max(.08, min(1.15, t)), .07), CAT, H, 0, TINTA, 15, 10)
         if t > .3:
@@ -182,8 +183,8 @@ def raksasa(m, T, o, yaw=0.0, s=10.0, kanan=None, kiri=None, dunia=True, lean=0.
         putar(g, b_, [.13, .12, .07, .005], [-.05, .10, .30, .46], RAJA, KK, H @ roll(-.18 * d) @ tilt(.12), 1.0, .032, 13)
     for j in range(5):                                                         # janggut kepang
         r = .36 - .045 * j
-        bola(g, K(0, -1.22 - .27 * j - .18 * buka, .92 - .05 * j), V(r, .24, r), RAJA, H, .05, BU, 13, 9)
-    bola(g, K(0, -1.22 - 1.42 - .18 * buka, .70), V(.13, .13, .13), RAJA, H, .04, EM, 11, 8)
+        bola(g, K(0, -1.22 - .27 * j - .18 * buka, .92 - .05 * j) + H @ (.42 * (j + 1) * seret), V(r, .24, r), RAJA, H, .05, BU, 13, 9)
+    bola(g, K(0, -1.22 - 1.42 - .18 * buka, .70) + H @ (2.4 * seret), V(.13, .13, .13), RAJA, H, .04, EM, 11, 8)
     # tulis ke dunia
     R0 = A if dunia else A
     tempel(m, g, o, R0, s)
