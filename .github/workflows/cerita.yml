@@ -110,6 +110,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: video-720p
-          path: proyek/stories/*/out/video-720p.mp4
+          path: |
+            proyek/stories/*/out/video-720p.mp4
+            proyek/stories/${{ inputs.cerita }}/unggahan.txt
           if-no-files-found: error
           retention-days: 30
