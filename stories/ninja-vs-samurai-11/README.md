@@ -1,0 +1,6 @@
+# The Last War Between Ninja and Samurai (Part 11)
+
+Seven armies march on the home of the seven sins, where one million monsters are waiting. Sigrid dives out of the sun, Bruna splits the ground, Raiga's lightning jumps from claw to claw, and fire and ice cut a road to Wrath, who grows with every blow until he is taller than the mountain. One arrow with no anger in it brings him down. Seven armies cheer. Only Pride claps. Original fantasy action drama, fully fictional. Part 11.
+
+`scene.py` shots, `langit.py` wings and poses from Part 9, `emas.py` tools from Part 8, `rekam.py` plays recorded body motion from `gerak.npz` (Quaternius Universal Animation Library, CC0), `vfx.py` draws explosions, light rings and ground cracks translated from the shaders in `vfx/` (kai777123/godot-4-free-vfx, MIT, licence in `vfx/`), `dosa.py` the sins, `raja.py` the Demon King, `shaolin.py` Lin, `pejuang.py` Ren and Kaito, `monster.py` Nib, Sorrel, the orcs, Bruna, Sigrid and the beastfolk, and tools from earlier parts. `cuplikan.mp4` is a four second recap cut from our own Part 10; `tools/render720.py` places it over the first frames. The animation-engine code is not modified.
+Sound: the engine's built-in cues, plus effects in `suara/` and a score in `musik/`, placed by `suara.json` (generated with Stable Audio 3, Stability AI Community License).

@@ -75,8 +75,18 @@ def penggambar():
     r = Renderer(scene, 540, words)      # kanvas dalam 810x1440, lalu diperkecil ke 720x1280
     r.w, r.h = W, H
     gambar = r.draw
+    cuplikan = []                        # cuplikan bagian sebelumnya: gambar jadi yang menggantikan detik-detik awal
+    if (folder / "cuplikan.mp4").exists():
+        b = subprocess.run([ffmpeg(), "-v", "error", "-i", str(folder / "cuplikan.mp4"), "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-"], check=True, capture_output=True).stdout
+        cuplikan = [b[i:i + W * H * 3] for i in range(0, len(b), W * H * 3)]
 
-    def draw(f, **a):                    # teks adegan sebelumnya tidak terbawa melewati potongan gambar
+    def draw(f, **a):
+        if f < len(cuplikan):
+            import numpy as np
+            return np.frombuffer(cuplikan[f], "u1").reshape(H, W, 3).copy()
+        return adegan(f, **a)
+
+    def adegan(f, **a):                  # teks adegan sebelumnya tidak terbawa melewati potongan gambar
         mulai = scene.shot(f).start
         r.words = [w for w in words if w["s"] >= scene.audio_start and w["e"] > mulai + 0.15]
         return gambar(f, **a)
