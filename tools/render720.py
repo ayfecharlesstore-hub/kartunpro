@@ -16,6 +16,9 @@ scene = runpy.run_path(str(folder / "scene.py"))["scene"]
 words = json.loads((folder / "words.json").read_text(encoding="utf-8"))
 out = folder / "out"
 out.mkdir(exist_ok=True)
+HALUS = (folder / "tayang.json").exists() and json.loads((folder / "tayang.json").read_text())["fps"] or 30      # gambar per detik video jadi; ceritanya tetap ditulis 30
+if mode == "potong":
+    scene.fps = HALUS
 
 
 def narasi():
@@ -81,9 +84,10 @@ def penggambar():
         cuplikan = [b[i:i + W * H * 3] for i in range(0, len(b), W * H * 3)]
 
     def draw(f, **a):
-        if f < len(cuplikan):
+        k = f * 30 // scene.fps              # cuplikan selalu 30 gambar per detik
+        if k < len(cuplikan):
             import numpy as np
-            return np.frombuffer(cuplikan[f], "u1").reshape(H, W, 3).copy()
+            return np.frombuffer(cuplikan[k], "u1").reshape(H, W, 3).copy()
         return adegan(f, **a)
 
     def adegan(f, **a):                  # teks adegan sebelumnya tidak terbawa melewati potongan gambar
