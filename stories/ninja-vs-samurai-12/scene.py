@@ -815,7 +815,7 @@ def bulan_dua(m, T):
 
 
 # ############################################################ negeri para monster: tiap bangsa punya tempatnya sendiri
-OR, TR, HP, MT, DR, OG, PR, KL = (V(x, 0, -1000.0) for x in (1500.0, 3000.0, 4500.0, 6000.0, 7500.0, -3000.0, 10500.0, 0.0))
+OR, TR, HP, MT, DR, OG, PR, KL = (V(x, 0, -1000.0) for x in (6000.0, 7500.0, 4500.0, 1500.0, 3000.0, -3000.0, 10500.0, 0.0))
 KL = V(0, 0, 1000.0)
 SUNS.update(api_=((-0.52, 0.44, 0.73), 0.45, 0.45), fajar5=((0.62, 0.34, 0.70), 0.75, 0.0), gua=((0.30, 0.72, 0.62), 0.50, 0.25), senja5=((-0.70, 0.36, 0.62), 0.85, 0.0), gurun=((0.55, 0.55, 0.62), 0.45, 0.0), padang=((-0.40, 0.62, 0.68), 0.15, 0.0), rawa5=((0.42, 0.52, 0.74), 0.40, 0.35), lembah=((-0.46, 0.46, 0.76), 0.60, 0.15), malam5=((0.35, 0.60, 0.72), 0.10, 0.75), kuil5=((0.46, 0.42, 0.78), 0.55, 0.0))
 
@@ -2708,7 +2708,7 @@ class _Lengkung(list):
 
 
 # ############################################################ Part 12: enam tempat, enam wujud asli
-KM, LS, AT = V(-4500.0, 0, -1000.0), V(-6000.0, 0, -1000.0), V(-1500.0, 0, -1000.0)
+KM, LS, AT = V(-1500.0, 0, -2500.0), V(-3000.0, 0, -2500.0), V(-1500.0, 0, -1000.0)
 SUNS.update(mimpi12=((-0.42, 0.52, 0.74), 0.55, 0.0), tidur12=((-0.40, 0.58, 0.71), 0.0, 0.55), gurun12=((0.50, 0.46, 0.73), 0.90, 0.0), naga12=((-0.46, 0.50, 0.73), 0.70, 0.0), rawa12=((0.42, 0.60, 0.68), 0.10, 0.80),
             gerhana12=((-0.44, 0.50, 0.75), 0.35, 0.45), gerhana12_=((0.44, 0.50, 0.75), 0.35, 0.45), raja12=((-0.35, 0.60, 0.72), 0.20, 0.80), depan12=((-0.40, 0.46, 0.79), 0.75, 0.10), depan12_=((0.40, 0.46, 0.79), 0.75, 0.10))
 
@@ -3057,14 +3057,14 @@ def _lingkaran(m, T, R, n=44, baris=7, gerak="jalan", dekat=8.0, nama=None, beni
         gerombolan11(m, q[ok], a[ok] + pi, gerak, T, 30 + k + benih, dekat, 2.2, (5, 3, .8, .5, 2))
 
 
-def lubang11(m, T, k):
+def lubang11(m, T, k, geser=0.0):
     """Celah gelap bergerigi di badan segel."""
     n = 26
     a = np.linspace(0, 2 * pi, n)
     r = (1 + .16 * np.sin(7 * a) + .10 * np.sin(13 * a + 1))[:, None]
     for w, z, bh, v in ((1.14, .16, PIJAR, 2), (1.0, .20, PIJAR, 9)):
-        q = C_MATA + k * w * r * np.stack((1.55 * np.cos(a), 1.35 * np.sin(a), 0 * a), 1) + V(0, 0, z)
-        g = np.array([np.broadcast_to(C_MATA + V(0, 0, z), q.shape), q])
+        q = C_MATA + V(0, geser, 0) + k * w * r * np.stack((1.55 * np.cos(a), 1.35 * np.sin(a), 0 * a), 1) + V(0, 0, z)
+        g = np.array([np.broadcast_to(C_MATA + V(0, geser, z), q.shape), q])
         m.add(g[::-1], bh, v, np.broadcast_to(V(0, 0, 1), g.shape), g, False)
         m.add(g, bh, v, np.broadcast_to(V(0, 0, 1), g.shape), g, False)
 
@@ -3383,8 +3383,9 @@ def malaikat12_(m, T):
     malaikat(m, T, o, 0, v, 1.35, .02 + .98 * k, -.30 * denyut(TSY - .5, TSY, T) + .14 * sin(2.2 * T) * k, dict(mata=.35 + .75 * a, tunduk=.32 * (1 - a) + .06, senyum=.1), 1.0, .6 + k, ease(25.3, 26.0, T))
     _bulu_hitam(m, T, V(0, 3, -10), 7, 34, 11, 8)
     _muncul(m, T, V(0, 0, -12.6), 25.0, 1, 9, 1.7)
-    if np.linalg.norm(V(2.1, 1.5, -7.4) - m.eye) > 3.4:
-        sigrid(m, T, V(2.1, 0, -7.4), pi, napas(_ubah("tegak", kiri=(-.5, 1.4, .5), kanan=(.6, 1.05, .3), arah=(.34, -.72, .55)), T), 0, 0, 1.0, dict(sayap=.7, kepak=-.5, marah=.6, perisai=1.0, tunduk=-.2))
+    if T > 26.5:                                                               # Sigrid melayang masuk dari kanan, sudah di luar gambar saat mulai digambar
+        u = ease(26.75, 28.0, T)
+        sigrid(m, T, V(lerp(9.0, 2.1, u), 1.3 * (1 - u), -7.4), pi - .35 * (1 - u), napas(_ubah("tegak", kiri=(-.5, 1.4, .5), kanan=(.6, 1.05, .3), arah=(.34, -.72, .55)), T), 0, 0, 1.0, dict(sayap=.7, kepak=-.5 + .35 * (1 - u) * sin(9 * T), marah=.6, perisai=1.0, tunduk=-.2))
     kepung(m, T, "malaikat12_", 17, 3)
 
 
@@ -3467,7 +3468,7 @@ def _warga(m, T, c=KM, benih=5, dekat=26.0, sela=2.6):
     for i in range(40):
         d = -1 if i % 2 else 1
         p.append(V(d * (3.0 + 6.0 * r[0, i]), 0, 4.6 - 13 * r[1, i]) if i > 13 else V(-6.5 + 1.0 * i, .55 + 2.2 * (1 - ((-6.5 + i) / 12.0) ** 2), .3 - 1.2 * r[1, i]))
-    p = np.array([q for q in p if not (abs(q[0]) < 1.6 and q[1] < .5)])
+    p = np.array([q for q in p if not (abs(q[0]) < 1.6 and q[1] < .5) and not (q[1] < .5 and abs(q[2]) < 3.3)])   # tidak ada yang berdiri menembus jembatan
     for j, k in enumerate(SK_):
         i = np.arange(len(p)) % 6 == j
         ya = np.arctan2(-p[i][:, 0], 9.6 - p[i][:, 2])
@@ -3498,8 +3499,8 @@ def mimpi12_(m, T):
     _warga(m, T)
     _benang_halus(m, T, .25 * ease(33.5, 35.5, T))
     k = ease(34.3, 35.2, T)
-    z = lerp(-.6, 4.4, np.clip((T - 31.4) / 3.6, 0, 1))
-    j = campur(cuplik("Walk_Loop", .92 * T), cuplik("Idle_Loop", T), k)
+    z = float(PchipInterpolator([31.4, 34.2, 35.1, 36], [1.45, 4.0, 4.4, 4.4])(T))   # seluruh jalannya di depan jembatan (tepi jembatan di z 2,5)
+    j = campur(cuplik("Walk_Loop", .66 * T), cuplik("Idle_Loop", T), k)
 
     def v(w):                                                                  # kedua tangan terbuka
         for i, d in ((12, -1), (15, 1)):
@@ -3549,8 +3550,8 @@ def bakar12_(m, T):
     """Ia membakar jaring itu dan melangkah keluar."""
     u = ease(TBK, TBK + 1.5, T)
     langit11(m, T, tuple(KM + V(0, 3, -3)), .04 + .10 * denyut(TBK - .03, TBK + .6, T), 0, .85)
-    z = 2.9 + 4.2 * ease(40.0, 42.9, T)
-    J = KM + V(0, 3.9, 1.9)
+    z = 3.9 + 3.4 * ease(40.0, 42.9, T)
+    J = KM + V(0, 3.9, 3.05)
     if u < .97:                                                                # jaring terbakar dari tengah ke tepi
         n = 14
         for i in range(n):
@@ -3591,14 +3592,14 @@ def bakar12_(m, T):
         d = -1 if i % 2 else 1
         h = ease(TBK + .1 + .6 * r[1, i], TBK + .7 + .6 * r[1, i], T)
         p = KM + V(d * (3.0 + 4.5 * r[0, i]), 0, -5 + 11 * r[2, i])
-        if h > .03 and np.linalg.norm(p + V(0, 1, 0) - m.eye) > 3.2:
+        if h > .03 and abs(p[2] - KM[2]) > 3.2 and np.linalg.norm(p + V(0, 1, 0) - m.eye) > 3.2:
             nyala(m, p, (1.1 + 1.3 * r[1, i]) * h, T, 40 + i, warna=0)
     bara_api(m, T, KM + V(0, 1, 1), 7, 90, 9, .30, 8, 0, .07)
 
 
 @di_efek
 def e_bakar12_(T, eye):
-    c = KM + V(0, 3.4, 2.2)
+    c = KM + V(0, 3.4, 3.2)
     return X.pukulan(c, T - TBK, 3.6, X.API_, None, 100, benih=2, kilat=.26, laju=1.6) + X.cincin_suar(c, T - TBK, 8, X.API_, .9, .05, V(0, 0, 1)) + X.dinding_kejut(KM + V(0, .08, -1), T - TBK, X.API_, 11, 2.4, .9)
 
 
@@ -3697,7 +3698,7 @@ def e_langkah12_(T, eye):
     d = []
     for t0, s in ((TK1 + .16, 1), (TK2 + .16, -1)):
         c = LS + V(.20 * s, .10, _z_kaito(t0) - .30)
-        d += X.cincin_suar(c, T - t0, 2.6, X.ES_, .8, .05, V(0, 1, 0)) + X.debu_(c, T - t0, .9, T, 2)
+        d += X.cincin_suar(c, T - t0, 2.6, X.ES_, .8, .05, V(0, 1, 0)) + X.debu_(c + V(0, .22, 0), T - t0, .7, T, 2)
     return d + X.cincin_suar(LS + V(-.1, 2.4, .5), T - 47.95, 2.4, X.ES_, .9, .04, V(1, 0, 0))
 
 
@@ -4299,7 +4300,7 @@ def genggam12_(m, T):
 def e_genggam12_(T, eye):
     c = AT + V(0, 1.8, PRK)
     m_ = X.rupa_warna((1, .16, .10), (.45, .02, .04))
-    return X.debu_(AT + V(0, .05, PRK), T - TGG, 3.2, T, 2) + X.cincin_suar(c, T - TGG, 6, m_, .8, .05, V(0, 0, 1)) + X.debu_(AT + V(0, .05, PRK), T - 96.15, 2.4, T, 3)
+    return X.debu_(AT + V(0, .35, PRK), T - TGG, 1.7, T, 2) + X.cincin_suar(c, T - TGG, 6, m_, .8, .05, V(0, 0, 1)) + X.debu_(AT + V(0, .35, PRK), T - 96.15, 1.5, T, 3)
 
 
 # ############################################################ adegan 10: segel menjadi debu, sang raja bangkit
@@ -4342,9 +4343,9 @@ def debu12_(m, T):
         g = .03 * (T > 98.2) * (1 - k)
         c = BT5 + V(g * sin(59 * T), .90 - 6.6 * k ** 1.15, g * cos(53 * T))
         batu5(m, T, c, 1.0 - .10 * k, 4.9, 1.0, .1, 2)
-        if k < .12:
+        if c[1] > -3.6:                                                        # lubangnya turun bersama batu sampai tertelan pelataran
             _retak_besar(m, T, C_MATA + c - BT5 - V(0, .9, 0), 1.0)
-            lubang11(m, T, 1.0)
+            lubang11(m, T, 1.0, c[1] - .9)
     _debu_segel(m, T, k)
     for i in range(9):                                                         # kepulan yang menutup garis runtuhnya
         a = 2 * pi * i / 9
@@ -4403,7 +4404,7 @@ def bangkit12_(m, T):
 @di_efek
 def e_bangkit12_(T, eye):
     m_ = X.rupa_warna((1, .16, .10), (.45, .02, .04))
-    return X.dinding_kejut(BT5 + V(0, .95, 0), T - 100.75, m_, 20, 3.0, 1.2) + X.suar_diam(KL + RZ + V(0, 60, 10), 26, m_, .35 * ease(102.2, 103.0, T))
+    return X.dinding_kejut(BT5 + V(0, .95, 0), T - 100.75, m_, 10, 2.6, 1.2) + X.suar_diam(KL + RZ + V(0, 60, 10), 26, m_, .35 * ease(102.2, 103.0, T))
 
 
 def semua12_(m, T):
@@ -4486,7 +4487,7 @@ S2 = (
 )
 SHOTS = S1 + S2
 S3 = (
-    bidik("mimpi12_", lembut(di(RM, (31.62, (1.7, 2.6, 3.4), (-.2, 2.3, -5), 56, 3), (33.4, (1.35, 2.5, 2.9), (-.2, 2.3, -5), 55, 0), (35.74, (1.25, 2.4, 2.5), (-.1, 2.3, -5), 54, -2))), "mimpi12", tuple(RM + V(0, 0, -4)), 28, .05),
+    bidik("mimpi12_", lembut(di(RM, (31.62, (1.8, 2.6, 3.4), (-.05, 2.3, -5), 56, 3), (33.4, (1.9, 2.5, 3.0), (.1, 2.3, -5), 55, 0), (35.74, (2.1, 2.4, 2.6), (.35, 2.2, -4), 54, -2))), "mimpi12", tuple(RM + V(0, 0, -4)), 28, .05),
     bidik("rindu12_", lembut(di(RM, (35.7, (5.0, 2.4, -.5), (0, 1.95, -.60), 46, -3), (37.2, (4.6, 2.35, -.6), (0, 1.95, -.58), 45, 0), (38.98, (4.1, 2.3, -.7), (0, 1.98, -.5), 45, 2))), "balik11", tuple(RM), 16, .07),
     bidik("bakar12_", lembut(di(KM, (38.94, (-1.6, 1.7, 10.6), (0, 3.2, 1.0), 57, -4), (39.9, (-.8, 1.7, 11.0), (0, 3.2, 1.0), 57, 0), (41.0, (-.3, 1.7, 11.4), (0, 2.9, 2), 56, 1), (42.34, (.2, 1.8, 11.8), (0, 2.5, 4), 54, 2))), "mimpi12", tuple(KM + V(0, 0, 2)), 26, .05),
 )
