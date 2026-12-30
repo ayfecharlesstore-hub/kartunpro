@@ -73,6 +73,14 @@ def narasi():
     return out / "narasi.wav"
 
 
+def suara_akhir():
+    """out/mix.wav: campuran jadi milik cerita (campuran.flac) bila ada, selain itu pencampur mesin seperti biasa."""
+    if (folder / "campuran.flac").exists():
+        subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", str(folder / "campuran.flac"), "-t", f"{len(scene.frames()) / scene.fps:.6f}", "-c:a", "pcm_s24le", str(out / "mix.wav")], check=True)
+    else:
+        mix(scene, narasi(), scene.frames(), out / "mix.wav")
+
+
 def penggambar():
     from engine.renderer import Renderer
     r = Renderer(scene, 540, words)      # kanvas dalam 810x1440, lalu diperkecil ke 720x1280
@@ -129,11 +137,11 @@ elif mode == "gabung":
     n = int(arg[0])
     daftar = out / "daftar.txt"
     daftar.write_text("".join(f"file 'potong-{i:02}.mp4'\n" for i in range(n)))
-    mix(scene, narasi(), scene.frames(), out / "mix.wav")
+    suara_akhir()
     subprocess.run([ffmpeg(), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(daftar), "-i", str(out / "mix.wav"), "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(out / "video-720p.mp4")], check=True)
 elif mode == "suara":
-    mix(scene, narasi(), scene.frames(), out / "mix.wav")
+    suara_akhir()
     if arg:                              # pasang ke video yang sudah jadi, gambarnya disalin utuh
         subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", arg[0], "-i", str(out / "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                         "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(out / "video-720p.mp4")], check=True)

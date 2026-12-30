@@ -1,0 +1,217 @@
+{
+ "lama": 58.76,
+ "kejadian": [
+  {
+   "jenis": "musik",
+   "mulai": 0,
+   "akhir": 0.923,
+   "teks": "pembuka",
+   "mulai_lagu": 22.31
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 1.123,
+   "akhir": 4.413,
+   "teks": "Never make Zems draw his sword.",
+   "sumber": 0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 4.763,
+   "akhir": 6.402,
+   "teks": "One giant tried.",
+   "sumber": 4.558
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 6.852,
+   "akhir": 8.874,
+   "teks": "I am Krall!",
+   "sumber": 0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 9.074,
+   "akhir": 11.482,
+   "teks": "Who is the strongest here?",
+   "sumber": 2.244
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 12.232,
+   "akhir": 12.665,
+   "teks": "Him?",
+   "sumber": 5.697
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 13.085,
+   "akhir": 14.556,
+   "teks": "He is eating a dumpling.",
+   "sumber": 6.849
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 14.956,
+   "akhir": 15.984,
+   "teks": "My last one.",
+   "sumber": 0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 18.184,
+   "akhir": 19.039,
+   "teks": "You should run.",
+   "sumber": 2.468
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 19.389,
+   "akhir": 20.107,
+   "teks": "From that?",
+   "sumber": 9.34
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 20.657,
+   "akhir": 21.971,
+   "teks": "Just one inch.",
+   "sumber": 4.643
+  },
+  {
+   "jenis": "musik",
+   "mulai": 22.271,
+   "akhir": 27.81,
+   "teks": "gunung terbelah",
+   "mulai_lagu": 6.615
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 28.16,
+   "akhir": 28.627,
+   "teks": "Ha!",
+   "sumber": 10.905
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 28.877,
+   "akhir": 29.579,
+   "teks": "That tickled.",
+   "sumber": 11.793
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 29.979,
+   "akhir": 31.018,
+   "teks": "Look behind you.",
+   "sumber": 7.178
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 31.818,
+   "akhir": 32.034,
+   "teks": "My...",
+   "sumber": 13.177
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 32.484,
+   "akhir": 33.42,
+   "teks": "my mountain.",
+   "sumber": 14.009
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 33.74,
+   "akhir": 34.459,
+   "teks": "Get him!",
+   "sumber": 15.365
+  },
+  {
+   "jenis": "musik",
+   "mulai": 34.659,
+   "akhir": 47.582,
+   "teks": "pertarungan",
+   "mulai_lagu": 44.46
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 48.002,
+   "akhir": 48.715,
+   "teks": "What are you?",
+   "sumber": 16.966
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 49.265,
+   "akhir": 49.961,
+   "teks": "Hungry.",
+   "sumber": 9.624
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 50.511,
+   "akhir": 51.819,
+   "teks": "He never even drew it.",
+   "sumber": 7.257
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 52.269,
+   "akhir": 54.237,
+   "teks": "Krall sells dumplings now.",
+   "sumber": 9.721
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Krall",
+   "mulai": 54.687,
+   "akhir": 55.547,
+   "teks": "Extra sauce?",
+   "sumber": 18.45
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 55.947,
+   "akhir": 56.553,
+   "teks": "Nice.",
+   "sumber": 11.844
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 57.003,
+   "akhir": 58.064,
+   "teks": "So remember...",
+   "sumber": 13.099
+  },
+  {
+   "jenis": "musik",
+   "mulai": 56.917,
+   "akhir": 58.764,
+   "teks": "penutup, menyambung ke pembuka",
+   "mulai_lagu": 20.464
+  }
+ ]
+}
