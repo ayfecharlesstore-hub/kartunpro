@@ -1022,8 +1022,8 @@ void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q
             c+=.16*step(.988,hash(floor(P.xz*7.)))*(1.-ling*jl);
             col=udara(c*mix(L,vec3(1.,.99,1.02),.30)*sua,P,.45);
         }
-        if(k==278){                             // langit musim dingin. v: pecahan = tebal badai, bulat/10 = lebar belahan 0..10
-            vec3 d=normalize(Q);float h=d.y;vec2 p=d.xz/max(h+.24,.09);float bad=clamp(fract(v*.1)*10./9.,0.,1.),cel=floor(v*.1)/100.;
+        if(k==278){                             // langit musim dingin. v: 0-9 tebal badai, 10-98 lebar belahan 0-1
+            vec3 d=normalize(Q);float h=d.y;vec2 p=d.xz/max(h+.24,.09);float bad=clamp(v/9.,0.,1.),cel=v>9.5?max(.0005,(v-10.)/88.):0.;
             float a1=awanh(p*.052+vec2(tm*.003,tm*.001)),a2=awanh(p*.16+a1*.4-vec2(tm*.004,0.)),aw=a1*.58+a2*.42;
             vec3 c=mix(vec3(1.12,.92,.84),vec3(.64,.86,1.06),smoothstep(-.02,.24,h));c=mix(c,vec3(.26,.56,.94),smoothstep(.22,.95,h));
             c=mix(c,mix(vec3(.94,.92,1.02),vec3(1.12,1.10,1.10),smoothstep(.54,.68,aw)),smoothstep(.50,.56,aw)*smoothstep(.02,.16,h));
@@ -1032,7 +1032,7 @@ void lukis(inout vec3 col,int k,vec3 P,vec3 n,float nl,float a,float grit,vec3 Q
             float maju=mix(1.,smoothstep(0.,.25,bad-.62*(1.-bw)),step(bad,.995));
             if(cel>0.){                         // awan terbelah lurus di atas Zems, tepinya keemasan, matahari di dalamnya
                 float w=cel*1.15,x=abs(d.x+.10*(b3-.5)*min(1.,w*3.)+.05*(b2-.5))-w*(.20+.95*max(h,0.))*step(d.z,.35+w);
-                vec3 cer=c+vec3(1.25,.95,.50)*exp(-pow(length(vec2(d.x,h-.40))*4.6,2.))*step(d.z,0.);
+                vec3 cer=c+vec3(.85,.62,.30)*exp(-pow(length(vec2(d.x,h-.40))*6.5,2.))*step(d.z,0.);
                 float r_=length(vec2(d.x,h-.40));cer=mix(cer,vec3(1.75,1.62,1.25),smoothstep(.095,.080,r_)*step(d.z,0.));
                 float buka=smoothstep(.012,-.012,x);
                 g=mix(g,vec3(1.45,1.12,.72),smoothstep(.13,.0,x)*(1.-buka)*.85);

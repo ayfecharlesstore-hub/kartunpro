@@ -74,10 +74,15 @@ def _baris(n, z0, jarak=1.8):
     return np.array([(x + .32 * sin(7.1 * r + 3 * x), 0, z0 - jarak * r) for r in range(n) for x in ((-5.4, -3.6, -1.8, 0, 1.8, 3.6, 5.4) if r % 2 else (-4.5, -2.7, -.9, .9, 2.7, 4.5))])
 
 
-PASUKAN = _baris(6, -7.6)
-LAMBAT.update(laga=[(f(0) - .5, 1), (T_AYUN - .05, 1), (T_AYUN + .02, .26), (T_AYUN + .16, .26), (T_AYUN + .26, 1), (T_TENDANG - .02, 1), (T_TENDANG + .04, .30), (T_TENDANG + .16, .30), (T_TENDANG + .26, 1), (T_PUTAR - .03, 1), (T_PUTAR + .03, .20), (T_PUTAR + .36, .20), (T_PUTAR + .48, 1), (f(9), 1)],
-              ring=[(f(8) - .5, 1), (T_BERADU - .06, 1), (T_BERADU + .02, .16), (T_BERADU + .42, .16), (T_BERADU + .54, 1), (T_TUMIT - .02, 1), (T_TUMIT + .05, .25), (T_TUMIT + .40, .25), (T_TUMIT + .52, 1), (f(15), 1)],
-              golem=[(f(13), 1), (T_TINJU - .02, 1), (T_TINJU + .04, .35), (T_TINJU + .14, .35), (T_TINJU + .22, 1), (f(20.5), 1), (f(20.7), .30), (f(21.4), .30), (f(21.7), 1), (T_KAPAK - .02, 1), (T_KAPAK + .05, .16), (T_KAPAK + .40, .16), (T_KAPAK + .55, 1), (T_DARAT + .06, 1), (T_DARAT + .25, .55), (32.2, .55)])
+PASUKAN = _baris(6, -9.3)
+def _henti(t, laju=.35, lama=.07, pulih=.09, masuk=.05):
+    """Hentakan: waktu melambat sekejap tepat saat pukulan masuk."""
+    return [(t - .015, 1), (t + masuk, laju), (t + masuk + lama, laju), (t + masuk + lama + pulih, 1)]
+
+
+LAMBAT.update(laga=[(F0 - .5, 1), *_henti(T_K1), *_henti(T_K2), *_henti(T_K3, .28, .14), (T_AYUN - .05, 1), (T_AYUN + .02, .26), (T_AYUN + .16, .26), (T_AYUN + .26, 1), *_henti(T_NAIK, .4, .03, .05), *_henti(T_TENDANG, .28, .12), *_henti(T_PUTAR, .30, .24, .12), (T_PUTAR + .9, 1)],
+              ring=[(T_PUTAR, 1), (T_BERADU - .06, 1), (T_BERADU + .02, .16), (T_TUMIT - .36, .16), (T_TUMIT - .24, 1), *_henti(T_TUMIT, .22, .22, .12), (T_RAUNG, 1)],
+              golem=[(T_RAUNG - .5, 1), *_henti(T_TINJU, .30, .10), (T_LEPAS + .22, 1), (T_LEPAS + .32, .42), (T_LEPAS + .48, .42), (T_LEPAS + .60, 1), (T_KAPAK - .02, 1), (T_KAPAK + .05, .16), (T_PECAH - .06, .16), (T_PECAH + .09, 1), (T_DARAT + .06, 1), (T_DARAT + .25, .55), (ws(32.2), .55)])
 
 
 def penyerang(m, T, t0, akhir, dari, ragam, kunci, h0="Jog_Fwd_Loop", rasa="galak", toleh=None):
@@ -96,7 +101,7 @@ def penyerang(m, T, t0, akhir, dari, ragam, kunci, h0="Jog_Fwd_Loop", rasa="gala
     return Pj.satu(m, "", 0, a, rot(yaw), 1.10, ragam, rasa, ubah=ubah, h=h), a, yaw
 
 
-SAPU_ = [(-.30, (.80, 1.40, -.15), (.75, .35, -.55), .45, 0), (-.10, (.85, 1.42, .15), (1.0, .06, .05), .35, .02), (0, (.35, 1.45, .75), (.30, .03, 1.0), -.15, .04), (.12, (-.15, 1.45, .75), (-.80, .05, .55), -.50, .04), (.40, (-.40, 1.05, .55), (-.90, -.25, .3), -.55, .05), (.75, (-.10, .95, .55), (-.55, -.55, .6), -.30, .05)]
+SAPU_ = [(-.30, (.80, 1.40, -.15), (.75, .35, -.55), .45, 0), (-.10, (.85, 1.42, .15), (1.0, .06, .05), .35, .02), (0, (.35, 1.45, .75), (.30, .03, 1.0), -.15, .04), (.12, (-.15, 1.45, .75), (-.80, .05, .55), -.50, .04), (.22, (-.55, 1.35, .30), (-.92, .30, -.25), -.75, .02), (.45, (-.55, 1.30, .20), (-.80, .45, -.45), -.70, 0)]
 TUSUK_ = [(-.34, (.46, .95, -.45), (-.05, .02, 1), .45, 0), (-.10, (.46, .95, -.45), (-.04, -.10, 1), .45, 0), (.0, (.40, .92, .62), (-.03, -.28, 1), -.35, .22), (.25, (.40, .88, .60), (-.03, -.30, 1), -.35, .24)]
 BELAH_ = [(-.34, (.42, 1.72, -.10), (-.05, .75, -.60), .35, -.18), (-.12, (.42, 1.80, -.12), (-.05, .70, -.70), .35, -.20), (.0, (.18, 1.42, .66), (-.10, .45, .9), -.12, .18), (.12, (.15, .95, .72), (-.10, -.30, .95), -.2, .30)]
 
@@ -120,18 +125,55 @@ def _tombak_b(T, t0):
     return q[:3], unit(q[3:])
 
 
+Z1, Z2 = V(0, 0, -.95), V(0, 0, -1.35)                                         # tempat tendangan pertama dan kedua
+SK1, SK2, SK3 = Z1 + V(.10, 0, -1.75), Z2 + V(-1.70, 0, -.55), P1 + V(1.75, 0, -.35)
+SK4 = P1 + V(-1.0, 0, -1.55)
+
+
+def _tapak(T, t0, awal, akhir, h, R, kena, sisi, turun=.32, naik=.26):
+    """Lintasan telapak kaki penendang: lutut diangkat, dilontarkan tepat di t0, lalu turun ke tempat baru."""
+    u, w, x = ease(t0 - naik, t0 - .09, T), ease(t0 - .085, t0 + .005, T), ease(t0 + .09, t0 + turun, T)
+    lipat = h + R @ V(-.17 * sisi, -.42, .52)
+    p = lerp(lerp(awal, lipat, u), kena, w)
+    p = lerp(p, akhir, x) + V(0, .25 * sin(pi * x), 0)
+    return p, (1.15 * u * (1 - x) if 0 < u and x < 1 else None)
+
+
+def _zawal(T):
+    """Tiga tendangan pembuka: depan, samping, lalu putaran penuh; kedua tangan tetap di saku."""
+    C = lambda t: waktu("laga", t)
+    a, b, c = C(T_K1), C(T_K2), C(T_K3)
+    h = pinggul(T, (a - .70, *(Z1 + V(0, 1.34, 1.1))), (a - .30, *(Z1 + V(0, 1.27, .42))), (a - .12, *(Z1 + V(0, 1.20, .10))), (a, *(Z1 + V(-.02, 1.40, -.12))), (a + .12, *(Z1 + V(0, 1.34, -.12))), (b - .14, *(Z2 + V(.10, 1.20, .02))), (b, *(Z2 + V(.10, 1.40, 0))), (b + .11, *(Z2 + V(.06, 1.34, 0))),
+                (c - .16, *(P1 + V(-.08, 1.14, .08))), (c - .02, *(P1 + V(-.10, 1.48, .04))), (c + .12, *(P1 + V(-.10, 1.42, .04))), (c + .34, *(P1 + V(0, 1.20, 0))), (c + .6, *(P1 + HIP)))
+    yaw = kw(T, (a - .3, 0), (a, .10), (b - .22, .05), (b - .02, .85), (b + .09, .85), (b + .17, 1.0), (c - .17, 2.0), (c - .02, 4.75), (c + .07, 6.5), (c + .30, 2 * pi), (c + 1, 2 * pi))
+    lean = kw(T, (a - .16, .10), (a, -.42), (a + .10, -.36), (a + .28, .05), (b - .14, .08), (b, -.40), (b + .09, -.36), (b + .19, 0), (c - .14, .16), (c, -.30), (c + .14, -.20), (c + .34, .06), (c + .55, 0))
+    miring = kw(T, (b - .1, 0), (b, -.16), (b + .1, -.14), (b + .22, 0), (c - .1, 0), (c, .34), (c + .12, .26), (c + .32, 0))
+    R = rot(pi + yaw) @ roll(miring) @ tilt(lean)
+    kn0, kr0, kn1, kr1 = Z1 + V(.21, 0, .38), Z1 + V(-.21, 0, .05), Z2 + V(.21, 0, -.05), P1 + V(-.21, 0, .10)
+    kn2 = P1 + V(.21, 0, -.05)
+    r = _tapak(T, a, kn0, kn1, h, R, SK1 + V(0, 1.95, .42), 1, .34)
+    l = _tapak(T, b, kr0, kr1, h, R, SK2 + V(.48, 2.05, .12), -1, .34)
+    if T > c - .28:
+        q = SK3 + V(-.42, 2.15, 0) if T < c + .05 else lerp(SK3 + V(-.42, 2.15, 0), SK4 + V(.35, 2.0, .42), ease(c + .02, c + .08, T))
+        r = _tapak(T, c, kn1, kn2, h, R, q, 1, .36)
+    return h, R, [r, l]
+
+
 def _zlaga(T):
     """Gerak Zems di babak 1 (detik cerita): merebah menghindari sabetan, melompat ke gagang tombak, menendang, berputar, menendang ke belakang."""
     C = lambda t: waktu("laga", t)
     A, B1, I, K, P = C(T_AYUN), C(T_TUSUK), C(T_INJAK), C(T_TENDANG), C(T_PUTAR)
+    Q = C(T_NAIK)                                                              # bangkit dari merebah sambil menendang penyabet
+    if T < A - .32:
+        return _zawal(T)
     yaw = pi
     tj, D = _tombak_b(max(T, B1 + .02), B1)
     s0 = tj + D * 1.02 + V(0, .07, 0)                                          # pijakan di gagang tombak
     s1 = tj + D * .62 + V(0, .07, 0)
-    rebah = kw(T, (A - .30, 0), (A - .06, -1.18), (A + .05, -1.22), (A + .14, -1.08), (A + .34, .10), (A + .46, 0))
+    rebah = kw(T, (A - .30, 0), (A - .06, -1.18), (A + .05, -1.22), (A + .14, -1.08), (Q, -.50), (Q + .07, -.34), (Q + .20, .05), (Q + .3, 0))
     lompat = V(0, .80, 0)
     L1 = MB + V(.15, 0, .35)                                                   # tempat mendarat sesudah menendang
-    h = pinggul(T, (A - .32, *(P1 + HIP)), (A - .06, *(P1 + V(0, .98, .05))), (A + .14, *(P1 + V(0, 1.0, .05))), (B1 - .12, *(P1 + V(0, 1.12, 0))), (B1 + .01, *(P1 + V(0, 1.62, -.05))), (.5 * (B1 + I), *(.52 * P1 + .48 * s0 + V(0, 2.15, .05))), (I - .07, *(s0 + V(0, 1.62, .10))),
+    h = pinggul(T, (A - .32, *(P1 + HIP)), (A - .06, *(P1 + V(0, .98, .05))), (A + .14, *(P1 + V(0, 1.0, .05))), (Q, *(P1 + V(0, 1.30, -.06))), (B1 + .01, *(P1 + V(0, 1.62, -.05))), (.5 * (B1 + I), *(.52 * P1 + .48 * s0 + V(0, 2.15, .05))), (I - .07, *(s0 + V(0, 1.62, .10))),
                 (I + .02, *(s0 + V(0, 1.12, .02))), (I + .16, *(s0 + V(0, 1.30, -.05))), (K - .10, *(s1 + V(0, 1.30, .05))), (K + .03, *(s1 + V(0, 1.42, .02))), (K + .18, *(s1 + V(0, 1.30, -.25))), (K + .36, *(L1 + V(0, 1.10, .1))), (P - .16, *(L1 + V(0, 1.22, 0))), (P + .08, *(L1 + V(0, 1.40, 0))), (P + .30, *(L1 + V(0, 1.22, 0))), (P + .7, *(L1 + HIP)))
     lean = kw(T, (B1 - .12, 0), (B1 + .10, .20), (I, .05), (K - .14, -.10), (K + .02, -.55), (K + .20, -.10), (P - .16, .10), (P + .04, -.45), (P + .28, 0))
     putar_ = 2 * pi * ease(P - .20, P + .26, T)
@@ -141,12 +183,15 @@ def _zlaga(T):
     X_ = R[:, 0]
     gantung = lambda d, z, y: h + R @ V(.17 * d, y, z)
     # kaki kanan
-    if T < B1 - .02:
+    if T < Q - .20:
         r = (kn, None)
     elif T < I:
-        u = ease(B1 - .02, B1 + .12, T)
+        u = ease(Q - .20, Q - .08, T)
+        k_ = ease(Q - .085, Q + .005, T)
+        x = ease(Q + .07, B1 + .14, T)
         w = ease(I - .20, I - .01, T)
-        r = (lerp(lerp(kn, gantung(-1, .30, -.86), u), s0 + V(.02, 0, .0), w), .25 * u * (1 - w))
+        q = lerp(lerp(kn, h + R @ V(-.17, -.42, .52), u), MA + V(-.02, 2.0, .55), k_)
+        r = (lerp(lerp(q, gantung(-1, .30, -.86), x), s0 + V(.02, 0, .0), w), lerp(1.15 * u, .25, x) * (1 - w))
     elif T < K + .30:
         u = ease(K - .26, K - .10, T)
         w = ease(K - .09, K + .02, T)
@@ -176,7 +221,7 @@ def _zlaga(T):
 
 
 KEPALA_B = MB + V(-.02, 2.95, .10)                                             # kepala penusuk yang ditendang
-SERANG2 = [(P1 + V(-1.95, 0, -3.30), V(-9, 0, -5), 1, .0), (P1 + V(1.95, 0, -3.10), V(9, 0, -4), 3, .07), (P1 + V(1.3, 0, -5.0), V(5, 0, -12), 1, .13), (P1 + V(-1.3, 0, -5.05), V(-5, 0, -12), 3, .16)]
+SERANG2 = [(P1 + V(-1.95, 0, -3.30), V(-9, 0, -5), 1, .0), (P1 + V(1.95, 0, -3.10), V(3.5, 0, -10), 3, .02), (P1 + V(1.3, 0, -5.0), V(5, 0, -12), 1, .04), (P1 + V(-1.3, 0, -5.05), V(-5, 0, -12), 3, .05)]
 
 
 def laga(m, T):
@@ -184,26 +229,30 @@ def laga(m, T):
     seting(m, T)
     A, B1, I, K, P = C(T_AYUN), C(T_TUSUK), C(T_INJAK), C(T_TENDANG), C(T_PUTAR)
     rk, nm = HL.merekam(), getattr(m, "shot", "")
-    if rk or nm == "laga":                                                     # berjalan santai menyongsong pasukan
-        jalan_(m, T, Z0, pi, max(0.0, min(2.19, 2.15 * (T - F0 - .05))))
-    if rk or nm != "laga":
-        h, R, kk = _zlaga(T)
-        zems_bebas(m, T, h, R, kk, "zl", rasa=dict(mata=.70, lirik=(0, -.4 * denyut(I - .1, K - .1, T))))
-    # penyabet: tebasannya lewat di atas badan Zems; ia ikut hancur saat Zems menendang berputar
-    tA = P - .05
-    if T < tA:
-        penyerang(m, T, A, MA + V(2.6, 0, -2.0) * ease(A + .28, A + .66, T), MA + V(.4, 0, -8), 1, SAPU_, toleh=P1)
-    else:
-        pecah(m, T - tA, MA + V(2.6, 0, -2.0), 0, V(6.0, 3.6, -2.5), 5, alat="golok")
-    if T < K:
+    h, R, kk = _zlaga(T)
+    zems_bebas(m, T, h, R, kk, "zl", rasa=dict(mata=.70, lirik=(0, -.4 * denyut(I - .1, K - .1, T))))
+    # tiga penyerang pertama hancur satu per satu, tepat di tiap ketuk
+    k1, k2, k3 = C(T_K1), C(T_K2), C(T_K3)
+    for j, (t0, p, d, rg, kn_, dt, v) in enumerate(((k1, SK1, V(.4, 0, -9), 1, BELAH_, .06, V(.6, 3.6, -10.5)), (k2, SK2, V(-9, 0, -4), 3, BELAH_, .06, V(-10.5, 3.6, -1.5)), (k3, SK3, V(9, 0, -4), 1, BELAH_, .07, V(10.0, 3.8, -1.0)), (k3 + .07, SK4, V(-2, 0, -9), 0, TUSUK_, .10, V(-6.0, 3.8, -8.0)))):
+        if T < t0:
+            penyerang(m, T, t0 + dt, p, p + d, rg, kn_, "Sprint_Loop", toleh=P1)
+        else:
+            pecah(m, T - t0, p, ke(p, P1), v, 60 + j, alat=Pj.ALAT[rg], n=18, habis=(1.3, 1.8))
+    # penyabet: tebasannya lewat di atas badan Zems, lalu ia ditendang saat Zems bangkit
+    tA = C(T_NAIK)
+    if A - 1.3 < T < tA:
+        penyerang(m, T, A, MA, MA + V(.4, 0, -8), 1, SAPU_, toleh=P1)
+    elif T >= tA:
+        pecah(m, T - tA, MA, 0, V(3.5, 4.2, -9.0), 5, alat="golok", habis=(1.2, 1.7))
+    if B1 - 1.3 < T < K:
         penyerang(m, T, B1, MB, MB + V(-.3, 0, -8), 0, TUSUK_, toleh=P1, rasa="galak" if T < I + .1 else "takut")
-    else:
+    elif T >= K:
         pecah(m, T - K, MB, 0, V(0, 3.4, -10.5), 6, alat="tombak", n=22)
     for j, (p, d, rg, dt) in enumerate(SERANG2):
         t1 = P + dt * .6
-        if T < t1:
+        if P - 1.6 < T < t1:
             penyerang(m, T, P + .06, p, p + d, rg, BELAH_, "Sprint_Loop", toleh=MB)
-        else:
+        elif T >= t1:
             u = unit(p - MB + V(0, 0, 1e-3))
             pecah(m, T - t1, p, ke(p, MB), u * 8.5 + V(0, 3.8, 0), 10 + j, alat=Pj.ALAT[rg])
     # barisan belakang
@@ -230,14 +279,18 @@ def jalan_(m, T, p0, yaw, fase, id="zj", **a):
 def e_laga(T, eye):
     C = lambda t: waktu("laga", t)
     K, P = C(T_TENDANG), C(T_PUTAR)
-    d = X.pukulan(KEPALA_B + V(0, 0, .35), T - K, 1.5, X.ES_, 0, 34, benih=5, kilat=.35, laju=1.5) + X.cincin_suar(KEPALA_B + V(0, 0, .3), T - K, 3.4, X.ES_, .22, .05, V(0, .2, -1))
+    d = []
+    for j, (t0, c) in enumerate(((C(T_K1), SK1 + V(0, 1.95, .40)), (C(T_K2), SK2 + V(.45, 2.05, .1)), (C(T_K3), SK3 + V(-.40, 2.1, 0)), (C(T_K3) + .07, SK4 + V(.3, 2.0, .4)), (C(T_NAIK), MA + V(0, 2.0, .5)))):
+        d += X.pukulan(c, T - t0, 1.35, X.ES_, 0, 34, benih=30 + j, kilat=.35, laju=1.6) + X.cincin_suar(c, T - t0, 3.6, X.ES_, .24, .05)
+    d += X.dinding_kejut(P1, T - C(T_K3), X.ES_, 4.0, .9, .35)
+    d += X.pukulan(KEPALA_B + V(0, 0, .35), T - K, 1.5, X.ES_, 0, 34, benih=5, kilat=.35, laju=1.5) + X.cincin_suar(KEPALA_B + V(0, 0, .3), T - K, 3.4, X.ES_, .22, .05, V(0, .2, -1))
     d += X.cincin_suar(MB + V(0, 1.7, .3), T - P, 4.6, X.ES_, .30, .05, V(0, 1, 0)) + X.dinding_kejut(MB, T - P, X.ES_, 4.5, 1.0, .4)
     for j, (p, _, _, dt) in enumerate(SERANG2):
         d += X.pukulan(p * .85 + MB * .15 + V(0, 1.8, 0), T - P - dt * .6, .8, X.ES_, 0, 16, benih=j, kilat=.4, laju=1.5)
     return d
 
 
-laga2 = laga3 = laga4 = laga5 = laga6 = laga7 = laga8 = laga
+laga2 = laga3 = laga4 = laga5 = laga6 = laga7 = laga8 = laga9 = laga
 
 # ------------------------------------------------------------ babak 2: dikepung, melompat, satu hentakan tumit
 PR = V(0, 0, -5.0)
@@ -289,7 +342,7 @@ def ring(m, T):
         e = _arah(a)
         r1 = (3.35, 2.75, 2.75, 3.35)[rg]
         p = PR + r1 * e
-        tk = H + .010 * j % .05 + .02
+        tk = H + .003 * (j % 4)
         if T < tk:
             penyerang(m, T, N, p, p + 9 * e, rg, TUSUK_ATAS if rg in (0, 2) else BELAH_, "Sprint_Loop" if j % 2 else "Jog_Fwd_Loop", toleh=PR)
         else:
@@ -305,13 +358,13 @@ def ring(m, T):
             pecah(m, T - tk[j], SISA[j], 0, u * 6.0 + V(0, 4.6, 0), 70 + int(j), alat=("tombak", "golok", "gada")[j % 3] if j % 2 else None, n=3, habis=(.85, 1.2))
     debu(m, PR, T - H, 4.8, 16, 1.0, .5)
     debu(m, PR, T - J, 1.4, 8, .7, .45)
-    u = ease(C(f(12.2)), C(f(12.7)), T)
+    u = ease(C(T_BENTUK) - .16, C(T_BENTUK) + .10, T)
     kumpul(m, T, C)
     alas_es(m)
     ratu(m, T, VF + V(0, ALAS, 0), 0, id="vr", ka=lerp(V(-.98, 1.55, .42), V(-.90, 2.55, .75), u), D=lerp(V(-.30, 1, .10), V(-.12, 1, .42), u), nyala=u, ki=tuple(lerp(V(.56, 1.52, .22), V(.85, 2.35, .7), u)), jari=(None, "kertas"), rasa=dict(marah=1.0, senyum=-.3, buka=.6 * u, mata=1 + .3 * ease(H, H + .2, T) - .2 * u))
 
 
-ring2 = ring3 = ring4 = ring5 = ring
+ring2 = ring3 = ring4 = ring5 = ring6 = ring
 
 
 @lru_cache(None)
@@ -327,7 +380,7 @@ def _kumpul():
 
 def kumpul(m, T, C):
     """Pecahan es di tanah terhisap berputar menjadi satu raksasa."""
-    t0, t1 = C(f(12.3)), C(f(13.75))
+    t0, t1 = C(T_BENTUK) - .06, C(T_RAUNG) - .10
     if T < t0 or HL.merekam():
         return
     dari, tuju, uk, q = _kumpul()
@@ -353,7 +406,7 @@ def e_ring(T, eye):
     N, H = C(T_BERADU), C(T_TUMIT)
     d = X.pukulan(PR + V(0, 1.75, 0), T - N, 1.7, X.ES_, 0, 40, benih=3, kilat=.5, laju=1.6) + X.cincin_suar(PR + V(0, 1.75, 0), T - N, 4.0, X.ES_, .35, .05, V(0, 1, 0))
     d += X.dinding_kejut(PR, T - H, X.ES_, 15.0, 3.0, .8) + X.tanah_retak(PR, T - H, X.ES_, 6.0, 1.6) + X.pukulan(PR + V(0, .3, 0), T - H, 2.8, X.ES_, 0, 50, benih=4, kilat=.3, laju=2.0)
-    t0, t1 = C(f(12.3)), C(T_RAUNG)
+    t0, t1 = C(T_BENTUK) - .06, C(T_RAUNG)
     if t0 < T < t1:
         d += X.tersedot(GL + V(0, 6, 0), T, 7.0, X.UNGU_, 46, 1.6, benih=3, kuat=ease(t0, t0 + .3, T))
         d += X.suar_diam(VF + V(-1.9, ALAS + 5.4, 1.2), 1.7, X.UNGU_, .7 * ease(t0, t0 + .15, T))
@@ -374,7 +427,7 @@ def _raksasa(T):
     angkat = kw(T, (S_ - .62, 0), (S_ - .22, 1), (S_ - .12, 1), (S_, 0))
     turun = ease(S_ - .13, S_, T)
     kena = ease(K - .005, K + .32, T)
-    kaget = ease(C(f(18.6)), C(f(19.4)), T) * (1 - kena)
+    kaget = ease(C(T_LARI) + .2, C(T_LARI) + .65, T) * (1 - kena)
     return dict(condong=.10 - .30 * bangkit - .20 * angkat + .52 * turun + .12 * kena, puntir=.10 * sin(1.3 * T) - .50 * angkat + .22 * turun, bob=.06 + .10 * angkat + .30 * turun + .22 * kena,
                 kiri=dict(w=turun, angkat=angkat), bangkit=bangkit, tunduk=-.12 * bangkit + .20 * turun - .10 * angkat + .55 * kena, toleh=.75 * kaget, kaget=kaget)
 
@@ -494,26 +547,49 @@ def _zgolem(T):
     return h, R, kk
 
 
-T_PECAH = T_KAPAK + .46                                                        # raksasa hancur, di ujung gerak lambat
+
+
+def _letak_duri(T, j):
+    """Letak duri ke-j di lengan raksasa: tepat di belakang langkah Zems saat duri itu muncul."""
+    C = lambda t: waktu("golem", t)
+    L, U_ = C(T_LARI), C(T_LEPAS)
+    u = .205 * 5 * float(np.clip((C(T_DURI[j]) - L) / (U_ - L), 0, 1)) ** 1.15 - .13
+    _, kp, bh, _ = lengan(T)
+    ax = unit(bh - kp)
+    n = unit(V(0, 1, 0) - ax * ax[1])
+    return lerp(kp, bh, u) + .35 * n, n, ax
+
+
+def duri_lengan(m, T):
+    """Duri es menyembul dari lengan raksasa, mengejar kaki Zems."""
+    C = lambda t: waktu("golem", t)
+    for j, t0 in enumerate(T_DURI):
+        x = ease(C(t0) - .02, C(t0) + .06, T)
+        if x > 0:
+            p, n, ax = _letak_duri(T, j)
+            s = np.cross(ax, n)
+            for q, r, L in ((0, 0, 2.1), (.55, .25, 1.3), (-.55, .1, 1.5), (.25, -.35, 1.1)):
+                duri(m, p + .5 * q * s + r * ax, unit(n + .55 * q * s - .25 * ax), L * x * (1 + .18 * sin(pi * min(1, (T - C(t0)) / .2))), .30, 2, .03)
 
 
 def golem(m, T):
     C = lambda t: waktu("golem", t)
     S_, K, D_ = C(T_TINJU), C(T_KAPAK), C(T_DARAT)
     KP = C(T_PECAH)
-    seting(m, T, .35 * ease(K, K + .03, T) * (1 - ease(KP, KP + .5, T)), .12 * exp(-abs(T - KP) / .04), tuple(GL + V(0, 7, 2)))
+    seting(m, T, .50 * ease(S_ - .26, S_ - .05, T) * (1 - ease(S_, S_ + .06, T)) + .35 * ease(K, K + .03, T) * (1 - ease(KP, KP + .5, T)), .12 * exp(-abs(T - KP) / .04), tuple(GL + V(0, 7, 2)))
     h, R, kk = _zgolem(T)
     d_ = ease(K - .10, K - .02, T) * (1 - ease(KP + .1, KP + .4, T))
     zems_bebas(m, T, h, R, kk, "zg", daya=d_, angin=.5 + .5 * d_, rasa=dict(mata=.68, lirik=(0, .6 * (T < S_ - .1))))
     if T < KP:
         if not HL.merekam():
             raksasa_es(m, T)
+            duri_lengan(m, T)
     else:
         pecah(m, T - KP, GL + V(0, 0, .6), 0, V(0, 5.5, 2.2), 91, s=SG * 1.22, n=34, g=20, habis=(9, 9.6), sebar=3.4)
         for j in range(5):
             debu(m, GL + V(4 * sin(1.3 * j), 1.5, 2 + 3 * cos(1.3 * j)), T - KP - .5 - .06 * j, 5.0, 10, 1.4, .5)
     debu(m, TINJU * V(1, 0, 1), T - S_, 4.6, 18, 1.1, .6)
-    debu(m, P4, T - D_, 2.2, 12, .9, .55)
+    debu(m, P4, T - D_, 2.6, 12, .8, .20)
     alas_es(m)
     ratu(m, T, VF + V(0, ALAS, 0), 0, id="vg", rasa=dict(marah=.9 - 1.2 * ease(K, K + .1, T), senyum=.5 * (1 - ease(S_ + .3, S_ + .8, T)), sedih=.9 * ease(K, K + .2, T), mata=1 + .35 * ease(S_ + .4, S_ + .8, T), buka=.4 * ease(K, K + .1, T)))
     if T < C(T_RAUNG) + .5 and not HL.merekam():
@@ -533,6 +609,9 @@ def e_golem(T, eye):
     d = X.dinding_kejut(TINJU * V(1, 0, 1), T - S_, X.UNGU_, 6.0, 1.4, .45) + X.tanah_retak(TINJU * V(1, 0, 1), T - S_, X.UNGU_, 3.8, 1.8)
     d += X.pukulan(GL + V(0, 6.5, 2), T - C(T_RAUNG), 4.0, X.UNGU_, None, 40, benih=2, kilat=.5, laju=1.6)
     d += X.pukulan(cr, T - K, 3.0, X.ES_, None, 60, benih=5, kilat=.45, laju=2.4) + X.cincin_suar(cr, T - K, 9.0, X.ES_, .30, .04, V(0, 1, 0))
+    for j, t0 in enumerate(T_DURI):
+        p, n, _ = _letak_duri(min(T, C(t0) + .3), j)
+        d += X.pukulan(p + 1.0 * n, T - C(t0), 1.5, X.UNGU_, None, 26, benih=70 + j, kilat=.4, laju=1.6) + X.cincin_suar(p + n, T - C(t0), 3.2, X.UNGU_, .22, .05)
     if K < T < KP:
         for j in range(5):
             d += X.suar_diam(lerp(cr, GL + V(0, 3.5, 2), j / 4) + V(.8 * sin(3 * j), 0, .6), 1.6 + .5 * j, X.ES_, .55 * ease(K + .01 * j, K + .01 * j + .012, T), 1, j)
@@ -540,33 +619,46 @@ def e_golem(T, eye):
     return d
 
 
+def _hentak(t, e, q, fov, miring, e2, q2, fov2, miring2, lama=.12):
+    """Kunci kamera saat pukulan masuk: tersentak ke susunan baru dalam sekejap."""
+    return [(t - .01, e, q, fov, miring), (t + lama, e2, q2, fov2, miring2)]
+
+
 BIDIKAN_LAGA = [
-    bidik("laga", [(F0 - .03, (2.3, .55, 4.6), (-.05, 2.6, -6), 62, 6), (f(.8), (2.0, .6, 3.7), (0, 2.6, -6), 61, 2), (T_AYUN - .30, (1.7, .8, 2.6), (.1, 2.6, -6), 60, -1)], "siang", (0, 0, -7), 26, .12),
-    bidik("laga2", [(T_AYUN - .32, (-5.7, 1.7, .9), (0, 1.9, -1.8), 62, -6), (T_AYUN, (-5.5, 1.6, 1.2), (0, 1.7, -1.45), 61, -2), (T_AYUN + .28, (-5.2, 1.7, 1.5), (0, 1.8, -1.6), 60, 1), (T_TUSUK - .10, (-4.9, 1.8, 1.4), (0, 2.1, -2.3), 58, 2)], "siang", (0, 0, -3), 20, .09),
-    bidik("laga3", [(T_TUSUK - .12, (3.7, .55, 1.5), (0, 2.1, -2.3), 60, 7), (T_TUSUK + .12, (3.4, .65, .7), (.2, 2.6, -2.8), 61, 3), (T_INJAK, (3.1, .9, .1), (.55, 2.6, -3.8), 60, 0), (T_INJAK + .16, (3.0, .95, .0), (.55, 2.6, -3.9), 59, -1)], "siang", (0, 0, -3), 20, .09),
-    bidik("laga4", [(T_INJAK + .14, (-5.4, 1.5, -1.6), (.1, 2.5, -4.1), 58, -6), (T_TENDANG, (-5.1, 1.4, -1.9), (.1, 2.5, -4.2), 57, -2), (T_TENDANG + .20, (-5.3, 1.45, -1.8), (0, 2.4, -4.4), 60, 1), (f(6) + .02, (-5.5, 1.6, -1.6), (0, 2.1, -4.6), 61, 3)], "siang", (0, 0, -4), 20, .09),
-    bidik("laga5", busur((f(6) - .02, MB, 48, 6.6, 1.8, (0, 1.9, -5.1), 62, 6), (T_PUTAR, MB, 12, 6.0, 1.5, (0, 2.0, -5.1), 62, 2), (T_PUTAR + .40, MB, -30, 5.6, 2.2, (0, 2.0, -5.1), 62, -3)), "siang", (0, 0, -5), 20, .08),
+    bidik("laga", [(F0 - .03, (2.9, .5, -5.2), (-.1, 2.1, -.2), 58, -9), *_hentak(T_K1, (2.9, .8, -4.4), (.1, 2.0, -1.5), 54, -4, (3.6, .5, -5.0), (.1, 2.1, -1.8), 62, 5), (T_K1 + .30, (3.3, .5, -5.2), (.1, 2.1, -1.8), 60, 4)], "siang_", (0, 0, -3), 24, .06),
+    bidik("laga3", [(T_K1 + .28, (-1.0, 1.3, -6.2), (-.35, 2.1, -1.4), 56, 8), *_hentak(T_K2, (-.4, 1.1, -5.7), (-.38, 2.1, -1.5), 57, 4, (.5, .6, -6.4), (-.42, 2.1, -1.5), 65, -6), (T_K2 + .20, (.8, .6, -6.4), (-.4, 2.1, -1.5), 63, -4)], "siang_", (0, 0, -3), 20, .06),
+    bidik("laga4", [(T_K2 + .18, (1.0, 3.8, -5.4), (.2, 1.8, -1.8), 54, 7), *_hentak(T_K3, (1.5, 1.5, -6.0), (.4, 2.0, -1.9), 52, 4, (1.2, .6, -6.4), (.1, 2.1, -2.0), 64, -6), (T_K3 + .42, (-.3, .6, -6.0), (0, 2.1, -2.0), 58, -3)], "siang_", (0, 0, -3), 20, .06),
+    bidik("laga5", [(T_K3 + .40, (4.6, 1.4, -4.6), (0, 2.1, -1.9), 56, 7), (T_AYUN - .04, (3.6, 3.4, -3.4), (.1, 1.75, -1.2), 54, 2), (T_AYUN + .30, (2.7, 4.2, -2.4), (.1, 1.7, -1.0), 52, -7)], "siang_", (0, 0, -3), 18, .07),
+    bidik("laga6", [(T_AYUN + .28, (-4.3, .7, -5.4), (0, 1.9, -1.8), 55, -7), *_hentak(T_NAIK, (-4.4, .7, -5.2), (0, 2.0, -1.9), 54, -3, (-4.8, .7, -6.0), (.1, 2.4, -2.4), 63, 4), (T_INJAK + .02, (-4.8, 1.2, -6.6), (.2, 2.9, -3.6), 58, 1)], "siang_", (0, 0, -3), 20, .07),
+    bidik("laga7", [(T_INJAK, (5.6, 2.6, -4.6), (.1, 3.0, -4.0), 56, 7), *_hentak(T_TENDANG, (5.2, 2.4, -5.0), (0, 3.1, -4.3), 54, 3, (6.0, 1.7, -5.6), (0, 2.9, -4.8), 64, -5), (T_TENDANG + .42, (5.4, 1.4, -6.0), (0, 2.3, -5.0), 60, -3)], "siang_", (0, 0, -4), 20, .06),
+    bidik("laga8", busur((T_TENDANG + .40, MB, 215, 4.0, 5.6, (0, 1.9, -5.1), 58, -7), (T_PUTAR - .02, MB, 192, 4.4, 6.0, (0, 1.6, -5.1), 60, -3), (T_PUTAR + .12, MB, 184, 4.0, 6.8, (0, 1.4, -5.1), 68, 5), (T_PUTAR + .40, MB, 165, 4.6, 3.6, (0, 1.9, -5.1), 60, 0), (T_PUTAR + .66, MB, 150, 5.0, 1.6, (0, 2.1, -5.1), 56, 3)), "siang_", (0, 0, -5), 20, .07),
 ]
+_J0 = T_PUTAR + .64
 BIDIKAN_RING = [
-    bidik("ring", busur((f(8) - .02, PR, 62, 10.5, 7.8, (0, 1.6, -5.4), 56, 6), (f(9), PR, 40, 9.2, 5.6, (0, 1.8, -5.2), 56, 2), (T_LOMPAT + .02, PR, 28, 8.4, 4.0, (0, 2.2, -5.1), 56, 0)), "siang", (0, 0, -6), 26, .12),
-    bidik("ring2", busur((T_LOMPAT, PR, 214, 8.2, 4.2, (0, 3.4, -5.0), 58, -6), (T_BERADU, PR, 200, 7.8, 5.2, (0, 4.5, -5.0), 58, -2), (T_BERADU + .45, PR, 166, 7.2, 5.6, (0, 4.6, -5.0), 56, 3), (f(11) + .04, PR, 158, 7.2, 5.4, (0, 4.2, -5.0), 56, 4)), "siang_", (0, 0, -5), 20, .06),
-    bidik("ring3", [(f(11) + .02, (5.0, 6.4, .4), (0, 3.0, -5.2), 58, 6), (T_TUMIT, (4.7, 5.6, .2), (0, 1.5, -5.2), 58, 2), (T_TUMIT + .10, (5.2, 5.6, 1.2), (0, 1.8, -5.8), 60, 0), (f(12.3) + .02, (5.4, 4.6, 2.2), (0, 2.2, -6.6), 60, -3)], "siang", (0, 0, -7), 26, .06),
-    bidik("ring4", [(f(12.3), (-3.7, 5.0, -14.2), (-2.8, 6.4, -21.5), 58, -5), (f(12.8), (-3.4, 5.3, -14.9), (-2.8, 6.5, -21.5), 55, -1), (f(13) + .06, (-3.3, 5.4, -15.1), (-2.8, 6.5, -21.5), 54, 0)], "siang", (0, 0, -18), 26, .12),
-    bidik("ring5", [(f(13) + .04, (1.6, .8, -.6), (0, 4.6, -14), 62, 5), (T_RAUNG - .02, (1.4, .7, -.9), (0, 6.4, -14), 63, 1)], "siang", (0, 0, -11), 28, .10),
+    bidik("ring", busur((_J0, PR, 140, 6.8, 9.6, (0, 1.4, -5.1), 58, -10), (T_LOMPAT - .10, PR, 188, 6.0, 7.2, (0, 1.7, -5.1), 56, 0), (T_LOMPAT + .06, PR, 204, 5.6, 6.0, (0, 2.0, -5.1), 56, 4)), "siang_", (0, 0, -6), 26, .08),
+    bidik("ring2", [(T_LOMPAT + .04, (2.2, .5, -9.0), (0, 3.4, -5.0), 60, -7), (T_BERADU - .03, (1.9, .5, -8.4), (0, 5.2, -5.0), 62, -2)], "siang_", (0, 0, -5), 20, .05),
+    bidik("ring3", busur((T_BERADU - .05, PR, 36, 5.8, 7.6, (0, 4.9, -5.0), 58, 9), (T_BERADU + .12, PR, 28, 4.9, 7.0, (0, 5.3, -5.0), 54, 5), (T_TUMIT - .30, PR, -8, 4.2, 5.8, (0, 5.4, -5.0), 50, -5), (T_TUMIT - .16, PR, -14, 4.6, 5.2, (0, 4.4, -5.0), 54, -7)), "siang", (0, 0, -5), 20, .06),
+    bidik("ring4", [(T_TUMIT - .18, (-2.4, 1.6, -11.6), (0, 2.6, -5.0), 52, 6), *_hentak(T_TUMIT, (-2.0, 1.1, -11.0), (0, 1.9, -5.0), 50, 2, (-1.6, .8, -10.4), (0, 1.8, -5.0), 60, -5), (T_TUMIT + .40, (-1.0, .9, -8.9), (0, 2.0, -5.0), 50, -2)], "siang_", (0, 0, -7), 26, .06),
+    bidik("ring5", [(T_TUMIT + .38, (-3.9, 4.6, -13.6), (-2.8, 6.2, -21.5), 60, -7), (T_BENTUK + .06, (-3.4, 5.2, -14.9), (-2.8, 6.5, -21.5), 55, 0), (T_BENTUK + .24, (-3.2, 5.4, -15.3), (-2.8, 6.6, -21.5), 54, 3)], "siang", (0, 0, -18), 26, .09),
+    bidik("ring6", [(T_BENTUK + .22, (1.7, 1.1, -8.6), (0, 2.4, -5.0), 50, 6), (.5 * (T_BENTUK + T_RAUNG) + .1, (1.2, 1.3, -8.1), (0, 2.5, -5.0), 46, 1), (T_RAUNG - .03, (.7, 1.5, -7.7), (0, 2.6, -5.0), 43, -4)], "siang_", (0, 0, -6), 24, .10),
 ]
+
+
 def _pz(t, x=0, y=0, z=0):
     """Letak pinggul Zems pada detik video t, digeser d: dipakai kamera."""
     return tuple(_zgolem(waktu("golem", t))[0] + V(x, y, z))
 
 
 _UB = lengan(waktu("golem", T_KAPAK))[0] + V(0, 2.2, 0)
+_tl, _t2 = T_LARI, T_DURI[1]
 BIDIKAN_GOLEM = [
-    bidik("golem", [(T_RAUNG - .04, (-2.6, .8, .2), (.1, 6.2, -14), 64, -6), (f(14.6), (-2.4, .8, -.4), (.1, 7.2, -14), 64, -2), (f(15.4) + .02, (-2.1, .9, -.8), (.2, 7.0, -14), 63, 1)], "siang", (0, 0, -10), 32, .07),
-    bidik("golem2", [(f(15.4), (5.0, .9, -1.2), (2.2, 5.6, -11), 66, 6), (T_TINJU, (4.8, .9, -.9), (2.2, 4.2, -10), 66, 1), (T_TINJU + .08, (5.1, 1.3, 0), (2.2, 3.6, -9), 66, -2), (f(17.4) + .02, (5.1, 1.6, .2), (2.2, 3.8, -9), 65, -2)], "siang", (0, 0, -8), 30, .06),
-    bidik("golem3", [(f(17.4), (8.4, 2.2, -3.2), (2.4, 3.6, -7.4), 62, -5), (T_LARI, (8.9, 2.4, -5.0), (2.6, 4.2, -8.6), 62, -2), (f(19) + .02, (9.0, 3.4, -7.6), (2.7, 5.6, -10.8), 62, 2)], "samping", (0, 0, -9), 28, .08),
-    bidik("golem4", [(f(19) - .02, (4.6, 13.2, -16.0), (2.8, 6.6, -10.6), 62, 6), (T_LEPAS, (5.6, 12.4, -17.8), (2.9, 8.2, -12.6), 60, 1), (f(20.4) + .02, (6.4, 11.2, -18.6), (2.6, 11.0, -13.0), 60, -2)], "siang_", (0, 0, -12), 28, .07),
-    bidik("golem5", [(f(20.4), _pz(f(20.6), -5.6, -1.8, 4.6), _pz(f(20.6)), 58, -8), (f(21), _pz(f(21), -5.2, -2.0, 4.8), _pz(f(21), 0, -.2, 0), 57, 0), (f(21.6) + .02, _pz(f(21.5), -4.4, -2.0, 5.2), _pz(f(21.5), 0, -.6, 0), 57, 7)], "siang", (0, 0, -13), 28, .10),
-    bidik("golem6", [(f(21.6), tuple(_UB + V(5.0, 1.2, 5.0)), tuple(_UB + V(0, 1.9, 0)), 58, 6), (T_KAPAK, tuple(_UB + V(4.8, .3, 5.0)), tuple(_UB + V(0, .6, 0)), 58, 1), (T_KAPAK + .44, tuple(_UB + V(4.4, .4, 5.2)), tuple(_UB + V(0, .4, 0)), 57, -2)], "siang", (0, 0, -13), 28, .06),
-    bidik("golem7", [(T_KAPAK + .42, (-2.4, .9, 3.6), (0, 5.6, -11), 64, -4), (f(23.3), (-2.2, .8, 3.2), (0, 5.6, -9), 63, -1), (f(24) + .02, (-1.9, .9, 2.6), (0, 2.9, -7), 62, 0)], "siang", (0, 0, -8), 32, .08),
-    bidik("golem8", [(f(24), (1.3, 2.2, -.7), (0, 2.6, -4.6), 46, 4), (31.45, (1.0, 1.8, -1.1), (0, 1.9, -4.6), 44, 1), (31.74, (.9, 1.7, -1.3), (0, 1.75, -4.6), 43, 0)], "siang", (0, 0, -5), 20, .18),
+    bidik("golem", [(T_RAUNG - .05, (-1.0, .5, -1.6), (.6, 7.4, -14), 66, -9), (T_RAUNG + .08, (-1.5, .7, -.4), (.5, 7.0, -14), 74, -3), (T_TINJU - .50, (-1.0, .7, -.8), (.8, 7.0, -14), 66, 2), (T_TINJU - .30, (-.2, .6, -1.0), (1.4, 7.0, -13), 64, 5)], "siang", (0, 0, -10), 32, .07),
+    bidik("golem2", [(T_TINJU - .32, (3.9, .7, -9.8), (2.7, 2.6, -6.2), 50, -7), (T_TINJU - .12, (3.7, .8, -9.4), (2.7, 2.7, -6.2), 48, -2), (T_TINJU + .02, (3.8, .8, -9.6), (2.7, 3.0, -6.2), 54, 4)], "siang_", (0, 0, -9), 30, .05),
+    bidik("golem3", [(T_TINJU - .03, (6.4, 1.0, -9.4), (2.6, 2.2, -6.2), 58, -7), (T_TINJU + .08, (7.0, 1.3, -10.4), (2.6, 3.4, -6.4), 64, 4), (T_LARI - .03, (6.2, 2.0, -10.2), (2.6, 3.8, -6.6), 58, 1)], "siang_", (0, 0, -8), 28, .06),
+    bidik("golem4", [(_tl - .05, _pz(_tl, 3.4, 1.0, -3.4), _pz(_tl, 0, .4, -.2), 54, 7), (_tl + .5 * (_t2 - _tl), _pz(_tl + .5 * (_t2 - _tl), 3.1, 1.7, -3.2), _pz(_tl + .5 * (_t2 - _tl), 0, .4, -.2), 52, 0), (_t2 + .06, _pz(_t2 + .06, 2.8, 2.6, -3.0), _pz(_t2 + .06, 0, .4, -.2), 52, -6)], "siang_", (0, 0, -10), 28, .08),
+    bidik("golem5", [(_t2 + .04, _pz(_t2, 5.4, -.2, 1.2), _pz(_t2, 0, .5, -.2), 58, -8), (T_DURI[2], _pz(T_DURI[2], 5.5, .4, .1), _pz(T_DURI[2], 0, .5, -.3), 58, -2), (T_LEPAS + .16, _pz(T_LEPAS + .16, 5.4, -.4, -1.0), _pz(T_LEPAS + .16, 0, -.2, 0), 60, 5)], "samping", (0, 0, -12), 28, .07),
+    bidik("golem6", [(T_LEPAS + .14, _pz(T_LEPAS + .14, -3.0, 1.5, 4.0), _pz(T_LEPAS + .14), 58, -9), (.5 * (T_LEPAS + T_KAPAK), _pz(.5 * (T_LEPAS + T_KAPAK), -3.2, -.4, 4.0), _pz(.5 * (T_LEPAS + T_KAPAK)), 54, 0), (T_KAPAK - .28, _pz(T_KAPAK - .28, -2.8, -.8, 4.4), _pz(T_KAPAK - .28), 56, 8)], "siang", (0, 0, -13), 28, .08),
+    bidik("golem7", [(T_KAPAK - .30, tuple(_UB + V(3.4, 2.2, -4.8)), tuple(_UB + V(0, 2.4, .4)), 60, 8), *_hentak(T_KAPAK, tuple(_UB + V(2.7, 1.2, -4.4)), tuple(_UB + V(0, 1.1, .4)), 54, 3, tuple(_UB + V(3.2, .9, -5.4)), tuple(_UB + V(0, .9, .4)), 64, -5), (T_PECAH - .03, tuple(_UB + V(1.8, 1.2, -4.6)), tuple(_UB + V(0, 1.1, .4)), 54, -2)], "siang_", (0, 0, -13), 28, .06),
+    bidik("golem8", [(T_PECAH - .05, (-2.9, .8, 1.6), (0, 6.6, -12), 62, -7), (T_PECAH + .10, (-3.3, .8, 3.4), (0, 6.2, -11), 72, 3), (T_DARAT - .22, (-2.4, .8, 2.2), (0, 4.6, -8), 64, 0), (T_DARAT - .06, (-2.2, .8, 1.8), (0, 2.8, -6.5), 62, -2)], "siang", (0, 0, -8), 32, .07),
+    bidik("golem9", [(T_DARAT - .08, (1.9, .7, -.7), (0, 2.1, -4.6), 60, 7), (T_DARAT + .12, (1.6, 1.1, -.8), (0, 1.9, -4.6), 53, 3), (ws(31.45), (1.05, 1.8, -1.1), (0, 1.9, -4.6), 45, 1), (ws(31.74), (.9, 1.75, -1.0), (0, 1.95, -4.6), 45, 0)], "siang", (0, 0, -5), 20, .10),
 ]

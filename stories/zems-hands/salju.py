@@ -39,7 +39,7 @@ papan_teks = desa.papan_teks
 def langit_(m, badai=0.0, belah=0.0):
     """badai 0..1 = awan salju menutup; belah 0..1 = lebar belahan awan di atas bidang x = 0."""
     q = roundmesh(61, 31)
-    m.add(m.eye + 780 * q, LANGIT_S, 10.0 * round(100 * min(1, max(0, belah))) + 9 * min(1, max(0, badai)), -q, q)
+    m.add(m.eye + 780 * q, LANGIT_S, 10 + 88 * min(1, belah) if belah > .001 else 9 * min(1, max(0, badai)), -q, q)      # di atas 99 dipakai mesin untuk hal lain
 
 
 def kisi(m, x, z, f, k, v=0):

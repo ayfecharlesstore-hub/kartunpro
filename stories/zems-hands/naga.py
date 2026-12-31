@@ -236,8 +236,8 @@ def belah(m, kunci, t, lama=6.0):
     """Naga yang sudah terkena: retak lurus, kedua belahan menjauh pelan, lalu tiap bongkah lepas dari atas, jatuh, dan mengecil jadi salju. t = detik sejak terbelah."""
     q = np.random.default_rng(17)
     acak = q.random((4, 400))
-    s = ease(.0, .10, t) * .9 + 13.0 * ease(.25, 3.4, t) ** 1.2                 # celah
-    a = .155 * ease(.35, 3.6, t) ** 1.3
+    s = ease(.0, .10, t) * .9 + 13.0 * ease(.15, 2.3, t) ** 1.2                 # celah
+    a = .155 * ease(.25, 2.6, t) ** 1.3
     sisa = []
     for d, (v, i, bg, c0) in zip((-1, 1), _belahan(kunci)):
         n = len(c0)
@@ -248,7 +248,7 @@ def belah(m, kunci, t, lama=6.0):
         poros = V(d * 9.0, 0, ON[2])
         pus = (c0 - poros) @ R0.T + poros + V(d * s, 0, 0)
         jatuh = np.stack((d * (2 + 5 * acak[1, :n]) * x, -.5 * 26 * x * x, (acak[2, :n] - .4) * 8 * x), 1)
-        kecil = 1 - np.clip(x / (1.5 + .7 * acak[3, :n]), 0, 1) ** 1.6
+        kecil = 1 - np.clip(x / (2.1 + .7 * acak[3, :n]), 0, 1) ** 1.6
         w = (np.stack((acak[1, :n] - .5, acak[2, :n] - .5, acak[3, :n] - .5), 1) * 2.4) * x[:, None]
         th = np.linalg.norm(w, axis=1, keepdims=True)
         k = w / np.maximum(th, 1e-9)

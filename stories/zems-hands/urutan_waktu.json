@@ -1,13 +1,13 @@
 {
- "lama": 58.459,
- "ketuk_per_menit": 108.9,
+ "lama": 56.733,
+ "ketuk_per_menit": 130,
  "kejadian": [
   {
    "jenis": "musik",
    "mulai": 0,
    "akhir": 4.8,
    "teks": "pembuka santai",
-   "mulai_lagu": 23.165
+   "mulai_lagu": 38.922
   },
   {
    "jenis": "ucapan",
@@ -111,15 +111,15 @@
   {
    "jenis": "musik",
    "mulai": 18.04,
-   "akhir": 31.263,
+   "akhir": 30.963,
    "teks": "pertarungan, tangan di saku",
-   "mulai_lagu": 6.636
+   "mulai_lagu": 44.46
   },
   {
    "jenis": "ucapan",
    "siapa": "Vorna",
-   "mulai": 31.713,
-   "akhir": 33.003,
+   "mulai": 31.413,
+   "akhir": 32.703,
    "teks": "His hands never moved!",
    "sumber": 12.49,
    "penguat_db": -4.9
@@ -127,8 +127,8 @@
   {
    "jenis": "ucapan",
    "siapa": "Vorna",
-   "mulai": 33.453,
-   "akhir": 33.983,
+   "mulai": 33.153,
+   "akhir": 33.683,
    "teks": "Dragon!",
    "sumber": 14.53,
    "penguat_db": -7.5
@@ -136,8 +136,8 @@
   {
    "jenis": "ucapan",
    "siapa": "Zems",
-   "mulai": 36.983,
-   "akhir": 37.393,
+   "mulai": 36.683,
+   "akhir": 37.093,
    "teks": "Fine.",
    "sumber": 2.87,
    "penguat_db": 3.7
@@ -145,24 +145,24 @@
   {
    "jenis": "ucapan",
    "siapa": "Zems",
-   "mulai": 37.893,
-   "akhir": 38.363,
+   "mulai": 37.593,
+   "akhir": 38.063,
    "teks": "One hand.",
    "sumber": 4.35,
    "penguat_db": 2.4
   },
   {
    "jenis": "musik",
-   "mulai": 38.863,
-   "akhir": 47.679,
+   "mulai": 38.563,
+   "akhir": 45.948,
    "teks": "satu jari, naga dan badai terbelah",
-   "mulai_lagu": 46.305
+   "mulai_lagu": 22.31
   },
   {
    "jenis": "ucapan",
    "siapa": "Vorna",
-   "mulai": 48.279,
-   "akhir": 49.089,
+   "mulai": 46.548,
+   "akhir": 47.358,
    "teks": "One finger?",
    "sumber": 15.93,
    "penguat_db": -1.1
@@ -170,8 +170,8 @@
   {
    "jenis": "ucapan",
    "siapa": "Vorna",
-   "mulai": 49.489,
-   "akhir": 50.379,
+   "mulai": 47.758,
+   "akhir": 48.648,
    "teks": "Why hide them?",
    "sumber": 17.53,
    "penguat_db": 0.9
@@ -179,8 +179,8 @@
   {
    "jenis": "ucapan",
    "siapa": "Zems",
-   "mulai": 50.979,
-   "akhir": 51.529,
+   "mulai": 49.248,
+   "akhir": 49.798,
    "teks": "They're cold.",
    "sumber": 5.88,
    "penguat_db": 2.7
@@ -188,8 +188,8 @@
   {
    "jenis": "ucapan",
    "siapa": "Narator",
-   "mulai": 52.229,
-   "akhir": 54.399,
+   "mulai": 50.498,
+   "akhir": 52.668,
    "teks": "Now the Ice Queen knits mittens.",
    "sumber": 5.86,
    "penguat_db": 0.2
@@ -197,33 +197,33 @@
   {
    "jenis": "ucapan",
    "siapa": "Vorna",
-   "mulai": 54.899,
-   "akhir": 55.529,
+   "mulai": 53.168,
+   "akhir": 53.798,
    "teks": "Too tight?",
    "sumber": 19.23,
    "penguat_db": 2.6
   },
   {
-   "jenis": "musik",
-   "mulai": 55.759,
-   "akhir": 58.459,
-   "teks": "penutup santai, menyambung ke pembuka",
-   "mulai_lagu": 20.465
-  },
-  {
    "jenis": "ucapan",
    "siapa": "Zems",
-   "mulai": 56.029,
-   "akhir": 56.439,
+   "mulai": 54.298,
+   "akhir": 54.708,
    "teks": "Cozy.",
    "sumber": 7.54,
    "penguat_db": 1.0
   },
   {
+   "jenis": "musik",
+   "mulai": 54.887,
+   "akhir": 56.733,
+   "teks": "penutup santai, menyambung ke pembuka",
+   "mulai_lagu": 37.075
+  },
+  {
    "jenis": "ucapan",
    "siapa": "Narator",
-   "mulai": 57.039,
-   "akhir": 57.709,
+   "mulai": 55.308,
+   "akhir": 55.978,
    "teks": "So remember...",
    "sumber": 9.56,
    "penguat_db": -1.1

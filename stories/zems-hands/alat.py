@@ -24,7 +24,7 @@ SUNS.update(siang=((-.30, .56, .78), 0.0, 0.0), siang_=((.34, .52, -.78), 0.0, 0
 def bidik(nama, kunci, cahaya="siang", pusat=(0, 0, 0), lebar=26, sd=.20, fast=(), rush=()):
     """Kunci kamera (detik, letak, titik lihat, lensa, miring); geraknya diteruskan 0,9 detik melewati kedua potongan."""
     k = [np.r_[t, e, q, f, (b[0] if b else 0.0)] for t, e, q, f, *b in kunci]
-    if len(k) == 3:
+    if len(k) == 3 and .4 < (k[1][0] - k[0][0]) / (k[2][0] - k[1][0]) < 2.5 and k[2][0] - k[0][0] > .6:
         t = np.array([x[0] for x in k])
         p = np.polyfit(t - t[0], np.array(k), 2)
         d = (t[-1] - t[0]) / 4
@@ -32,6 +32,7 @@ def bidik(nama, kunci, cahaya="siang", pusat=(0, 0, 0), lebar=26, sd=.20, fast=(
     else:
         for i, j, d in ((0, 1, -.9), (-1, -2, .9)):
             laju = (k[j] - k[i]) / (k[j][0] - k[i][0])
+            d = np.sign(d) * min(abs(d), 1.5 * abs(k[j][0] - k[i][0]))           # kunci yang rapat: jangan diteruskan sampai lensanya rusak
             k.insert(0 if i == 0 else len(k), k[i] + laju * d)
     return Shot(nama, max(0, kunci[0][0]), [(float(x[0]), tuple(x[1:4]), tuple(x[4:7]), float(x[7]), float(x[8])) for x in k], light=cahaya, shadow=(tuple(map(float, pusat)), lebar), sd=sd, fast=tuple(fast), rush=tuple(rush))
 
@@ -51,6 +52,7 @@ def busur(*kunci, langkah=.10):
 def kw(T, *k):
     """Nilai di antara kunci (detik, nilai...), halus."""
     t = np.array([q[0] for q in k], float)
+    t = np.maximum.accumulate(t - .004 * np.arange(len(t))) + .004 * np.arange(len(t))      # ketuk yang rapat: kunci tidak pernah saling mendahului
     v = np.array([np.atleast_1d(np.asarray(q[1] if len(q) == 2 else q[1:], float)) for q in k])
     x = PchipInterpolator(t, v)(np.clip(T, t[0], t[-1]))
     return float(x[0]) if x.shape == (1,) else x
