@@ -1,0 +1,232 @@
+{
+ "lama": 58.459,
+ "ketuk_per_menit": 108.9,
+ "kejadian": [
+  {
+   "jenis": "musik",
+   "mulai": 0,
+   "akhir": 4.8,
+   "teks": "pembuka santai",
+   "mulai_lagu": 23.165
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 0.75,
+   "akhir": 2.92,
+   "teks": "Never make Zems take his hands out.",
+   "sumber": 0,
+   "penguat_db": -2.8
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 3.27,
+   "akhir": 4.35,
+   "teks": "The Ice Queen tried.",
+   "sumber": 3.32,
+   "penguat_db": -0.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 4.9,
+   "akhir": 6.24,
+   "teks": "Bow to me!",
+   "sumber": 0,
+   "penguat_db": -4.1
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 6.54,
+   "akhir": 7.32,
+   "teks": "All of you!",
+   "sumber": 1.77,
+   "penguat_db": -3.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 8.32,
+   "akhir": 8.94,
+   "teks": "You.",
+   "sumber": 3.36,
+   "penguat_db": -1.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 9.24,
+   "akhir": 10.44,
+   "teks": "Show me your hands.",
+   "sumber": 4.25,
+   "penguat_db": 1.2
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 10.99,
+   "akhir": 11.45,
+   "teks": "No.",
+   "sumber": 0.01,
+   "penguat_db": 1.0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 12.0,
+   "akhir": 14.63,
+   "teks": "I froze nine kingdoms!",
+   "sumber": 6.53,
+   "penguat_db": -4.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 15.23,
+   "akhir": 15.61,
+   "teks": "Cool.",
+   "sumber": 1.56,
+   "penguat_db": 3.4
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 16.31,
+   "akhir": 16.79,
+   "teks": "Guards!",
+   "sumber": 10.0,
+   "penguat_db": -6.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 17.09,
+   "akhir": 17.79,
+   "teks": "Break him!",
+   "sumber": 10.92,
+   "penguat_db": -6.0
+  },
+  {
+   "jenis": "musik",
+   "mulai": 18.04,
+   "akhir": 31.263,
+   "teks": "pertarungan, tangan di saku",
+   "mulai_lagu": 6.636
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 31.713,
+   "akhir": 33.003,
+   "teks": "His hands never moved!",
+   "sumber": 12.49,
+   "penguat_db": -4.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 33.453,
+   "akhir": 33.983,
+   "teks": "Dragon!",
+   "sumber": 14.53,
+   "penguat_db": -7.5
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 36.983,
+   "akhir": 37.393,
+   "teks": "Fine.",
+   "sumber": 2.87,
+   "penguat_db": 3.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 37.893,
+   "akhir": 38.363,
+   "teks": "One hand.",
+   "sumber": 4.35,
+   "penguat_db": 2.4
+  },
+  {
+   "jenis": "musik",
+   "mulai": 38.863,
+   "akhir": 47.679,
+   "teks": "satu jari, naga dan badai terbelah",
+   "mulai_lagu": 46.305
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 48.279,
+   "akhir": 49.089,
+   "teks": "One finger?",
+   "sumber": 15.93,
+   "penguat_db": -1.1
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 49.489,
+   "akhir": 50.379,
+   "teks": "Why hide them?",
+   "sumber": 17.53,
+   "penguat_db": 0.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 50.979,
+   "akhir": 51.529,
+   "teks": "They're cold.",
+   "sumber": 5.88,
+   "penguat_db": 2.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 52.229,
+   "akhir": 54.399,
+   "teks": "Now the Ice Queen knits mittens.",
+   "sumber": 5.86,
+   "penguat_db": 0.2
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorna",
+   "mulai": 54.899,
+   "akhir": 55.529,
+   "teks": "Too tight?",
+   "sumber": 19.23,
+   "penguat_db": 2.6
+  },
+  {
+   "jenis": "musik",
+   "mulai": 55.759,
+   "akhir": 58.459,
+   "teks": "penutup santai, menyambung ke pembuka",
+   "mulai_lagu": 20.465
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 56.029,
+   "akhir": 56.439,
+   "teks": "Cozy.",
+   "sumber": 7.54,
+   "penguat_db": 1.0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 57.039,
+   "akhir": 57.709,
+   "teks": "So remember...",
+   "sumber": 9.56,
+   "penguat_db": -1.1
+  }
+ ]
+}
