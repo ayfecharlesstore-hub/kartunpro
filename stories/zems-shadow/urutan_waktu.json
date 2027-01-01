@@ -1,0 +1,278 @@
+{
+ "lama": 57.1,
+ "ketuk_per_menit": 130,
+ "kejadian": [
+  {
+   "jenis": "musik",
+   "mulai": 0,
+   "akhir": 6.26,
+   "teks": "pembuka santai",
+   "mulai_lagu": 0.157
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 0.5,
+   "akhir": 3.68,
+   "teks": "Zems has never had a fair fight.",
+   "sumber": 0,
+   "potong": [
+    [
+     0.931,
+     1.012
+    ],
+    [
+     2.281,
+     2.381
+    ]
+   ],
+   "penguat_db": 0.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 4.08,
+   "akhir": 5.94,
+   "teks": "Then his shadow quit.",
+   "sumber": 4.62,
+   "potong": [
+    [
+     5.122,
+     5.681
+    ],
+    [
+     6.512,
+     6.711
+    ]
+   ],
+   "penguat_db": 1.8
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Bayangan",
+   "mulai": 6.36,
+   "akhir": 7.02,
+   "teks": "I quit!",
+   "sumber": 0.06,
+   "potong": [],
+   "penguat_db": -8.2
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 7.57,
+   "akhir": 8.51,
+   "teks": "You can talk?",
+   "sumber": 0.02,
+   "potong": [],
+   "penguat_db": -1.8
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Bayangan",
+   "mulai": 8.79,
+   "akhir": 10.81,
+   "teks": "You step on me! Every single day!",
+   "sumber": 1.58,
+   "potong": [],
+   "penguat_db": -6.8
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 11.43,
+   "akhir": 11.87,
+   "teks": "Sorry.",
+   "sumber": 2.44,
+   "potong": [],
+   "penguat_db": 1.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Bayangan",
+   "mulai": 12.37,
+   "akhir": 12.97,
+   "teks": "Fight me!",
+   "sumber": 4.3,
+   "potong": [],
+   "penguat_db": -3.1
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Bayangan",
+   "mulai": 14.92,
+   "akhir": 16.13,
+   "teks": "Ha! Same punch!",
+   "sumber": 5.4,
+   "potong": [
+    [
+     5.802,
+     6.111
+    ]
+   ],
+   "penguat_db": -3.5
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 16.47,
+   "akhir": 16.99,
+   "teks": "Finally.",
+   "sumber": 4.6,
+   "potong": [],
+   "penguat_db": 1.5
+  },
+  {
+   "jenis": "musik",
+   "mulai": 17.41,
+   "akhir": 28.487,
+   "teks": "aksi 1",
+   "mulai_lagu": 44.465
+  },
+  {
+   "jenis": "musik",
+   "mulai": 28.487,
+   "akhir": 28.948,
+   "teks": "pilar terbelah",
+   "mulai_lagu": 55.542
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Bayangan",
+   "mulai": 29.448,
+   "akhir": 30.108,
+   "teks": "Tired yet?",
+   "sumber": 7.54,
+   "potong": [],
+   "penguat_db": -5.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 30.408,
+   "akhir": 30.988,
+   "teks": "This is fun.",
+   "sumber": 6.8,
+   "potong": [],
+   "penguat_db": -1.0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Bayangan",
+   "mulai": 31.248,
+   "akhir": 32.388,
+   "teks": "Me too! Wait. No!",
+   "sumber": 8.82,
+   "potong": [],
+   "penguat_db": -7.5
+  },
+  {
+   "jenis": "musik",
+   "mulai": 32.508,
+   "akhir": 34.355,
+   "teks": "pengantar aksi 2",
+   "mulai_lagu": 57.388
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 32.708,
+   "akhir": 33.428,
+   "teks": "Full power.",
+   "sumber": 9.08,
+   "potong": [],
+   "penguat_db": -1.4
+  },
+  {
+   "jenis": "musik",
+   "mulai": 34.355,
+   "akhir": 45.432,
+   "teks": "aksi 2",
+   "mulai_lagu": 59.234
+  },
+  {
+   "jenis": "musik",
+   "mulai": 45.432,
+   "akhir": 45.893,
+   "teks": "cahaya penuh",
+   "mulai_lagu": 70.311
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Bayangan",
+   "mulai": 46.443,
+   "akhir": 46.823,
+   "teks": "The light!",
+   "sumber": 10.6,
+   "potong": [],
+   "penguat_db": -4.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Bayangan",
+   "mulai": 47.003,
+   "akhir": 47.663,
+   "teks": "I'm fading!",
+   "sumber": 11.36,
+   "potong": [],
+   "penguat_db": -9.2
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Bayangan",
+   "mulai": 48.713,
+   "akhir": 50.433,
+   "teks": "You were winning. Why stop?",
+   "sumber": 12.52,
+   "potong": [],
+   "penguat_db": -8.2
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 50.793,
+   "akhir": 51.633,
+   "teks": "Same time tomorrow?",
+   "sumber": 11.34,
+   "potong": [],
+   "penguat_db": -1.2
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Bayangan",
+   "mulai": 52.033,
+   "akhir": 52.393,
+   "teks": "Deal.",
+   "sumber": 15.14,
+   "potong": [],
+   "penguat_db": -1.2
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Bayangan",
+   "mulai": 52.613,
+   "akhir": 53.333,
+   "teks": "Watch your step.",
+   "sumber": 15.98,
+   "potong": [],
+   "penguat_db": -3.1
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 55.083,
+   "akhir": 56.743,
+   "teks": "And if anyone asks...",
+   "sumber": 8.66,
+   "potong": [],
+   "penguat_db": 3.8
+  },
+  {
+   "jenis": "musik",
+   "mulai": 55.254,
+   "akhir": 57.1,
+   "teks": "penutup santai",
+   "mulai_lagu": 40.773
+  }
+ ]
+}
