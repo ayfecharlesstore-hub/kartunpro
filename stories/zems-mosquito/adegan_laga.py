@@ -795,7 +795,7 @@ def roti(m, T):
             for a, b in zip(q, q[1:]):
                 m.rod(O2 + R2 @ a, O2 + R2 @ b, .06 * w + .02, CAHAYA, w, 6)
     si_nyamuk(m, T, lambda_jalur(lambda t: _hr(t + .035)[0] + V(0, .9 + .3 * sin(20 * t), 0)), besar=2.0, ekor=.16, tebal=.09)
-    Ar.pasukan(m, O2 + np.array([(1.2 * (-1) ** k, 0, .5 * (a + b)) for k, (a, b) in enumerate(zip(Z_IRIS, Z_IRIS[1:]))]) @ R2.T, KP[2][1], "kaku", T=T, goyang=.01)
+    # prajuritnya sudah digambar oleh roti_tawar, satu di tiap irisan
 
 
 class lambda_jalur:
@@ -865,7 +865,7 @@ def gigit(m, T):
     sarung_bukit(m, isi=False)
     h, R, (k, H) = r_
     bk = ease(T_GIGIT + .05, T_GIGIT + .30, T) * (1 + .35 * denyut(T_GIGIT + .2, T_GIGIT + .5, T))
-    if T > T_GIGIT + .25:
+    if T > T_GIGIT + .05:
         benjol(m, k, H, bk)
     s_ = 1.2
     p, Q = pipi(k, H, s_)

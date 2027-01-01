@@ -222,7 +222,7 @@ def tahu(m, T):
         awan_armada(m, T)
 
 
-ND = Jalur((T_DIAM - .4, -.5, 3.1, 2.6), (T_DIAM - .05, .10, 2.80, 2.20), (T_DIAM + .4, .02, 2.86, 2.16), (T_DIAM + .9, .09, 2.79, 2.20), (T_DIAM + 1.4, .05, 2.84, 2.18), dengung=.008)
+ND = Jalur((T_DIAM - .4, -.5, 3.1, 2.6), (T_DIAM - .05, .10, 2.80, 2.20), (T_DIAM + .4, .02, 2.86, 2.16), (T_DIAM + .9, .015, 2.87, 2.18), (T_DIAM + 1.4, .0, 2.885, 2.17), dengung=.008)
 
 
 def diam(m, T):
@@ -259,9 +259,10 @@ _zs = lambda x, y, z: tuple(ZS + V(x, y, z))
 _JN = json.loads(Path(__file__).with_name("letak_ny.json").read_text())           # letak nyamuk yang terukur (ukur_ny4.py), untuk kamera dekat
 ny_ = lambda t: V(*(np.interp(t, _JN["t"], np.array(_JN["p"])[:, i]) for i in range(3)))
 BIDIKAN_CERITA = [
-    bidik("awal", [(0, (-.13, 2.13, .90), (-.07, 1.99, -1.0), 61, -2), (1.6, (-.105, 2.11, .82), (-.05, 1.98, -1.0), 60, -1), (T_ECEPT - .02, (-.07, 2.09, .73), (-.03, 1.96, -1.0), 59, 0)], "siang", (0, 0, 0), 16, .25),
-    bidik("awal2", [(t, tuple(PH_ + d * unit(lerp(V(.04, -.03, 1), V(.28, -.10, .70), w))), tuple(PH_ + V(0, .17 * d, 0)), 50, lerp(3, -3, w)) for t in np.linspace(T_ECEPT, T_BUKA - .02, 13) for PH_ in (ny_(t),) for w in (ease(T_ECEPT - .1, T_ECEPT + .85, t) * .88 + .12 * (t - T_ECEPT) / (T_BUKA - T_ECEPT),) for d in (exp(lerp(np.log(1.0), np.log(.185), w)),)], "siang", (0, 0, 0), 12, .03),
-    bidik("sentil", [(T_BUKA - .02, (.16, 1.98, .70), (.01, 1.70, -1.0), 47, -2), (T_BUKA + .35, (.10, 1.96, .55), (.0, 1.70, -1.0), 46, 1), (T_SENTIL - .28, (.05, 1.94, .45), (.0, 1.70, -1.0), 46, 2)], "siang", (0, 0, 0), 14, .12),
+    bidik("awal", [(t, tuple(lerp(V(-.13, 2.13, .90), V(-.07, 1.91, .74), w)), tuple(lerp(V(-.07, 1.99, -1.0), V(-.03, 1.645, -1.0), w)), lerp(61, 60, w), lerp(-2, 0, w)) for t in np.linspace(0, T_ECEPT - .02, 16)
+                   for w in (.80 * ease(.08, .60, t) + .20 * ease(.3, T_ECEPT, t),)], "siang", (0, 0, 0), 16, .06),                       # wajah naik supaya teks jatuh di jaket, bukan di mata
+    bidik("awal2", [(t, tuple(PH_ + d * unit(lerp(V(.04, -.03, 1), V(.28, -.10, .70), w))), tuple(PH_ + V(0, -.10 * d, 0)), 50, lerp(3, -3, w)) for t in np.linspace(T_ECEPT, T_BUKA - .02, 13) for PH_ in (ny_(t),) for w in (ease(T_ECEPT - .1, T_ECEPT + .85, t) * .88 + .12 * (t - T_ECEPT) / (T_BUKA - T_ECEPT),) for d in (exp(lerp(np.log(1.0), np.log(.185), w)),)], "siang", (0, 0, 0), 12, .03),
+    bidik("sentil", [(T_BUKA - .02, (.16, 1.90, .78), (.01, 1.52, -1.0), 48, -2), (T_BUKA + .35, (.10, 1.88, .63), (.0, 1.52, -1.0), 47, 1), (T_SENTIL - .28, (.05, 1.86, .53), (.0, 1.52, -1.0), 47, 2)], "siang", (0, 0, 0), 14, .12),
     bidik("sentil2", [(T_SENTIL - .30, (-1.35, 1.75, .95), (-.08, 1.66, -.62), 47, 6), *_hentak(T_SENTIL, (-1.25, 1.75, .95), (-.06, 1.72, -.62), 45, 2, (-1.6, 1.6, 1.6), (.02, 2.05, -.6), 55, -5), (T_SENTIL + .24, (-1.65, 1.6, 1.75), (.12, 2.25, -.6), 56, -4)], "siang", (0, 0, 0), 14, .05),
     bidik("sentil3", [(T_SENTIL + .22, (3.6, 2.3, 5.0), (-95, 40, -215), 52, 5), (T_GUNUNG, (3.3, 2.4, 4.6), (-100, 50, -215), 47, -1), (T_GUNUNG + .6, (3.0, 2.5, 4.2), (-102, 46, -215), 44, -2), (T_AWAN - .02, (2.8, 2.6, 3.9), (-103, 40, -215), 43, -3)], "siang", (0, 0, 0), 22, .08),
     bidik("intip", [(T_AWAN - .02, _k0(-3.6, 3.4, 8.5), _k0(-1.9, 3.7, -1.4), 48, 6), (T_AWAN + .55, _k0(-3.0, 3.5, 4.4), _k0(-2.05, 3.75, -1.6), 46, 0), (T_CABUT - .02, _k0(-2.4, 3.6, 3.1), _k0(-2.1, 3.75, -1.6), 44, -3)], "siang", tuple(K0), 22, .14),
@@ -274,4 +275,6 @@ BIDIKAN_CERITA = [
     bidik("beku", [(T_BEKU - .02, _k0(-4.9, 2.4, 4.4), _k0(-5.9, .7, -1.9), 52, 4), (akhir("nobody move"), _k0(-5.3, 2.1, 3.5), _k0(-5.95, .7, -1.9), 50, 0)], "siang", tuple(K0), 22, .12),
     bidik("beku2", [(akhir("nobody move") + .02, _k0(4, 10, 30), _k0(0, 1, -3), 58, -4), (F0 + .0, _k0(3, 10.5, 33), _k0(0, 1, -3), 60, -2)], "siang", tuple(K0), 40, .15),
 ]
-BIDIKAN_TUTUP = [bidik("awal9", [(T_TIDUR, (1.9, 1.5, 7.2), (.1, 3.6, -1.5), 56, 4), (T_TIDUR + 1.2, (1.2, 1.8, 5.4), (.0, 2.9, -1.0), 54, 1), (LAMA - 1.1, (.02, 2.08, 2.35), (-.15, 2.25, -1.0), 57, -3), (LAMA - .45, (-.122, 2.13, 1.00), (-.08, 2.01, -1.0), 60.6, -2.2), (LAMA, (-.13, 2.13, .90), (-.07, 1.99, -1.0), 61, -2)], "siang", (0, 0, 0), 16, .25)]
+_KT = np.array([(T_TIDUR - .3, 2.05, 1.45, 7.6, .12, 3.55, -1.5, 56.5, 4.6), (T_TIDUR, 1.9, 1.5, 7.2, .1, 3.4, -1.5, 56, 4), (T_TIDUR + 1.2, 1.2, 1.7, 5.4, .0, 2.35, -1.0, 54, 1), (LAMA - 1.15, .02, 1.90, 2.45, -.10, 1.76, -1.0, 58, -2), (LAMA - .68, -.10, 2.02, 1.35, -.08, 1.80, -1.0, 60, -2), (LAMA - .16, -.13, 2.13, .90, -.07, 1.99, -1.0, 61, -2), (LAMA + .3, -.13, 2.13, .90, -.07, 1.99, -1.0, 61, -2)])
+_kt = PchipInterpolator(_KT[:, 0], _KT[:, 1:])
+BIDIKAN_TUTUP = [bidik("awal9", [(t, tuple(x[:3]), tuple(x[3:6]), x[6], x[7]) for t in np.linspace(T_TIDUR, LAMA, 34) for x in (_kt(t),)], "siang", (0, 0, 0), 16, .07)]
