@@ -1,0 +1,7 @@
+# This King Rewinds Time Every Time He Loses
+
+King Tock rewinds time whenever he is beaten, so nobody remembers that he lost. Zems remembers. The king calls every version of himself, loses again, and breaks his own clock: now he repeats the same day forever. Original fantasy action comedy, fully fictional. The last frame flows into the first frame.
+
+`scene.py` joins the shots from `adegan_dasar.py` (helpers), `adegan_cerita.py` (opening and dialogue), `adegan_laga.py` (first fight), `adegan_pasukan.py` (forty-one kings) and `adegan_akhir.py` (ending); `mesin_adegan.py` is the playback (motion blur, slow motion, time running backwards, loop), `jam.py` every timing taken from the recording, `halus.py` the motion smoothing, `gerakan.py` poses written by keys for bodies that spin freely. `tetap.py` is Zems (fixed cast), `tock.py` the king, `warga.py` the townspeople, `jam_kota.py` the clock tower square, `genggaman.py` the one way every character grips an object, `rekam.py` plays recorded body motion from `gerak.npz` (Quaternius Universal Animation Library, CC0), `vfx.py` draws effects translated from the shaders in `vfx/` (kai777123/godot-4-free-vfx, MIT, licence in `vfx/`). `pantau.py` only measures. The animation-engine code is not modified.
+
+Sound: `campuran.flac` is the finished mix (recorded voices, song chosen by the channel owner, effects); `tools/render720.py` uses it as it is. The new effects (tape rewind, ticking, time stop, clock rings) were written in code.

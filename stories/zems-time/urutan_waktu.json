@@ -1,0 +1,320 @@
+{
+ "lama": 57.533,
+ "ketuk_per_menit": 130,
+ "kejadian": [
+  {
+   "jenis": "musik",
+   "mulai": 0,
+   "akhir": 3.78,
+   "teks": "pembuka santai",
+   "mulai_lagu": 38.922
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 0.45,
+   "akhir": 3.68,
+   "teks": "Every time this king loses,",
+   "sumber": 0,
+   "penguat_db": 4.1
+  },
+  {
+   "jenis": "musik",
+   "mulai": 4.0,
+   "akhir": 5.94,
+   "teks": "pembuka diputar mundur",
+   "mulai_lagu": 38.922
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 4.1,
+   "akhir": 5.89,
+   "teks": "he rewinds time.",
+   "sumber": 3.9,
+   "penguat_db": 3.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 6.39,
+   "akhir": 8.08,
+   "teks": "Nobody ever remembers.",
+   "sumber": 7.14,
+   "penguat_db": 5.0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 8.33,
+   "akhir": 9.26,
+   "teks": "Finally!",
+   "sumber": 0.04,
+   "penguat_db": -1.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 9.4,
+   "akhir": 10.16,
+   "teks": "We meet,",
+   "sumber": 1.09,
+   "penguat_db": 1.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 10.3,
+   "akhir": 11.03,
+   "teks": "boy!",
+   "sumber": 2.12,
+   "penguat_db": 4.0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 11.25,
+   "akhir": 11.66,
+   "teks": "Hi.",
+   "sumber": 0.01,
+   "penguat_db": -0.8
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 12.61,
+   "akhir": 13.21,
+   "teks": "Rewind!",
+   "sumber": 3.76,
+   "penguat_db": -3.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 14.06,
+   "akhir": 14.99,
+   "teks": "Finally!",
+   "sumber": 0.04,
+   "penguat_db": -1.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 15.13,
+   "akhir": 15.89,
+   "teks": "We meet,",
+   "sumber": 1.09,
+   "penguat_db": 1.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 16.03,
+   "akhir": 16.76,
+   "teks": "boy!",
+   "sumber": 2.12,
+   "penguat_db": 4.0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 17.01,
+   "akhir": 17.52,
+   "teks": "Again?",
+   "sumber": 1.02,
+   "penguat_db": 1.5
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 17.87,
+   "akhir": 18.15,
+   "teks": "You...",
+   "sumber": 8.58,
+   "penguat_db": -0.2
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 18.43,
+   "akhir": 18.95,
+   "teks": "remember?",
+   "sumber": 9.62,
+   "penguat_db": 2.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 19.17,
+   "akhir": 20.24,
+   "teks": "Forty-one times.",
+   "sumber": 1.98,
+   "penguat_db": 2.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 20.46,
+   "akhir": 21.02,
+   "teks": "Impossible!",
+   "sumber": 10.96,
+   "penguat_db": -5.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 21.24,
+   "akhir": 22.25,
+   "teks": "You duck left.",
+   "sumber": 3.66,
+   "penguat_db": -0.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 22.43,
+   "akhir": 23.01,
+   "teks": "I do not!",
+   "sumber": 12.24,
+   "penguat_db": -6.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 23.81,
+   "akhir": 24.24,
+   "teks": "Rewind!",
+   "sumber": 13.5,
+   "penguat_db": -4.1
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 24.46,
+   "akhir": 24.89,
+   "teks": "Rewind!",
+   "sumber": 14.26,
+   "penguat_db": -4.0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 25.07,
+   "akhir": 25.61,
+   "teks": "Rewind!",
+   "sumber": 14.92,
+   "penguat_db": -5.5
+  },
+  {
+   "jenis": "musik",
+   "mulai": 25.73,
+   "akhir": 38.653,
+   "teks": "aksi 1, tiap ketuk satu percobaan",
+   "mulai_lagu": 44.46
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 38.833,
+   "akhir": 39.273,
+   "teks": "Fine!",
+   "sumber": 16.16,
+   "penguat_db": 9.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 39.493,
+   "akhir": 40.443,
+   "teks": "Every me!",
+   "sumber": 17.02,
+   "penguat_db": -1.8
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 40.603,
+   "akhir": 41.263,
+   "teks": "Attack!",
+   "sumber": 18.24,
+   "penguat_db": -3.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 42.063,
+   "akhir": 43.033,
+   "teks": "Still one hit.",
+   "sumber": 5.46,
+   "penguat_db": 0.5
+  },
+  {
+   "jenis": "musik",
+   "mulai": 43.173,
+   "akhir": 50.558,
+   "teks": "aksi 2, satu pukulan",
+   "mulai_lagu": 22.31
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 50.958,
+   "akhir": 51.418,
+   "teks": "My clock!",
+   "sumber": 20.26,
+   "penguat_db": -0.6
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 51.698,
+   "akhir": 52.098,
+   "teks": "It's stuck!",
+   "sumber": 21.24,
+   "penguat_db": 6.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 52.348,
+   "akhir": 52.898,
+   "teks": "You broke it.",
+   "sumber": 7.18,
+   "penguat_db": -2.1
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Raja",
+   "mulai": 53.248,
+   "akhir": 53.908,
+   "teks": "What happens now?",
+   "sumber": 22.24,
+   "penguat_db": -2.5
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 54.258,
+   "akhir": 55.108,
+   "teks": "See you yesterday.",
+   "sumber": 8.46,
+   "penguat_db": 0.1
+  },
+  {
+   "jenis": "musik",
+   "mulai": 55.687,
+   "akhir": 57.533,
+   "teks": "penutup santai, menyambung ke pembuka",
+   "mulai_lagu": 37.075
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 56.158,
+   "akhir": 57.048,
+   "teks": "So now...",
+   "sumber": 9.88,
+   "penguat_db": 5.0
+  }
+ ]
+}
