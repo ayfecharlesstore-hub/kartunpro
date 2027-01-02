@@ -41,7 +41,7 @@ def makan(m, T):
         for j in range(3):
             q = [c + V(.14 * (j - 1) + .05 * sin(5 * x + 3 * T + 2 * j), .36 + .62 * x, .04 * (j - 1)) for x in np.linspace(0, 1, 9)]
             juntai(m, q, .030 * np.sin(np.pi * np.linspace(.06, .97, 9)), CAT, 15, 0, 1.0, 7)
-    sabit(m, V(-1.15, 2.95, -9.0), unit(V(.14, 1, -.12)), V(-1, .1, .25), 1.15)                          # sabit disandarkan di dapur
+    sabit(m, V(-1.15, 1.76, -9.0), unit(V(.14, 1, -.12)), V(-1, .1, .25), 1.15)                          # sabit disandarkan di dapur
     bola_benang(m, MEJA + V(-.05, 1.94, -.1) + V(.55, 0, .75), .24, .3)
     for c, r in ((V(-1.6, TRP, -4.6), 0), (V(-1.2, TRP, -4.3), .9), (V(-2.0, TRP, -4.8), -.7)):           # langit-langit ditambal papan
         kotak(m, c, (3.4, .08, .55), KAYU_K, 31, rot(.5 + r), .03)

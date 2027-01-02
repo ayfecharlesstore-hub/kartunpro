@@ -222,7 +222,7 @@ K.KACAMATA["nenek"] = "bundar"
 
 
 # ------------------------------------------------------------ sabit: titik nol = genggaman atas, +y ke arah bilah, bilah melengkung ke +x
-LS, LB = 2.15, 2.55                                                            # panjang gagang ke bilah dan ke pangkal
+LS, LB = 2.15, 1.50                                                            # panjang gagang ke bilah dan ke pangkal
 
 
 @lru_cache(None)

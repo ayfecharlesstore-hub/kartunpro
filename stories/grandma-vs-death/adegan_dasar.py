@@ -148,7 +148,7 @@ def serpihan(m, t, c, n=18, v=7.0, besar=1.0, benih=0, arah=(0, 0, 0), g_=13.0, 
     tt = np.minimum(t, jatuh)[:, None]
     p = c + d * tt - .5 * g_ * tt * tt * V(0, 1, 0)
     R = putaran((q[[5, 6, 7]].T - .5) * 15 * tt + 3 * (q[[1, 2, 3]].T - .5))
-    s = besar * (.5 + .8 * q[7]) * min(1.0, t / .05) * (1 - ease(.75 * hilang, hilang, t)) * np.array([ease(.9, 2.0, x) for x in np.linalg.norm(p - np.asarray(m.eye, float), axis=1)])
+    s = besar * (.5 + .8 * q[7]) * min(1.0, t / .05) * (1 - ease(.75 * hilang, hilang, t)) * np.array([ease(1.8, 5.2, x) for x in np.linalg.norm(p - np.asarray(m.eye, float), axis=1)])
     for j in range(4):
         i = np.arange(n) % 4 == j
         tabur(m, _papan(j), p[i], R[i], s[i])
