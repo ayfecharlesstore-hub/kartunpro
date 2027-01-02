@@ -189,7 +189,8 @@ def raksasa_(m, T):
             g0 = g0 + V(.5, 1.5, 24) * t
         if s_ == "raksasa_2":
             g0 = g0 + V(30, 0, 30)
-        tangan_raksasa(m, c + V(-4.8, -2.2, 1.0) * V(-1, 1, 1), g0, np.column_stack((V(1, 0, 0), V(0, 1, 0), V(0, 0, 1))) @ rot(pi) @ tilt(-.15 * kp), kp if t < 0 else 1 - ease(0, .15, t), 1.15)
+        if s_ != "raksasa_4":                                                 # kamera di depan pintu: lengannya sudah terlempar, jangan melintas di lensa
+            tangan_raksasa(m, c + V(-4.8, -2.2, 1.0) * V(-1, 1, 1), g0, np.column_stack((V(1, 0, 0), V(0, 1, 0), V(0, 0, 1))) @ rot(pi) @ tilt(-.15 * kp), kp if t < 0 else 1 - ease(0, .15, t), 1.15)
         for s in (-1, 1):
             serpihan(m, t - .75, V(s * 9, 7, 30), 20, 9, .8, 4 + s, (0, 3, -3), 13)
     ln = ease(wr(21.35), wr(21.55), T) * (1 - ease(wr(21.9), wr(22.05), T))    # saling melirik

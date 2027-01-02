@@ -5,8 +5,9 @@
   {
    "jenis": "musik",
    "mulai": 0,
-   "akhir": 12.555,
-   "teks": "musik lift"
+   "akhir": 12.535,
+   "teks": "pembuka santai",
+   "mulai_lagu": 0.157
   },
   {
    "jenis": "ucapan",
@@ -243,7 +244,8 @@
    "jenis": "musik",
    "mulai": 56.268,
    "akhir": 58.533,
-   "teks": "musik lift"
+   "teks": "penutup santai",
+   "mulai_lagu": 40.354
   },
   {
    "jenis": "ucapan",
