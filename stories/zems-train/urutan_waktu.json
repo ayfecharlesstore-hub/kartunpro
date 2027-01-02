@@ -1,0 +1,256 @@
+{
+ "lama": 58.933,
+ "ketuk_per_menit": 130,
+ "kejadian": [
+  {
+   "jenis": "musik",
+   "mulai": 0,
+   "akhir": 9.18,
+   "teks": "pembuka santai",
+   "mulai_lagu": 0.157
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 0.06,
+   "akhir": 3.74,
+   "teks": "Zems has sixty seconds to catch the last train.",
+   "sumber": 0.0,
+   "potong": [],
+   "penguat_db": 2.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 3.98,
+   "akhir": 5.86,
+   "teks": "And a hundred enemies in the way.",
+   "sumber": 4.48,
+   "potong": [],
+   "penguat_db": 4.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 6.1,
+   "akhir": 6.64,
+   "teks": "Excuse me.",
+   "sumber": 0.06,
+   "potong": [],
+   "penguat_db": -1.0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Brakk",
+   "mulai": 6.96,
+   "akhir": 9.1,
+   "teks": "Nobody gets past my army!",
+   "sumber": 0.02,
+   "potong": [],
+   "penguat_db": -3.1
+  },
+  {
+   "jenis": "musik",
+   "mulai": 9.24,
+   "akhir": 18.471,
+   "teks": "aksi 1",
+   "mulai_lagu": 44.465
+  },
+  {
+   "jenis": "musik",
+   "mulai": 18.471,
+   "akhir": 18.932,
+   "teks": "akhir aksi 1",
+   "mulai_lagu": 53.696
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Brakk",
+   "mulai": 19.432,
+   "akhir": 20.732,
+   "teks": "How is he still running?!",
+   "sumber": 3.02,
+   "potong": [],
+   "penguat_db": -4.8
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 20.992,
+   "akhir": 21.872,
+   "teks": "Forty seconds.",
+   "sumber": 2.8,
+   "potong": [],
+   "penguat_db": -2.1
+  },
+  {
+   "jenis": "musik",
+   "mulai": 22.212,
+   "akhir": 24.058,
+   "teks": "pengantar aksi 2",
+   "mulai_lagu": 20.465
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Brakk",
+   "mulai": 22.372,
+   "akhir": 23.792,
+   "teks": "Release the giant!",
+   "sumber": 5.36,
+   "potong": [],
+   "penguat_db": -3.5
+  },
+  {
+   "jenis": "musik",
+   "mulai": 24.058,
+   "akhir": 33.289,
+   "teks": "aksi 2",
+   "mulai_lagu": 22.311
+  },
+  {
+   "jenis": "musik",
+   "mulai": 33.289,
+   "akhir": 33.751,
+   "teks": "akhir aksi 2",
+   "mulai_lagu": 31.542
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 34.331,
+   "akhir": 35.211,
+   "teks": "Twenty seconds.",
+   "sumber": 5.84,
+   "potong": [],
+   "penguat_db": -2.4
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Brakk",
+   "mulai": 35.471,
+   "akhir": 37.071,
+   "teks": "I'll stop him myself!",
+   "sumber": 7.94,
+   "potong": [],
+   "penguat_db": -3.8
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Brakk",
+   "mulai": 37.911,
+   "akhir": 39.351,
+   "teks": "Fight me, Zems!",
+   "sumber": 10.64,
+   "potong": [],
+   "penguat_db": -4.2
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 39.691,
+   "akhir": 40.151,
+   "teks": "Fine.",
+   "sumber": 8.68,
+   "potong": [],
+   "penguat_db": 3.6
+  },
+  {
+   "jenis": "musik",
+   "mulai": 40.311,
+   "akhir": 42.157,
+   "teks": "pengantar aksi 3",
+   "mulai_lagu": 57.388
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 40.611,
+   "akhir": 41.311,
+   "teks": "Ten seconds.",
+   "sumber": 10.0,
+   "potong": [],
+   "penguat_db": 2.6
+  },
+  {
+   "jenis": "musik",
+   "mulai": 42.157,
+   "akhir": 50.465,
+   "teks": "aksi 3",
+   "mulai_lagu": 59.234
+  },
+  {
+   "jenis": "musik",
+   "mulai": 50.465,
+   "akhir": 50.926,
+   "teks": "akhir aksi 3",
+   "mulai_lagu": 67.542
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 51.546,
+   "akhir": 52.066,
+   "teks": "Made it.",
+   "sumber": 12.6,
+   "potong": [],
+   "penguat_db": -3.8
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Brakk",
+   "mulai": 52.566,
+   "akhir": 52.986,
+   "teks": "Zems...",
+   "sumber": 12.94,
+   "potong": [],
+   "penguat_db": 6.8
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Brakk",
+   "mulai": 53.226,
+   "akhir": 54.106,
+   "teks": "This is the wrong train.",
+   "sumber": 14.04,
+   "potong": [],
+   "penguat_db": 4.9
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 54.566,
+   "akhir": 54.846,
+   "teks": "Oh.",
+   "sumber": 14.16,
+   "potong": [],
+   "penguat_db": -2.0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Brakk",
+   "mulai": 55.186,
+   "akhir": 57.366,
+   "teks": "The right one leaves in sixty seconds!",
+   "sumber": 15.88,
+   "potong": [],
+   "penguat_db": -1.8
+  },
+  {
+   "jenis": "musik",
+   "mulai": 57.266,
+   "akhir": 58.933,
+   "teks": "penutup santai",
+   "mulai_lagu": 40.952
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 57.786,
+   "akhir": 58.546,
+   "teks": "So now...",
+   "sumber": 7.56,
+   "potong": [],
+   "penguat_db": 4.8
+  }
+ ]
+}
