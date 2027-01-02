@@ -1,0 +1,259 @@
+{
+ "lama": 58.533,
+ "ketuk_per_menit": 130,
+ "kejadian": [
+  {
+   "jenis": "musik",
+   "mulai": 0,
+   "akhir": 12.555,
+   "teks": "musik lift"
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 0.06,
+   "akhir": 3.12,
+   "teks": "These two are about to destroy this tower.",
+   "sumber": 0.0,
+   "potong": [],
+   "penguat_db": 3.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 3.48,
+   "akhir": 5.8,
+   "teks": "But first, they have to share an elevator.",
+   "sumber": 4.2,
+   "potong": [
+    [
+     5.001,
+     5.181
+    ]
+   ],
+   "penguat_db": 5.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorg",
+   "mulai": 6.22,
+   "akhir": 7.0,
+   "teks": "Which floor?",
+   "sumber": 0.18,
+   "potong": [],
+   "penguat_db": -6.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 7.3,
+   "akhir": 7.86,
+   "teks": "One hundred.",
+   "sumber": 0.02,
+   "potong": [],
+   "penguat_db": -3.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorg",
+   "mulai": 8.26,
+   "akhir": 9.2,
+   "teks": "That's my floor.",
+   "sumber": 1.8,
+   "potong": [],
+   "penguat_db": -2.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 9.56,
+   "akhir": 9.98,
+   "teks": "I know.",
+   "sumber": 1.64,
+   "potong": [],
+   "penguat_db": -1.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorg",
+   "mulai": 10.6,
+   "akhir": 11.795,
+   "teks": "Oh. You're Zems.",
+   "sumber": 3.58,
+   "potong": [
+    [
+     4.031,
+     4.841
+    ]
+   ],
+   "penguat_db": -2.0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorg",
+   "mulai": 12.655,
+   "akhir": 14.875,
+   "teks": "No! Not floor thirteen!",
+   "sumber": 6.78,
+   "potong": [],
+   "penguat_db": -6.7
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 15.495,
+   "akhir": 16.375,
+   "teks": "Your monsters?",
+   "sumber": 3.38,
+   "potong": [],
+   "penguat_db": -2.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorg",
+   "mulai": 16.655,
+   "akhir": 17.575,
+   "teks": "They hate me!",
+   "sumber": 9.94,
+   "potong": [],
+   "penguat_db": -6.5
+  },
+  {
+   "jenis": "musik",
+   "mulai": 17.755,
+   "akhir": 28.832,
+   "teks": "aksi 1",
+   "mulai_lagu": 44.465
+  },
+  {
+   "jenis": "musik",
+   "mulai": 28.832,
+   "akhir": 29.293,
+   "teks": "pintu tertutup",
+   "mulai_lagu": 55.542
+  },
+  {
+   "jenis": "musik",
+   "mulai": 29.382,
+   "akhir": 33.073,
+   "teks": "musik lift"
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorg",
+   "mulai": 30.073,
+   "akhir": 31.933,
+   "teks": "Nobody ever shares my elevator.",
+   "sumber": 11.64,
+   "potong": [],
+   "penguat_db": -5.0
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 32.353,
+   "akhir": 32.993,
+   "teks": "I wonder why.",
+   "sumber": 5.38,
+   "potong": [],
+   "penguat_db": -5.3
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorg",
+   "mulai": 33.493,
+   "akhir": 34.093,
+   "teks": "The cable!",
+   "sumber": 14.3,
+   "potong": [],
+   "penguat_db": -7.3
+  },
+  {
+   "jenis": "musik",
+   "mulai": 34.393,
+   "akhir": 36.24,
+   "teks": "pengantar aksi 2",
+   "mulai_lagu": 57.388
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 35.313,
+   "akhir": 35.753,
+   "teks": "Hold on.",
+   "sumber": 7.22,
+   "potong": [],
+   "penguat_db": -3.0
+  },
+  {
+   "jenis": "musik",
+   "mulai": 36.24,
+   "akhir": 47.317,
+   "teks": "aksi 2",
+   "mulai_lagu": 59.234
+  },
+  {
+   "jenis": "musik",
+   "mulai": 47.317,
+   "akhir": 47.778,
+   "teks": "lift berhenti",
+   "mulai_lagu": 70.311
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 48.578,
+   "akhir": 48.878,
+   "teks": "Ready?",
+   "sumber": 8.68,
+   "potong": [],
+   "penguat_db": -4.8
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorg",
+   "mulai": 49.198,
+   "akhir": 50.718,
+   "teks": "I was born ready!",
+   "sumber": 15.8,
+   "potong": [],
+   "penguat_db": -7.6
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Zems",
+   "mulai": 53.468,
+   "akhir": 53.968,
+   "teks": "Stairs?",
+   "sumber": 10.0,
+   "potong": [],
+   "penguat_db": -0.6
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Vorg",
+   "mulai": 54.328,
+   "akhir": 56.148,
+   "teks": "It's a hundred floors!",
+   "sumber": 18.16,
+   "potong": [],
+   "penguat_db": -6.8
+  },
+  {
+   "jenis": "musik",
+   "mulai": 56.268,
+   "akhir": 58.533,
+   "teks": "musik lift"
+  },
+  {
+   "jenis": "ucapan",
+   "siapa": "Narator",
+   "mulai": 56.588,
+   "akhir": 58.168,
+   "teks": "So, one more time...",
+   "sumber": 7.84,
+   "potong": [],
+   "penguat_db": 7.5
+  }
+ ]
+}
